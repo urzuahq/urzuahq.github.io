@@ -1,0 +1,23 @@
+schema_version: 1
+
+# Content is static pages checked by the link check, so it needs no person; the
+# deploy workflow, the check script and this config decide what ships and how.
+risk:
+  classes:
+    - { name: routine, approvals: 0 }
+    - { name: guarded, approvals: 1, author_counts: true }
+  default: guarded
+  protected:
+    - ".github/**"
+    - ".garita/**"
+    - "scripts/**"
+    - "Makefile"
+    - "CLAUDE.md"
+  match:
+    - { paths: ["index.html", "404.html", "blog/**", "start/**", "assets/**", "README.md"], class: routine }
+
+checks:
+  scripts:
+    run: make ci
+    parser: exit-code
+    on: [ci]

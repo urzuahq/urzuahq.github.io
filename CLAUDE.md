@@ -1,0 +1,18 @@
+# Agent instructions
+
+The public site for the urzuahq organisation, served from GitHub Pages. Plain HTML and CSS: no build step, no JavaScript, no framework. `README.md` has the layout.
+
+## Working here
+
+- Use relative URLs only. The one exception is `404.html`, which keeps its `<base>`.
+- The header and footer are repeated by hand in every page; change all of them together.
+- Run `make ci` before pushing. It runs `scripts/check.sh`: link and asset check, plus a guard that every top-level path with HTML is listed in `scripts/published.txt`.
+- A new page directory goes in `scripts/published.txt`, or it is not deployed.
+- Every change is a pull request from a fresh branch off `origin/main`. Never commit to `main`, never force-push.
+- `.garita/config.yaml` decides who merges: site content is `routine` (no person needed); the workflows, scripts, Makefile, `CLAUDE.md` and the garita config are `guarded` and need a person's approval.
+
+## Wording
+
+- urzua and garita are written lowercase, also at the start of a sentence.
+- Records with urzua are the governance plane. garita alone is the control plane. Systems 0, 1 and 2 are the checks it runs.
+- Name no outside repository, organisation, client or project.
