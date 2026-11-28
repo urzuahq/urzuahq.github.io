@@ -145,7 +145,7 @@ jobs:
           actors: "true"
 ```
 
-`actors: "true"` gives the gate the pull request's author and current approvals, which the `authority` gates in step 5 are judged by. Leave it out only if the config declares no `authority`. If the pull request's author and approvals cannot be read, the gate reports that as an `info` and passes. Tell the person, and ask whether to fail instead: that is `require_evidence: true` on the `diff.decider-required` rule.
+With `actors: "true"`, the gate checks that whoever authored or approved a pull request is in the decider group for any gated change. If GitHub's API cannot be read, the gate warns and lets the change through as unverified. To fail closed instead, set `rules: {diff.decider-required: {level: error, require_evidence: true}}` in `.urzua/config.yaml`. That setting also fails any run without an actors file, so leave it off if you use a merge queue or run `urzua check --base` locally on gated changes. Leave `actors` out only if the config declares no `authority`.
 
 ## 7. Verify
 
