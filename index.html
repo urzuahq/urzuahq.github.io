@@ -8,13 +8,13 @@
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 <header class="site-header"><div class="bar">
 <a class="brand" href="./"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/lockup-dark.svg"><img src="assets/lockup-light.svg" alt="urzua" width="142" height="28"></picture></a>
-<nav aria-label="Main"><a href="blog/">Blog</a><a href="start/">Start</a><a href="https://github.com/urzuahq">GitHub</a></nav>
+<nav aria-label="Main"><a href="blog/">blog/</a><a href="start/">start/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
 </div></header>
 <main class="wrap wide">
 <div class="kicker">urzuahq</div>
@@ -22,8 +22,8 @@
 <p class="lead"><b>Our mission is to make agent work something you can rely on without reading all of it.</b></p>
 <p>Agents now write the code, the decisions behind it, and the message saying it is finished. Each of those is a claim, and nothing makes a claim true. People cannot read everything agents produce, so trust has to come from checks a machine can run. How far agent work scales depends on how fast it can be verified.</p>
 <div class="actions">
-<a class="btn primary" href="blog/">Read the essay</a>
-<a class="btn" href="start/">Set a repository up</a>
+<a class="btn primary" href="blog/">read the essay</a>
+<a class="btn" href="start/">set a repository up</a>
 </div>
 
 <h2>Records and checks</h2>
@@ -38,6 +38,13 @@
 <h2>Three systems</h2>
 <p>Agents are usually described with two kinds of thinking: System 1, the fast guess, and System 2, the slow reasoning. Checking their work needs a third kind underneath both, one that does no guessing at all. We call it System 0.</p>
 <p>Take the claim an agent makes most often: "this is done, and here is the test."</p>
+<figure class="fig">
+<figcaption>Time to an answer, log scale</figcaption>
+<div class="lane fast"><div><span class="q">System 0</span> <span class="who">· milliseconds</span></div><div class="cells" aria-hidden="true"><span>███████</span><span>░░░░░░░░░░░░░░░░░░░░░</span></div></div>
+<div class="lane mid"><div><span class="q">System 1</span> <span class="who">· about a second</span></div><div class="cells" aria-hidden="true"><span>█████████████████</span><span>░░░░░░░░░░░</span></div></div>
+<div class="lane slow"><div><span class="q">System 2</span> <span class="who">· seconds to minutes</span></div><div class="cells" aria-hidden="true"><span>█████████████████████████</span><span>░░░</span></div></div>
+<div class="ticks"><span style="left:0">1 ms</span><span style="left:62.8%">1 s</span><span style="left:100%">1 min</span></div>
+</figure>
 <div class="tbl"><table>
 <tr><th>System</th><th>Question</th><th>Answered by</th><th>Time</th></tr>
 <tr><td><i class="fast"></i><b>System 0</b></td><td>Does the test exist, and is it linked properly?</td><td>Fast deterministic compute: <a href="https://github.com/urzuahq/urzua">urzua</a>, alongside linters, type checkers and build tools</td><td class="n">milliseconds</td></tr>
@@ -57,7 +64,7 @@
 <div class="state-line"><b>State</b>First release <code>v0.1.1</code>; RFCs in draft</div></article>
 <article class="project"><div class="head"><h3><a href="https://github.com/urzuahq/decision-agent-kit">decision-agent-kit</a></h3></div>
 <p>A System 1 tool: lets a coding agent's harness ask a decision model about the session, starting with whether a turn is really done.</p>
-<div class="state-line"><b>State</b>Works in Claude Code and Codex with SubQ Snap, in shadow mode by default. No release yet</div></article>
+<div class="state-line none"><b>State</b>Works in Claude Code and Codex with SubQ Snap, in shadow mode by default. No release yet</div></article>
 <article class="project"><div class="head"><h3><a href="https://github.com/urzuahq/agent-cli-kit">agent-cli-kit</a></h3></div>
 <p>The output contract for the urzuahq tools: JSON Schemas for what a command prints and returns, so an agent or garita can read any tool without a parser for each.</p>
 <div class="state-line"><b>State</b>Tagged <code>v1.0.0</code>; the receipt schema is still a draft</div></article>
@@ -76,9 +83,10 @@
 <p><a href="blog/">Read the essay</a> · <a href="start/">Set a repository up</a></p>
 </div>
 </main>
-<footer class="site-footer"><div class="bar">
-<span>urzuahq · System 0 for coding agents</span>
-<nav aria-label="Footer"><a href="blog/">Blog</a><a href="start/">Start</a><a href="https://github.com/urzuahq">GitHub</a></nav>
-</div></footer>
+<footer class="site-footer">
+<span class="mode" aria-hidden="true">NORMAL</span>
+<span class="path">index.html</span>
+<span class="end"><span>urzuahq</span><nav aria-label="Footer"><a href="blog/">Blog</a><a href="start/">Start</a><a href="https://github.com/urzuahq">GitHub</a></nav></span>
+</footer>
 </body>
 </html>
