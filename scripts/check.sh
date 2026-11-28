@@ -1,0 +1,59 @@
+#!/bin/sh
+# Fails on html outside scripts/published.txt, a root-absolute URL, a broken internal link, a missing asset or a link to a file that is not deployed, and reports what it examined.
+set -eu
+cd "$(dirname "$0")/.."
+unlisted=$(find . -path ./.git -prune -o -name '*.html' -print | cut -d/ -f2 | sort -u | while read -r top; do grep -qxF -- "$top" scripts/published.txt || echo "$top"; done)
+if [ -n "$unlisted" ]; then
+  echo "FAIL: html outside scripts/published.txt, so it would not be deployed:"
+  echo "$unlisted" | sed 's/^/  /'
+  exit 1
+fi
+exec python3 -I - <<'PY'
+import os, re, sys
+from html.parser import HTMLParser
+from urllib.parse import urlsplit, unquote
+
+ATTRS = {"href", "src", "srcset", "poster"}
+
+class Collect(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.urls = []
+    def handle_starttag(self, tag, attrs):
+        for k, v in attrs:
+            if k in ATTRS and v:
+                if k == "srcset":
+                    self.urls += [p.split()[0] for p in v.split(",") if p.strip()]
+                else:
+                    self.urls.append(v.strip())
+
+published = set(open("scripts/published.txt").read().split())
+pages = sorted(os.path.join(d, f) for d, ds, fs in os.walk(".") if ".git" not in d.split(os.sep) for f in fs if f.endswith(".html"))
+problems, internal, external, anchors = [], 0, 0, 0
+for page in pages:
+    text = open(page, encoding="utf-8").read()
+    p = Collect(); p.feed(text)
+    for u in p.urls:
+        s = urlsplit(u)
+        if s.scheme or s.netloc:
+            external += 1; continue
+        if not s.path:
+            anchors += 1; continue
+        if s.path.startswith("/"):
+            problems.append(f"{page}: root-absolute URL {u}"); continue
+        internal += 1
+        target = os.path.normpath(os.path.join(os.path.dirname(page), unquote(s.path)))
+        if os.path.isdir(target):
+            target = os.path.normpath(os.path.join(target, "index.html"))
+        if not os.path.isfile(target):
+            problems.append(f"{page}: broken link {u} (no file {target})"); continue
+        if target.split(os.sep)[0] not in published:
+            problems.append(f"{page}: link {u} points at {target}, which scripts/published.txt does not deploy"); continue
+print(f"examined {len(pages)} html files: {', '.join(pages)}")
+print(f"internal links and assets checked: {internal}; external skipped: {external}; same-page anchors skipped: {anchors}")
+if problems:
+    print(f"FAIL: {len(problems)} problem(s)")
+    for q in problems: print("  " + q)
+    sys.exit(1)
+print("OK")
+PY

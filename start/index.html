@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set a repository up on urzua · urzuahq</title>
+<meta name="description" content="A setup prompt for coding agents: hand it to your agent and it sets a repository up on urzua.">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="site-header"><div class="bar">
+<a class="brand" href="../"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/lockup-dark.svg"><img src="../assets/lockup-light.svg" alt="urzua" width="142" height="28"></picture></a>
+<nav aria-label="Main"><a href="../blog/">Blog</a><a href="../start/">Start</a><a href="https://github.com/urzuahq">GitHub</a></nav>
+</div></header>
+<main class="wrap">
+<div class="kicker">Start</div>
+<h1>Set a repository up on urzua</h1>
+<div class="note-box">
+<p>This page is a prompt meant to be handed to a coding agent. Give your agent the address of the raw file, <a href="start.md">start.md</a>, and ask it to follow it. It asks you a few questions first, changes nothing until you have answered, and finishes with a pull request.</p>
+<p>The prompt is shown below as it is written, so you can read what you are asking your agent to do.</p>
+</div>
+
+<article class="prompt">
+<h2>Set this repository up on urzua</h2>
+<p>You are a coding agent. A person asked you to set their repository up on urzua. Follow these steps in order. Every <code>urzua</code> command prints JSON: read <code>status</code>, and when a result has <code>next_action</code>, that is the command to run next.</p>
+<p>Rules for the whole run:</p>
+<ul>
+<li>Ask the person the questions in step 1 before you change anything. Ask one at a time and give your recommendation with each.</li>
+<li>Write only configuration that <code>urzua doctor</code> accepts. Do not guess a key: <code>urzua doctor</code> reports an unrecognized key as an error.</li>
+<li>Do not rewrite, move or rename the person's existing records unless they said yes to it.</li>
+<li>Do not move a record to an accepting status yourself. A person accepts decisions.</li>
+<li>Work on a branch and finish with a pull request. Do not push to the default branch.</li>
+</ul>
+<p>Reference, if you need more than this page: <a href="https://github.com/urzuahq/urzua/tree/main/docs/reference">https://github.com/urzuahq/urzua/tree/main/docs/reference</a> (<code>install.md</code>, <code>adopt.md</code>, <code>config.md</code>, <code>agent-harness.md</code>, <code>ci.md</code>).</p>
+
+<h3>1. Ask the person</h3>
+<ol>
+<li><strong>What records does this repository keep, or want to keep?</strong> Decisions, specs, plans, bugs. If there are none yet, recommend starting with <code>adr</code> and <code>spec</code> from the built-in profiles (<code>adr</code>, <code>rfc</code>, <code>spec</code>, <code>prd</code>).</li>
+<li><strong>Who may accept a decision?</strong> GitHub logins. Recommend the maintainers, and that agents may draft but not accept.</li>
+<li><strong>Do agents write in this repository, and which ones?</strong> If yes, recommend installing the agent harness so an agent's edit to a record is checked before it lands.</li>
+<li><strong>Must finished work cite evidence?</strong> A file, a test. Recommend yes for any record type with a "done" status.</li>
+<li><strong>What should block a merge?</strong> Recommend errors block and warnings report, then tighten later.</li>
+</ol>
+<p>Write the answers down in the pull request description at the end, including anything the person declined and why.</p>
+
+<h3>2. Discover</h3>
+<pre><code class="language-sh">git rev-parse --show-toplevel   # urzua must run inside a git repository
+urzua --version                 # is it already installed?
+ls .urzua/config.yaml           # is it already set up?</code></pre>
+<p>If <code>.urzua/config.yaml</code> exists, the repository is already on urzua: run <code>urzua doctor</code> and <code>urzua check</code>, report what they say, and stop here unless the person wants changes.</p>
+<p>Look for existing records: directories of numbered markdown files such as <code>docs/adr/0001-use-postgres.md</code>.</p>
+
+<h3>3. Install</h3>
+<p>With the GitHub CLI installed and logged in, this installs the latest release to <code>$HOME/.local/bin</code> and verifies its build provenance:</p>
+<pre><code class="language-sh">tag=$(gh release view --repo urzuahq/urzua --json tagName --jq .tagName)
+curl -fsSL --proto '=https' --tlsv1.2 -o urzua-install.sh "https://raw.githubusercontent.com/urzuahq/urzua/$tag/scripts/install.sh" &amp;&amp; sh urzua-install.sh --version "$tag"
+urzua --version</code></pre>
+<p>Published builds are x86_64 Linux (glibc) and Apple Silicon macOS. Without <code>gh</code>, on another platform, or if the install is refused, read <a href="https://github.com/urzuahq/urzua/blob/main/docs/reference/install.md">https://github.com/urzuahq/urzua/blob/main/docs/reference/install.md</a> and follow it. Do not pass <code>--no-verify</code> unless the person tells you to.</p>
+
+<h3>4. Write the configuration</h3>
+<p><strong>No records yet.</strong> Use the types the person chose:</p>
+<pre><code class="language-sh">urzua init --types adr,spec --dir docs</code></pre>
+<p>This writes <code>.urzua/config.yaml</code>, one directory per type under <code>docs/</code>, and a starter template for each type in <code>.urzua/templates/</code>.</p>
+<p><strong>Records already exist.</strong> Preview, read the notices, then write:</p>
+<pre><code class="language-sh">urzua init --dry-run
+urzua init</code></pre>
+<p><code>init</code> proposes one record type per directory of numbered records and changes none of them. Its <code>notices</code> say what it could not infer. Tell the person what they say. Then:</p>
+<pre><code class="language-sh">urzua check                 # expect findings, mostly about file names
+urzua migrate ids           # dry run: records that would get a stable ID
+urzua migrate filenames     # dry run: renames to TYPE-NNNN-slug.md</code></pre>
+<p>Show the person both dry runs. Add <code>--apply</code> to each only if they agree, <code>ids</code> first.</p>
+<p><code>init</code> never overwrites an existing config: it exits 2 and says so.</p>
+
+<h3>5. Apply the person's answers</h3>
+<p>Edit <code>.urzua/config.yaml</code>. Run <code>urzua doctor</code> after every edit.</p>
+<ul>
+<li><p><strong>Who may accept.</strong> Under the <code>authority</code> key <code>init</code> wrote, name the people and gate the accepting statuses:</p>
+<pre><code class="language-yaml">authority:
+  decider_table: base
+  deciders:
+    maintainers: {logins: [their-login]}
+  gates:
+    - {type: adr, to: [Accepted, Rejected, Superseded], by: maintainers}
+    - paths: [".github/workflows", ".urzua/config.yaml"]
+      by: maintainers</code></pre>
+<p>Keep any other key <code>init</code> put under <code>authority</code>. Gate the record types the person chose, not <code>adr</code> if they did not choose it, and use the statuses the config declares for each type.</p></li>
+<li><p><strong>Agents.</strong> <code>init</code> already wrote a <code>harness</code> key. Add to it, do not add a second one:</p>
+<pre><code class="language-yaml">harness:
+  outside_writes: shared
+  adapters: [claude-code]
+  instructions_file: AGENTS.md
+  guardrails:
+    editor-hook:   {enabled: true, on_unjudged: allow, pending_pair: allow}
+    session-start: {enabled: true}
+    post-command:  {enabled: true}</code></pre>
+<pre><code class="language-sh">urzua harness adapters            # the adapters this build ships
+urzua harness install --dry-run
+urzua harness install</code></pre>
+<p>Use an adapter <code>urzua harness adapters</code> lists. If the person's agent is not listed, say so and skip this step. The hooks need <code>python3</code>. To also refuse an agent's move to a gated status, enable the <code>acceptance</code> and <code>protected-paths</code> guardrails once the <code>authority</code> table above is in place.</p></li>
+<li><p><strong>Evidence and anything else.</strong> <code>urzua rules</code> lists every rule the build ships and <code>urzua explain --rule &lt;id&gt;</code> says what one checks and what it needs declared. Turn a rule on only after declaring what it reads.</p></li>
+</ul>
+
+<h3>6. Wire the gates</h3>
+<pre><code class="language-sh">urzua hooks install     # pre-commit and pre-push</code></pre>
+<p>For CI, add <code>.github/workflows/urzua.yml</code>, pinning both actions to a commit sha and <code>version</code> to the tag you installed:</p>
+<pre><code class="language-yaml">name: urzua
+on: [pull_request]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@&lt;sha&gt;
+        with:
+          fetch-depth: 0
+      - uses: urzuahq/urzua/.github/actions/urzua-gate@&lt;sha&gt;
+        with:
+          version: &lt;tag&gt;
+          base-ref: ${{ github.base_ref }}
+          actors: "true"</code></pre>
+<p><code>actors: "true"</code> gives the gate the pull request's author and current approvals, which the <code>authority</code> gates in step 5 are judged by. Leave it out only if the config declares no <code>authority</code>. If the pull request's author and approvals cannot be read, the gate reports that as an <code>info</code> and passes. Tell the person, and ask whether to fail instead: that is <code>require_evidence: true</code> on the <code>diff.decider-required</code> rule.</p>
+
+<h3>7. Verify</h3>
+<pre><code class="language-sh">urzua new adr "Adopt urzua for this repository's records"
+git add -A
+urzua doctor
+urzua check</code></pre>
+<p>Use one of the types you declared in place of <code>adr</code> if the person did not choose it. <code>new</code> assigns the number and the stable ID. Fill the record in from the person's answers and leave its status at the initial one. <code>check</code> reads tracked files only, so stage before you check.</p>
+<p>You are finished when <code>urzua doctor</code> reports no <code>error</code> and no <code>warn</code> you have not explained to the person, and <code>urzua check</code> exits 0. For a finding that cannot be fixed today, do not turn the rule off: <code>urzua waive --from-report</code> drafts a waiver that a person completes with a reason and an expiry date.</p>
+
+<h3>8. Close out</h3>
+<p>Commit everything <code>init</code>, <code>harness install</code> and you wrote, open a pull request, and tell the person, in a few lines:</p>
+<ul>
+<li>what is now checked, and what blocks a merge;</li>
+<li>each answer they gave, and what they declined;</li>
+<li>what <code>doctor</code> and <code>check</code> still report, word for word;</li>
+<li>the one thing only they can do: accept the first record.</li>
+</ul>
+</article>
+</main>
+<footer class="site-footer"><div class="bar">
+<span>urzuahq · System 0 for coding agents</span>
+<nav aria-label="Footer"><a href="../blog/">Blog</a><a href="../start/">Start</a><a href="https://github.com/urzuahq">GitHub</a></nav>
+</div></footer>
+</body>
+</html>

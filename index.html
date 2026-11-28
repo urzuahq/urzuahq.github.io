@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>urzuahq: System 0 for coding agents</title>
+<meta name="description" content="urzuahq builds System 0 for coding agents: records people decide in, and deterministic checks that hold agent work to them.">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="site-header"><div class="bar">
+<a class="brand" href="./"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/lockup-dark.svg"><img src="assets/lockup-light.svg" alt="urzua" width="142" height="28"></picture></a>
+<nav aria-label="Main"><a href="blog/">Blog</a><a href="start/">Start</a><a href="https://github.com/urzuahq">GitHub</a></nav>
+</div></header>
+<main class="wrap wide">
+<div class="kicker">urzuahq</div>
+<h1>System 0 for coding agents</h1>
+<p class="lead"><b>Our mission is to make agent work something you can rely on without reading all of it.</b></p>
+<p>Agents now write the code, the decisions behind it, and the message saying it is finished. Each of those is a claim, and nothing makes a claim true. People cannot read everything agents produce, so trust has to come from checks a machine can run. How far agent work scales depends on how fast it can be verified.</p>
+<div class="actions">
+<a class="btn primary" href="blog/">Read the essay</a>
+<a class="btn" href="start/">Set a repository up</a>
+</div>
+
+<h2>Records and checks</h2>
+<p>People decide in records. A record says what was decided, who accepted it and what counts as evidence. Checks then hold the code to it.</p>
+<div class="tbl"><table>
+<tr><th></th><th>What it is</th><th>Project</th></tr>
+<tr><td><b>Governance plane</b></td><td>The records and their engine. People decide here: they read records and accept them.</td><td><a href="https://github.com/urzuahq/urzua">urzua</a></td></tr>
+<tr><td><b>Control plane</b></td><td>Will enforce what the records and the risk classes say on every change, and return one verdict. A first release is out; enforcing records and risk classes is not built yet.</td><td><a href="https://github.com/urzuahq/garita">garita</a></td></tr>
+<tr><td><b>Systems 0, 1 and 2</b></td><td>The checks the control plane runs.</td><td>See below</td></tr>
+</table></div>
+
+<h2>Three systems</h2>
+<p>Agents are usually described with two kinds of thinking: System 1, the fast guess, and System 2, the slow reasoning. Checking their work needs a third kind underneath both, one that does no guessing at all. We call it System 0.</p>
+<p>Take the claim an agent makes most often: "this is done, and here is the test."</p>
+<div class="tbl"><table>
+<tr><th>System</th><th>Question</th><th>Answered by</th><th>Time</th></tr>
+<tr><td><i class="fast"></i><b>System 0</b></td><td>Does the test exist, and is it linked properly?</td><td>Fast deterministic compute: <a href="https://github.com/urzuahq/urzua">urzua</a>, alongside linters, type checkers and build tools</td><td class="n">milliseconds</td></tr>
+<tr><td><i class="mid"></i><b>System 1</b></td><td>Is this the right test? Does it test what the task says?</td><td>Tools built on decision models. <a href="https://github.com/urzuahq/decision-agent-kit">decision-agent-kit</a> is the kit for building them, and does not have this check yet</td><td class="n">about a second</td></tr>
+<tr><td><i class="slow"></i><b>System 2</b></td><td>What does this test actually do?</td><td>LLM inference</td><td class="n">seconds to minutes</td></tr>
+</table></div>
+<p>Ask in that order. Each system hands the next only what it could not settle. System 0 goes first because it decides by rules you wrote down, so its answer is the same on every run. Systems 1 and 2 decide by probability.</p>
+<p>Today urzua checks that the evidence a record names exists and is linked. It does not check that it is the right evidence. That is a System 1 question, and no tool here answers it yet.</p>
+
+<h2>Projects</h2>
+<div class="projects">
+<article class="project"><div class="head"><img src="assets/mark.svg" alt="" width="42" height="28"><h3><a href="https://github.com/urzuahq/urzua">urzua</a></h3></div>
+<p>The governance engine for coding agents: decisions, who accepted them and their evidence are records in your repository, checked against the rules you declared, with the same answer for the same records. It checks that a change's evidence exists and is linked, not that the code is right. It is also a System 0 tool.</p>
+<div class="state-line"><b>State</b>Released, before 1.0</div></article>
+<article class="project"><div class="head"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/garita/mark-dark.svg"><img src="assets/garita/mark-light.svg" alt="" width="28" height="28"></picture><h3><a href="https://github.com/urzuahq/garita">garita</a></h3></div>
+<p>The control plane: a deterministic gate for agent-authored change. It runs the checks a change must pass for its declared risk, within a budget, and returns one verdict to agents, git hooks and CI. urzua is planned as its first native tool.</p>
+<div class="state-line"><b>State</b>First release <code>v0.1.1</code>; RFCs in draft</div></article>
+<article class="project"><div class="head"><h3><a href="https://github.com/urzuahq/decision-agent-kit">decision-agent-kit</a></h3></div>
+<p>A System 1 tool: lets a coding agent's harness ask a decision model about the session, starting with whether a turn is really done.</p>
+<div class="state-line"><b>State</b>Works in Claude Code and Codex with SubQ Snap, in shadow mode by default. No release yet</div></article>
+<article class="project"><div class="head"><h3><a href="https://github.com/urzuahq/agent-cli-kit">agent-cli-kit</a></h3></div>
+<p>The output contract for the urzuahq tools: JSON Schemas for what a command prints and returns, so an agent or garita can read any tool without a parser for each.</p>
+<div class="state-line"><b>State</b>Tagged <code>v1.0.0</code>; the receipt schema is still a draft</div></article>
+</div>
+
+<h2>What we hold to</h2>
+<ul class="holds">
+<li><b>Evidence over assertion.</b> "Done" has to point at something that exists.</li>
+<li><b>People own decisions.</b> Agents draft; a named person accepts.</li>
+<li><b>Built for machines to read.</b> Every result is data an agent or CI can act on.</li>
+<li><b>Honest about limits.</b> A check says what it was measured to catch and what it misses.</li>
+</ul>
+
+<div class="cta">
+<p>Start with System 0.</p>
+<p><a href="blog/">Read the essay</a> · <a href="start/">Set a repository up</a></p>
+</div>
+</main>
+<footer class="site-footer"><div class="bar">
+<span>urzuahq · System 0 for coding agents</span>
+<nav aria-label="Footer"><a href="blog/">Blog</a><a href="start/">Start</a><a href="https://github.com/urzuahq">GitHub</a></nav>
+</div></footer>
+</body>
+</html>
