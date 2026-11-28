@@ -145,7 +145,7 @@ jobs:
           actors: "true"
 ```
 
-`actors: "true"` gives the gate the pull request's author and current approvals, which the `authority` gates in step 5 are judged by. Leave it out only if the config declares no `authority`.
+`actors: "true"` gives the gate the pull request's author and current approvals, which the `authority` gates in step 5 are judged by. Leave it out only if the config declares no `authority`. If the pull request's author and approvals cannot be read, the gate reports that as an `info` and passes. Tell the person, and ask whether to fail instead: that is `require_evidence: true` on the `diff.decider-required` rule.
 
 ## 7. Verify
 
