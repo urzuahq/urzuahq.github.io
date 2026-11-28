@@ -43,7 +43,7 @@
 <li><strong>Who may accept a decision?</strong> GitHub logins. Recommend the maintainers, and that agents may draft but not accept.</li>
 <li><strong>Do agents write in this repository, and which ones?</strong> If yes, recommend installing the agent harness so an agent's edit to a record is checked before it lands.</li>
 <li><strong>Must finished work cite evidence?</strong> A file, a test. Recommend yes for any record type with a "done" status.</li>
-<li><strong>What should block a merge?</strong> Recommend errors block and warnings report, then tighten later.</li>
+<li><strong>What should block a merge?</strong> Recommend errors block and warnings report, then tighten later. <code>init</code> sets its rules to <code>warn</code>, so under the default <code>fail_on: error</code> nothing blocks until you raise a rule to <code>error</code> or set <code>fail_on: warning</code>.</li>
 </ol>
 <p>Write the answers down in the pull request description at the end, including anything the person declined and why.</p>
 
@@ -68,7 +68,7 @@ urzua --version</code></pre>
 <p><strong>Records already exist.</strong> Preview, read the notices, then write:</p>
 <pre><code class="language-sh">urzua init --dry-run
 urzua init</code></pre>
-<p><code>init</code> proposes one record type per directory of numbered records and changes none of them. Its <code>notices</code> say what it could not infer. Tell the person what they say. Then:</p>
+<p><code>init</code> proposes one record type per directory of numbered records and changes none of them. Its <code>notices</code> say what it could not infer. Tell the person what they say. If a <code>header-shape</code> notice appears, tell the person how many records use an unreadable header form and that each needs converting to YAML frontmatter by hand; records with no header at all are checked for sections and file names only. Then:</p>
 <pre><code class="language-sh">urzua check                 # expect findings, mostly about file names
 urzua migrate ids           # dry run: records that would get a stable ID
 urzua migrate filenames     # dry run: renames to TYPE-NNNN-slug.md</code></pre>
@@ -85,9 +85,9 @@ urzua migrate filenames     # dry run: renames to TYPE-NNNN-slug.md</code></pre>
     maintainers: {logins: [their-login]}
   gates:
     - {type: adr, to: [Accepted, Rejected, Superseded], by: maintainers}
-    - paths: [".github/workflows", ".urzua/config.yaml"]
+    - paths: [".claude", ".git-hooks", ".github/workflows", ".urzua/config.yaml", ".urzua/templates"]
       by: maintainers</code></pre>
-<p>Keep any other key <code>init</code> put under <code>authority</code>. Gate the record types the person chose, not <code>adr</code> if they did not choose it, and use the statuses the config declares for each type.</p></li>
+<p>Keep any other key <code>init</code> put under <code>authority</code>. Gate the record types the person chose, not <code>adr</code> if they did not choose it, and use the statuses the config declares for each type. To the <code>paths</code> gate, add <code>plugins</code> and <code>.claude-plugin</code> if you vendor the plugin.</p></li>
 <li><p><strong>Agents.</strong> <code>init</code> already wrote a <code>harness</code> key. Add to it, do not add a second one:</p>
 <pre><code class="language-yaml">harness:
   outside_writes: shared
@@ -100,15 +100,16 @@ urzua migrate filenames     # dry run: renames to TYPE-NNNN-slug.md</code></pre>
 <pre><code class="language-sh">urzua harness adapters            # the adapters this build ships
 urzua harness install --dry-run
 urzua harness install</code></pre>
-<p>Use an adapter <code>urzua harness adapters</code> lists. If the person's agent is not listed, say so and skip this step. The hooks need <code>python3</code>. To also refuse an agent's move to a gated status, enable the <code>acceptance</code> and <code>protected-paths</code> guardrails once the <code>authority</code> table above is in place.</p></li>
+<p>Use an adapter <code>urzua harness adapters</code> lists. If the person's agent is not listed, say so and skip this step. The hooks need <code>urzua</code> on <code>PATH</code>. To also refuse an agent's move to a gated status, enable the <code>acceptance</code> and <code>protected-paths</code> guardrails once the <code>authority</code> table above is in place. Claude Code can also load the hooks per machine as a plugin, with nothing written to the repository: see <a href="https://github.com/urzuahq/urzua/blob/main/docs/reference/adopt.md#10-optional-agent-hooks">adopt.md §10</a>.</p></li>
 <li><p><strong>Evidence and anything else.</strong> <code>urzua rules</code> lists every rule the build ships and <code>urzua explain --rule &lt;id&gt;</code> says what one checks and what it needs declared. Turn a rule on only after declaring what it reads.</p></li>
 </ul>
 
 <h3>6. Wire the gates</h3>
+<p>If the repository already has git hooks it maintains itself, read <a href="https://github.com/urzuahq/urzua/blob/main/docs/reference/adopt.md#9-wire-the-git-hooks">adopt.md §9</a> before running <code>urzua hooks install</code>.</p>
 <pre><code class="language-sh">urzua hooks install     # pre-commit and pre-push</code></pre>
 <p>For CI, add <code>.github/workflows/urzua.yml</code>, pinning both actions to a commit sha and <code>version</code> to the tag you installed:</p>
 <pre><code class="language-yaml">name: urzua
-on: [pull_request]
+on: [pull_request, merge_group]
 permissions:
   contents: read
   pull-requests: write
@@ -124,7 +125,7 @@ jobs:
           version: &lt;tag&gt;
           base-ref: ${{ github.base_ref }}
           actors: "true"</code></pre>
-<p><code>actors: "true"</code> gives the gate the pull request's author and current approvals, which the <code>authority</code> gates in step 5 are judged by. Leave it out only if the config declares no <code>authority</code>. If the pull request's author and approvals cannot be read, the gate reports that as an <code>info</code> and passes. Tell the person, and ask whether to fail instead: that is <code>require_evidence: true</code> on the <code>diff.decider-required</code> rule.</p>
+<p>With <code>actors: "true"</code>, the gate checks that whoever authored or approved a pull request is in the decider group for any gated change. If GitHub's API cannot be read, the gate warns and lets the change through as unverified. To fail closed instead, set <code>rules: {diff.decider-required: {level: error, require_evidence: true}}</code> in <code>.urzua/config.yaml</code>. That setting also fails any run without an actors file, so leave it off if you use a merge queue or run <code>urzua check --base</code> locally on gated changes. Leave <code>actors</code> out only if the config declares no <code>authority</code>.</p>
 
 <h3>7. Verify</h3>
 <pre><code class="language-sh">urzua new adr "Adopt urzua for this repository's records"
