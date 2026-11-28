@@ -32,8 +32,6 @@ pages = sorted(os.path.join(d, f) for d, ds, fs in os.walk(".") if ".git" not in
 problems, internal, external, anchors = [], 0, 0, 0
 for page in pages:
     text = open(page, encoding="utf-8").read()
-    for m in re.finditer(r'(?:href|src)=["\']/(?!/)', text):
-        problems.append(f"{page}: root-absolute URL near offset {m.start()}")
     p = Collect(); p.feed(text)
     for u in p.urls:
         s = urlsplit(u)

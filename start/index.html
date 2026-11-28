@@ -87,7 +87,7 @@ urzua migrate filenames     # dry run: renames to TYPE-NNNN-slug.md</code></pre>
     - {type: adr, to: [Accepted, Rejected, Superseded], by: maintainers}
     - paths: [".github/workflows", ".urzua/config.yaml"]
       by: maintainers</code></pre>
-<p>Keep any other key <code>init</code> put under <code>authority</code>. Use the statuses the config declares for each type.</p></li>
+<p>Keep any other key <code>init</code> put under <code>authority</code>. Gate the record types the person chose, not <code>adr</code> if they did not choose it, and use the statuses the config declares for each type.</p></li>
 <li><p><strong>Agents.</strong> <code>init</code> already wrote a <code>harness</code> key. Add to it, do not add a second one:</p>
 <pre><code class="language-yaml">harness:
   outside_writes: shared
@@ -122,14 +122,16 @@ jobs:
       - uses: urzuahq/urzua/.github/actions/urzua-gate@&lt;sha&gt;
         with:
           version: &lt;tag&gt;
-          base-ref: ${{ github.base_ref }}</code></pre>
+          base-ref: ${{ github.base_ref }}
+          actors: "true"</code></pre>
+<p><code>actors: "true"</code> gives the gate the pull request's author and current approvals, which the <code>authority</code> gates in step 5 are judged by. Leave it out only if the config declares no <code>authority</code>.</p>
 
 <h3>7. Verify</h3>
 <pre><code class="language-sh">urzua new adr "Adopt urzua for this repository's records"
 git add -A
 urzua doctor
 urzua check</code></pre>
-<p><code>new</code> assigns the number and the stable ID. Fill the record in from the person's answers and leave its status at the initial one. <code>check</code> reads tracked files only, so stage before you check.</p>
+<p>Use one of the types you declared in place of <code>adr</code> if the person did not choose it. <code>new</code> assigns the number and the stable ID. Fill the record in from the person's answers and leave its status at the initial one. <code>check</code> reads tracked files only, so stage before you check.</p>
 <p>You are finished when <code>urzua doctor</code> reports no <code>error</code> and no <code>warn</code> you have not explained to the person, and <code>urzua check</code> exits 0. For a finding that cannot be fixed today, do not turn the rule off: <code>urzua waive --from-report</code> drafts a waiver that a person completes with a reason and an expiry date.</p>
 
 <h3>8. Close out</h3>

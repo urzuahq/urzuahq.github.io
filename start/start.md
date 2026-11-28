@@ -92,7 +92,7 @@ Edit `.urzua/config.yaml`. Run `urzua doctor` after every edit.
         by: maintainers
   ```
 
-  Keep any other key `init` put under `authority`. Use the statuses the config declares for each type.
+  Keep any other key `init` put under `authority`. Gate the record types the person chose, not `adr` if they did not choose it, and use the statuses the config declares for each type.
 
 - **Agents.** `init` already wrote a `harness` key. Add to it, do not add a second one:
 
@@ -142,7 +142,10 @@ jobs:
         with:
           version: <tag>
           base-ref: ${{ github.base_ref }}
+          actors: "true"
 ```
+
+`actors: "true"` gives the gate the pull request's author and current approvals, which the `authority` gates in step 5 are judged by. Leave it out only if the config declares no `authority`.
 
 ## 7. Verify
 
@@ -153,7 +156,7 @@ urzua doctor
 urzua check
 ```
 
-`new` assigns the number and the stable ID. Fill the record in from the person's answers and leave its status at the initial one. `check` reads tracked files only, so stage before you check.
+Use one of the types you declared in place of `adr` if the person did not choose it. `new` assigns the number and the stable ID. Fill the record in from the person's answers and leave its status at the initial one. `check` reads tracked files only, so stage before you check.
 
 You are finished when `urzua doctor` reports no `error` and no `warn` you have not explained to the person, and `urzua check` exits 0. For a finding that cannot be fixed today, do not turn the rule off: `urzua waive --from-report` drafts a waiver that a person completes with a reason and an expiry date.
 
