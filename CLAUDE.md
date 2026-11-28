@@ -9,7 +9,7 @@ The public site for the urzuahq organisation, served from GitHub Pages. Plain HT
 - Run `make ci` before pushing. It runs `scripts/check.sh`: link and asset check, plus a guard that every top-level path with HTML is listed in `scripts/published.txt`.
 - A new page directory goes in `scripts/published.txt`, or it is not deployed.
 - Every change is a pull request from a fresh branch off `origin/main`. Never commit to `main`, never force-push.
-- `.garita/config.yaml` decides who merges: site content is `routine` (no person needed); the workflows, scripts, Makefile, `CLAUDE.md` and the garita config are `guarded` and need a person's approval.
+- `.garita/config.yaml` decides who merges: the landing page, blog and assets are `routine` (no person needed); the setup prompt under `start/`, the workflows, scripts, Makefile, `CLAUDE.md` and the garita config are `guarded` and need a person's approval.
 
 ## Wording
 

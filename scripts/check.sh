@@ -1,5 +1,5 @@
 #!/bin/sh
-# Fails on html outside scripts/published.txt, a root-absolute URL, a broken internal link or a missing asset, and reports what it examined.
+# Fails on html outside scripts/published.txt, a root-absolute URL, a broken internal link, a missing asset or a link to a file that is not deployed, and reports what it examined.
 set -eu
 cd "$(dirname "$0")/.."
 unlisted=$(find . -path ./.git -prune -o -name '*.html' -print | cut -d/ -f2 | sort -u | while read -r top; do grep -qxF -- "$top" scripts/published.txt || echo "$top"; done)
@@ -27,6 +27,7 @@ class Collect(HTMLParser):
                 else:
                     self.urls.append(v.strip())
 
+published = set(open("scripts/published.txt").read().split())
 pages = sorted(os.path.join(d, f) for d, ds, fs in os.walk(".") if ".git" not in d.split(os.sep) for f in fs if f.endswith(".html"))
 problems, internal, external, anchors = [], 0, 0, 0
 for page in pages:
@@ -45,9 +46,11 @@ for page in pages:
         internal += 1
         target = os.path.normpath(os.path.join(os.path.dirname(page), unquote(s.path)))
         if os.path.isdir(target):
-            target = os.path.join(target, "index.html")
+            target = os.path.normpath(os.path.join(target, "index.html"))
         if not os.path.isfile(target):
-            problems.append(f"{page}: broken link {u} (no file {target})")
+            problems.append(f"{page}: broken link {u} (no file {target})"); continue
+        if target.split(os.sep)[0] not in published:
+            problems.append(f"{page}: link {u} points at {target}, which scripts/published.txt does not deploy"); continue
 print(f"examined {len(pages)} html files: {', '.join(pages)}")
 print(f"internal links and assets checked: {internal}; external skipped: {external}; same-page anchors skipped: {anchors}")
 if problems:
