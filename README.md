@@ -34,3 +34,9 @@ Fails on a broken internal link, a missing asset or any root-absolute `href="/` 
 - `.github/workflows/ci.yml` runs `make ci` and lints the workflows.
 - `.github/workflows/pages.yml` copies the paths in `scripts/published.txt` into `_site` and deploys it to GitHub Pages on push to `main`.
 - `.garita/config.yaml` sets who merges: site content needs no person; workflows, scripts, `Makefile`, `CLAUDE.md` and the garita config need one.
+
+## Records
+
+Decision records live in `docs/adr/` and milestones in `docs/milestones/`, checked by urzua against `.urzua/config.yaml` locally and in CI.
+Create one with `urzua new adr "Title"` or `urzua new milestone "Title"`, never by hand.
+Only the maintainer accepts, rejects or supersedes an ADR; agents draft them.
