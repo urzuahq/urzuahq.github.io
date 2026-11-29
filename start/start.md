@@ -45,7 +45,7 @@ sh install.sh --version "$tag"
 urzua --version
 ```
 
-`--version` takes a release tag. `--dir <path>` (or the environment variable `URZUA_INSTALL_DIR`) installs somewhere other than `$HOME/.local/bin`; make sure that directory is on `PATH`. Set `URZUA_BIN` to the binary's path only if `urzua` is not on `PATH`. Delete `install.sh` when you are done.
+`--version` takes a release tag. `--dir <path>` (or the environment variable `URZUA_INSTALL_DIR`) installs somewhere other than `$HOME/.local/bin`; make sure that directory is on `PATH`. Set `URZUA_BIN` to the binary's path only if `urzua` is not on `PATH`; the git hooks read it, but the agent hooks need `urzua` on `PATH`. Delete `install.sh` when you are done.
 
 Published builds are x86_64 Linux (glibc) and Apple Silicon macOS. Without `gh`, on another platform, or if the install is refused, read <https://github.com/urzuahq/urzua/blob/v0.4.17/docs/reference/install.md> and follow it. Do not pass `--no-verify` unless the person tells you to.
 
@@ -88,7 +88,7 @@ Show the person both dry runs. Add `--apply` to each only if they agree, `ids` f
 
 Edit `.urzua/config.yaml`. Run `urzua doctor` after every edit.
 
-Make every edit to `.urzua/config.yaml` and `.urzua/templates/` before you enable the `protected-paths` guardrail or a `paths` gate that covers them. After that the harness refuses an agent's edit to them, and no override lifts the refusal: a person edits them in a plain editor or a terminal, by design (`ADR-89`). The same goes for the workflow in step 6, so write it before the guardrails are enabled in step 7.
+Make every edit to `.urzua/config.yaml` and `.urzua/templates/` before you enable the `protected-paths` guardrail. A `paths` gate under `authority` only names who decides a change to them in CI; the guardrail is what refuses the edit. After that the harness refuses an agent's edit to them, and no override lifts the refusal: a person edits them in a plain editor or a terminal, by design (`ADR-89`). The same goes for the workflow in step 6, so write it before the guardrails are enabled in step 7.
 
 - **Who may accept.** `authority` declares who may decide; `diff.decider-required` enforces it in CI (step 6). Under the `authority` key `init` wrote, name the people and gate the accepting statuses:
 
@@ -161,7 +161,7 @@ jobs:
 
 Permissions are set on the job, and `pull-requests: write` only on the gate job, which posts the comment. For a fuller workflow with more jobs around the gate, see the urzuahq platform repository's CI template: <https://github.com/urzuahq/platform/blob/main/ci/templates/default/.github/workflows/ci.yml>.
 
-`authority` only declares who may decide; `diff.decider-required` enforces it in CI. Turn it on in `.urzua/config.yaml` with `rules: {diff.decider-required: error}`, and pass `actors: "true"` to the gate action so it writes the file of who authored and approved the pull request. Without the rule, the actors file is written and nothing reads it, and `urzua doctor` warns. With both, the gate checks that whoever authored or approved a pull request is in the decider group for any gated change. If GitHub's API cannot be read, the gate warns and lets the change through as unverified; to fail closed instead, use `{level: error, require_evidence: true}` for the rule, which also fails any run without an actors file, so leave that off if you run `urzua check --base` locally on gated changes. Leave `actors` and the rule out only if the config declares no `authority`.
+`authority` only declares who may decide; `diff.decider-required` enforces it in CI. Turn it on by adding `diff.decider-required: error` under the `rules:` map `init` wrote (do not add a second `rules` key), and pass `actors: "true"` to the gate action so it writes the file of who authored and approved the pull request. Without the rule, the actors file is written and nothing reads it, and `urzua doctor` warns. With both, the gate checks that whoever authored or approved a pull request is in the decider group for any gated change. If GitHub's API cannot be read, the gate warns and lets the change through as unverified; to fail closed instead, use `{level: error, require_evidence: true}` for the rule, which also fails any run without an actors file, so leave that off if you use a merge queue or run `urzua check --base` locally on gated changes. Leave `actors` and the rule out only if the config declares no `authority`.
 
 ## 7. Verify
 
