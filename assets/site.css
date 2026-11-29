@@ -115,7 +115,7 @@ td i.fast { background: var(--fast); } td i.mid { background: var(--mid); } td i
 .prompt { border-top: 1px dashed var(--frame); margin-top: 36px; }
 .prompt h2:first-child { margin-top: 28px; }
 .prompt li { margin: 6px 0; }
-.prompt li > .code { margin-top: 10px; }
+.prompt li > pre, .prompt li > .code { margin-top: 10px; }
 
 .post-list { list-style: none; padding: 0; margin: 28px 0 0; }
 .post-list li { padding: 18px 20px; }
