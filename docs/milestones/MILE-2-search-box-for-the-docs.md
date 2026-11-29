@@ -11,7 +11,7 @@ Add a client-side search box to the docs pages under docs/<tool>/.
 
 ## Why
 
-ADR-1 defers search. The maintainer said to skip it for now and make it a future milestone. Docs grow with each tool, and a reader needs a way to find a page without browsing.
+ADR-1 defers search. The maintainer's instruction, relayed by the org coordinator on 2026-11-29: "skip it for now ... a future milestone". Docs grow with each tool, and a reader needs a way to find a page without browsing.
 
 ## Done means
 

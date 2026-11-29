@@ -16,7 +16,7 @@ The pinned urzua-gate, v0.4.16 and later, resolves the merge-queue base itself (
 ## Done means
 
 - ci.yml has no base-branch step of its own and still passes on a pull request and in the merge queue.
-- The urzua-gate pin in ci.yml is v0.4.17.
+- The urzua-gate pin in ci.yml is v0.4.17, its `version:` input reads `v0.4.17`, and `base-ref:` reads `${{ github.base_ref }}` in place of the removed step's output.
 - `urzua harness update` has been run and `urzua doctor` reports no harness-lock warning.
 
 > **Revision log**

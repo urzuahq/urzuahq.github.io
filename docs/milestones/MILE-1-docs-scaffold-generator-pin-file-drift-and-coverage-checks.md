@@ -15,8 +15,9 @@ ADR-1 is Proposed. Nothing in it can be used until the generator and its checks 
 
 ## Done means
 
+- The records live under records/adr and records/milestones, and .urzua/config.yaml points there, so docs/ holds no record.
 - A generator exists under scripts/ that reads an explicit allowlist of source files and writes HTML pages under docs/<tool>/ using one pinned Markdown library.
-- docs/pins.txt exists and lists each tool, its release tag and the sha256 of the source.
+- scripts/docs-pins.txt exists and lists each tool, its release tag and the sha256 of the source.
 - `make ci` reruns the generator and fails when the committed HTML differs from its output (drift).
 - `make ci` fails when a command listed by a tool's `describe` has no page, and the check prints how many commands it examined.
 - Generated pages carry the site's CSP meta and pass scripts/check.sh unchanged.

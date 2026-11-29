@@ -30,13 +30,14 @@ Proposed, not decided: option B. Once accepted, the following becomes true.
 
 - The site uses one pinned Markdown library, vendored or hash-pinned the way html5lib is.
 - Each page is built from an explicit per-page allowlist of source files.
-- docs/pins.txt records, for each tool, the release tag and the sha256 of the source.
+- scripts/docs-pins.txt records, for each tool, the release tag and the sha256 of the source.
 - `make ci` reruns the generator and fails on any difference from the committed HTML (drift).
 - A coverage check requires a page for every command a tool's `describe` lists, and reports how many commands it examined.
 - Code is highlighted at runtime by the site's vendored Prism. The generator only emits `<pre><code class="language-x">`.
 - Generated pages carry the site's CSP meta and pass the existing gate unchanged.
 - Each tool's domain writes its docs in its own repo. The brand domain bumps the pins on the site.
 - A domain may open a site PR under docs/<tool>/ only for a page that has no home in a tool repo.
+- The records move out of docs/: the adr and milestone directories become records/adr and records/milestones. Serving /docs/ means adding `docs` to scripts/published.txt, which takes top-level names only, so everything under docs/ is deployed; records there would be published and would each need a manifest entry. After the move, docs/ holds only generated pages.
 
 ## Consequences
 
@@ -51,6 +52,7 @@ Bad:
 - A docs change needs a tool release.
 - The generator and its library are new code under scripts/, a protected path, so each change there needs a person's approval.
 - Search is deferred to a later milestone.
+- Moving the records changes the adr and milestone `dir` in .urzua/config.yaml, a protected path the maintainer edits, and renames every record file once.
 
 > **Revision log**
 >

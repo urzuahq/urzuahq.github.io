@@ -11,7 +11,7 @@ Serve the site from a host that sets response headers, and send Content-Security
 
 ## Why
 
-GitHub Pages cannot set response headers. The site relies on a CSP meta tag and on the doctype prefix check in scripts/check.sh to keep a page from being read as script. A host that sets headers removes that dependency on meta placement. On 2026-11-29, by status page decision 341, the maintainer decided "not now, file a milestone"; this is that milestone and nothing in it is started.
+GitHub Pages cannot set response headers. The site relies on a CSP meta tag and on the doctype prefix check in scripts/check.sh to keep a page from being read as script. A host that sets headers removes that dependency on meta placement. On 2026-11-29, by the org status page (decision 341), the maintainer decided "not now, file a milestone"; this is that milestone and nothing in it is started.
 
 ## Done means
 

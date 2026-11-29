@@ -22,7 +22,7 @@ These paths are guarded only by the default class today. A later broad match rul
 ## Done means
 
 - `risk.protected` in .garita/config.yaml lists `.urzua/**`, `.claude/**` and `AGENTS.md`.
-- A change to a file under .urzua/ or .claude/, or to AGENTS.md, is classed as protected by garita, shown on a test PR.
+- A change to a file under .urzua/ or .claude/, or to AGENTS.md, is not classed `routine` by garita even under a broader `routine` match rule, shown on a test PR.
 
 > **Revision log**
 >

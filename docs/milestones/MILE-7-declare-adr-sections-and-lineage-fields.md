@@ -16,7 +16,7 @@ The adr type declares no sections and no pointer fields today. section.required 
 ## Done means
 
 - Context, Options considered, Decision and Consequences are required sections of the adr type.
-- Supersedes and Superseded-by are declared as pointer fields of the adr type, and are in its known fields.
+- Supersedes and Superseded-by are declared as pointer fields of the adr type, and are in its known fields, with `narrative_fields: []` declared alongside, since a type that declares either list must declare both.
 - `urzua check docs/` passes on the existing ADRs under the new declaration.
 
 > **Revision log**

@@ -15,7 +15,7 @@ The milestone type has no Realized-by or evidence field today. A milestone can m
 
 ## Done means
 
-- The milestone type in .urzua/config.yaml declares `Realized-by` and an `embodiment` vocabulary.
+- The milestone type declares `Realized-by` in `known_fields` and a `statuses.delivery` block, and .urzua/config.yaml declares a top-level `embodiment` vocabulary.
 - A milestone at Done with no evidence is a finding from `urzua check`, shown on a planted record before the config change and absent after it.
 - /done, /repin and /reverify have a field to act on for milestones.
 
