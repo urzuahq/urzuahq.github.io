@@ -1,19 +1,23 @@
 #!/bin/sh
-# Fails on a vendored file that differs from, is missing from or is not listed in its SHA256SUMS, html outside scripts/published.txt, a published file whose extension is not allowed, an html page that does not open with the canonical Content-Security-Policy meta, a short comment, a meta refresh, a noscript, an SVG animation of href, an SVG file with script, handlers, foreignObject, javascript:, entities or off-site href, a root-absolute URL, a broken internal link, a missing asset, a link to a file that is not deployed, a script that is inline, external or not on the allowed list, or an event-handler attribute, a duplicated attribute, a javascript: URL, a base other than the one in 404.html, or an iframe, frame, frameset, object, embed or portal, and reports what it examined.
+# With --write-manifest, rewrites scripts/manifest.txt from the published files and checks nothing. Otherwise fails on a symlink anywhere in the working tree, a published path that is not all lowercase, a published file that is neither an .html page nor listed with its sha256 in scripts/manifest.txt, a listed file that is missing or differs, html outside scripts/published.txt, an html page that does not open with the canonical Content-Security-Policy meta, a short comment, a meta refresh, a noscript, an SVG animation of href, an SVG file with script (namespace-prefixed included), handlers, foreignObject, javascript:, entities or off-site href, a root-absolute URL, a broken internal link, a missing asset, a link to a file that is not deployed, a script that is inline, external or not on the allowed list, or an event-handler attribute, a duplicated attribute, a javascript: URL, a base other than the one in 404.html, or an iframe, frame, frameset, object, embed or portal, and reports what it examined.
 set -eu
 cd "$(dirname "$0")/.."
-vendor=assets/vendor/prism
-if ! (cd "$vendor" && sha256sum --check --strict --quiet SHA256SUMS); then
-  echo "FAIL: a vendored file differs from or is missing from $vendor/SHA256SUMS"
-  exit 1
+if [ "${1:-}" = "--write-manifest" ]; then
+  exec python3 -I - <<'PY'
+import os
+from hashlib import sha256
+out = []
+for top in open("scripts/published.txt").read().split():
+    walk = os.walk(top) if os.path.isdir(top) else [(".", [], [top])]
+    for d, ds, fs in walk:
+        for f in fs:
+            path = os.path.normpath(os.path.join(d, f))
+            if not path.endswith(".html"):
+                out.append(f"{sha256(open(path, 'rb').read()).hexdigest()}  {path}\n")
+open("scripts/manifest.txt", "w").write("".join(sorted(out, key=lambda l: l.split("  ", 1)[1])))
+print(f"wrote scripts/manifest.txt: {len(out)} entries")
+PY
 fi
-extra=$(cd "$vendor" && find . -type f ! -name SHA256SUMS | sed 's|^\./||' | sort | while read -r f; do grep -qF -- "  $f" SHA256SUMS || echo "$f"; done)
-if [ -n "$extra" ]; then
-  echo "FAIL: files in $vendor not listed in SHA256SUMS:"
-  echo "$extra" | sed 's/^/  /'
-  exit 1
-fi
-echo "vendored files verified against $vendor/SHA256SUMS: $(wc -l < "$vendor/SHA256SUMS" | tr -d ' ')"
 unlisted=$(find . -path ./.git -prune -o -name '*.html' -print | cut -d/ -f2 | sort -u | while read -r top; do grep -qxF -- "$top" scripts/published.txt || echo "$top"; done)
 if [ -n "$unlisted" ]; then
   echo "FAIL: html outside scripts/published.txt, so it would not be deployed:"
@@ -39,15 +43,13 @@ HTML_REJECTS = [
     (re.compile(r"<(?:set|animate\w*)\b[^>]*attributename\s*=\s*[\"']?\s*(?:xlink:)?href", re.I), "SVG animation of href"),
 ]
 SVG_REJECTS = [
-    (re.compile(r"<script", re.I), "<script>"),
+    (re.compile(r"<(?:[\w.-]+:)?script", re.I), "<script>"),
     (re.compile(r"\son\w+\s*=", re.I), "event-handler attribute"),
-    (re.compile(r"<foreignobject", re.I), "<foreignObject>"),
+    (re.compile(r"<(?:[\w.-]+:)?foreignobject", re.I), "<foreignObject>"),
     (re.compile(r"javascript:", re.I), "javascript:"),
     (re.compile(r"href\s*=\s*(?![\"']?#)", re.I), "href that is not a same-document #fragment"),
     (re.compile(r"<!entity", re.I), "<!ENTITY>"),
 ]
-EXTENSIONS = {".html", ".css", ".js", ".svg", ".md"}
-BARE_FILES = {"assets/vendor/prism/LICENSE", "assets/vendor/prism/SHA256SUMS", "assets/vendor/prism/VERSION"}
 
 def is_javascript_url(v):
     return "".join(c for c in v if ord(c) > 0x20 and ord(c) != 0x7f).lower().startswith("javascript:")
@@ -90,18 +92,43 @@ class Collect(HTMLParser):
                 else:
                     self.urls.append(v.strip())
 
-published = set(open("scripts/published.txt").read().split())
-allowed_scripts = {"assets/code.js"} | {"assets/vendor/prism/" + l.split()[1] for l in open("assets/vendor/prism/SHA256SUMS") if l.strip() and l.split()[1].endswith(".js")}
+from hashlib import sha256
+symlinks = []
+for d, ds, fs in os.walk("."):
+    ds[:] = [x for x in ds if not (d == "." and x == ".git")]
+    symlinks += [os.path.normpath(os.path.join(d, x)) for x in ds + fs if os.path.islink(os.path.join(d, x))]
+problems = [f"{l}: symlink in the working tree" for l in sorted(symlinks)]
+published = open("scripts/published.txt").read().split()
+for top in published:
+    if os.sep in top or top.startswith(".") or not os.path.lexists(top):
+        problems.append(f"scripts/published.txt: {top} is not an existing top-level path")
+files = sorted(os.path.normpath(os.path.join(d, f)) for top in published if os.path.lexists(top) for d, ds, fs in (os.walk(top) if os.path.isdir(top) else [(".", [], [top])]) for f in ds + fs if not os.path.isdir(os.path.join(d, f)) or os.path.islink(os.path.join(d, f)))
+dirs = sorted({os.path.normpath(os.path.join(d, x)) for top in published if os.path.isdir(top) for d, ds, fs in os.walk(top) for x in ds} | {t for t in published if os.path.isdir(t)})
+problems += [f"{f}: published path is not all lowercase" for f in dirs + files if f != f.lower()]
+manifest = {}
+for n, line in enumerate(open("scripts/manifest.txt"), 1):
+    digest, sep, path = line.rstrip("\n").partition("  ")
+    if not sep or len(digest) != 64 or path in manifest:
+        problems.append(f"scripts/manifest.txt:{n}: malformed or duplicate line"); continue
+    manifest[path] = digest
+if list(manifest) != sorted(manifest):
+    problems.append("scripts/manifest.txt: entries are not sorted by path; run make manifest")
+verified = 0
+for path, digest in manifest.items():
+    if path not in files or not os.path.isfile(path) or os.path.islink(path):
+        problems.append(f"{path}: listed in scripts/manifest.txt but not a published regular file")
+    elif sha256(open(path, "rb").read()).hexdigest() != digest:
+        problems.append(f"{path}: sha256 differs from scripts/manifest.txt")
+    else:
+        verified += 1
+problems += [f"{f}: published but neither an .html page nor listed in scripts/manifest.txt" for f in files if not f.endswith(".html") and f not in manifest]
+allowed_scripts = {p for p in manifest if p.endswith(".js")}
 scripts = attrs = embeds = bases = js_urls = 0
-pages = sorted(os.path.join(d, f) for d, ds, fs in os.walk(".") if ".git" not in d.split(os.sep) for f in fs if f.endswith(".html"))
-problems, internal, external, anchors = [], 0, 0, 0
-files = sorted(os.path.normpath(os.path.join(d, f)) for top in published for d, ds, fs in (os.walk(top) if os.path.isdir(top) else [(".", [], [top])]) for f in fs)
+pages = sorted(os.path.normpath(os.path.join(d, f)) for d, ds, fs in os.walk(".") if ".git" not in d.split(os.sep) for f in fs if f.endswith(".html"))
+internal, external, anchors = 0, 0, 0
 svgs = 0
 for f in files:
-    ext = os.path.splitext(f)[1].lower()
-    if ext not in EXTENSIONS and f not in BARE_FILES:
-        problems.append(f"{f}: extension {ext or '(none)'} is not allowed in a published path")
-    if ext == ".svg":
+    if f.lower().endswith(".svg") and os.path.isfile(f):
         svgs += 1
         raw = open(f, encoding="utf-8").read()
         problems += [f"{f}: SVG has {why}" for rx, why in SVG_REJECTS if rx.search(raw)]
@@ -125,7 +152,7 @@ for page in pages:
         elif s.scheme or s.netloc:
             problems.append(f"{page}: external script {src}")
         elif local not in allowed_scripts:
-            problems.append(f"{page}: script {src} is neither assets/code.js nor listed in assets/vendor/prism/SHA256SUMS")
+            problems.append(f"{page}: script {src} is not a .js file listed in scripts/manifest.txt")
     for u in p.urls:
         s = urlsplit(u)
         if s.scheme or s.netloc:
@@ -144,7 +171,7 @@ for page in pages:
             problems.append(f"{page}: link {u} points at {target}, which scripts/published.txt does not deploy"); continue
 print(f"examined {len(pages)} html files: {', '.join(pages)}")
 print(f"internal links and assets checked: {internal}; external skipped: {external}; same-page anchors skipped: {anchors}")
-print(f"published files checked against the extension allowlist: {len(files)}; svg files scanned: {svgs}; pages with the canonical CSP first: {csp_pages} of {len(pages)}")
+print(f"published files walked: {len(files)}; manifest entries verified: {verified} of {len(manifest)}; html pages CSP-checked: {csp_pages} of {len(pages)}; symlinks found: {len(symlinks)}; svg files scanned: {svgs}")
 print(f"script tags: {scripts}; attributes checked for event handlers and duplicates: {attrs}; url attributes checked for javascript: {js_urls}; embeds: {embeds}; base tags: {bases}")
 if problems:
     print(f"FAIL: {len(problems)} problem(s)")
