@@ -2,7 +2,7 @@
 Stable-Id: 01M8MP77JSKRHHGFHPT1N4Z0JD
 Status: Proposed
 Date: 2026-11-29
-Author: beauwilliams
+Author: brand domain agent, drafted for beauwilliams
 Deciders: beauwilliams
 ---
 # 1 — Docs for the org's tools on this site: Markdown in each tool's repo, generated to committed HTML at release tags
