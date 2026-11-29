@@ -1,6 +1,6 @@
 # urzuahq site
 
-The public site for the urzuahq organisation, served from GitHub Pages at <https://urzuahq.github.io/>. Plain HTML and CSS: no build step, no JavaScript, no framework.
+The public site for the urzuahq organisation, served from GitHub Pages at <https://urzuahq.github.io/>. Plain HTML and CSS: no build step, no framework. The only JavaScript is the vendored highlighter and a copy button for code blocks.
 
 ## Layout
 
@@ -8,7 +8,7 @@ The public site for the urzuahq organisation, served from GitHub Pages at <https
 - `start/`: the setup prompt for coding agents, as a page (`index.html`) and as the raw Markdown an agent fetches (`start.md`).
 - `blog/`: the blog index and one directory per post.
 - `404.html`: the not-found page.
-- `assets/site.css`: the one stylesheet, light and dark through `prefers-color-scheme`. `assets/` also holds the marks and lockups.
+- `assets/site.css`: the one stylesheet, light and dark through `prefers-color-scheme`. `assets/code.js`: adds a copy button to each code block. `assets/vendor/prism/`: Prism 1.29.0 (MIT), upstream minified files with their licence, never edited by hand; `SHA256SUMS` lists their hashes and `scripts/check.sh` verifies them. `assets/` also holds the marks and lockups.
 
 The header and footer are repeated by hand in every page; change all of them together. All internal URLs are relative so the site works at a domain root and under a sub-path. `404.html` is the one exception: it is served from any depth, so it sets a `<base>` to the site root.
 
@@ -26,7 +26,7 @@ Then open <http://localhost:8000/>.
 scripts/check.sh
 ```
 
-Fails on a broken internal link, a missing asset or any root-absolute `href="/` or `src="/` URL, and prints the files and links it examined.
+Fails on a vendored file that differs from `SHA256SUMS`, is missing or is unlisted, on a broken internal link, a missing asset or any root-absolute `href="/` or `src="/` URL, and prints the files and links it examined.
 
 ## CI and deploy
 

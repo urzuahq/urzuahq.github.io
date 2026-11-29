@@ -1,7 +1,19 @@
 #!/bin/sh
-# Fails on html outside scripts/published.txt, a root-absolute URL, a broken internal link, a missing asset or a link to a file that is not deployed, and reports what it examined.
+# Fails on a vendored file that differs from, is missing from or is not listed in its SHA256SUMS, html outside scripts/published.txt, a root-absolute URL, a broken internal link, a missing asset or a link to a file that is not deployed, and reports what it examined.
 set -eu
 cd "$(dirname "$0")/.."
+vendor=assets/vendor/prism
+if ! (cd "$vendor" && sha256sum --check --strict --quiet SHA256SUMS); then
+  echo "FAIL: a vendored file differs from or is missing from $vendor/SHA256SUMS"
+  exit 1
+fi
+extra=$(cd "$vendor" && find . -type f ! -name SHA256SUMS | sed 's|^\./||' | sort | while read -r f; do grep -qF -- "  $f" SHA256SUMS || echo "$f"; done)
+if [ -n "$extra" ]; then
+  echo "FAIL: files in $vendor not listed in SHA256SUMS:"
+  echo "$extra" | sed 's/^/  /'
+  exit 1
+fi
+echo "vendored files verified against $vendor/SHA256SUMS: $(wc -l < "$vendor/SHA256SUMS" | tr -d ' ')"
 unlisted=$(find . -path ./.git -prune -o -name '*.html' -print | cut -d/ -f2 | sort -u | while read -r top; do grep -qxF -- "$top" scripts/published.txt || echo "$top"; done)
 if [ -n "$unlisted" ]; then
   echo "FAIL: html outside scripts/published.txt, so it would not be deployed:"
