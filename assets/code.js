@@ -1,4 +1,5 @@
 (function () {
+  if (!navigator.clipboard) return;
   document.querySelectorAll("pre > code").forEach(function (code) {
     var pre = code.parentNode;
     var wrap = document.createElement("div");
@@ -15,12 +16,12 @@
     btn.addEventListener("click", function () {
       var text = code.textContent;
       if (code.classList.contains("language-sh")) text = text.replace(/^\$ /gm, "");
-      if (!navigator.clipboard) return;
-      navigator.clipboard.writeText(text).then(function () {
-        btn.textContent = "copied";
+      var show = function (label) {
+        btn.textContent = label;
         clearTimeout(timer);
         timer = setTimeout(function () { btn.textContent = "copy"; }, 1500);
-      }, function () {});
+      };
+      navigator.clipboard.writeText(text).then(function () { show("copied"); }, function () { show("failed"); });
     });
   });
 })();

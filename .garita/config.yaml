@@ -3,6 +3,8 @@ schema_version: 1
 # Content is static pages checked by the link check, so it needs no person; the
 # deploy workflow, the check script and this config decide what ships and how.
 # start/ is the prompt agents fetch and follow, so it falls to the default.
+# Scripts run on that page, and the vendored hashes sit beside the files they
+# vouch for, so both need a person.
 risk:
   classes:
     - { name: routine, approvals: 0 }
@@ -14,6 +16,8 @@ risk:
     - "scripts/**"
     - "Makefile"
     - "CLAUDE.md"
+    - "assets/vendor/**"
+    - "assets/code.js"
   match:
     - { paths: ["index.html", "404.html", "blog/**", "assets/**", "README.md"], class: routine }
 

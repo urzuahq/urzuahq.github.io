@@ -1,5 +1,5 @@
 #!/bin/sh
-# Fails on a vendored file that differs from, is missing from or is not listed in its SHA256SUMS, html outside scripts/published.txt, a root-absolute URL, a broken internal link, a missing asset or a link to a file that is not deployed, and reports what it examined.
+# Fails on a vendored file that differs from, is missing from or is not listed in its SHA256SUMS, html outside scripts/published.txt, a root-absolute URL, a broken internal link, a missing asset, a link to a file that is not deployed or a script that is inline, external or not on the allowed list, and reports what it examined.
 set -eu
 cd "$(dirname "$0")/.."
 vendor=assets/vendor/prism
@@ -31,7 +31,10 @@ class Collect(HTMLParser):
     def __init__(self):
         super().__init__()
         self.urls = []
+        self.scripts = []
     def handle_starttag(self, tag, attrs):
+        if tag == "script":
+            self.scripts.append(dict(attrs).get("src") or "")
         for k, v in attrs:
             if k in ATTRS and v:
                 if k == "srcset":
@@ -40,11 +43,23 @@ class Collect(HTMLParser):
                     self.urls.append(v.strip())
 
 published = set(open("scripts/published.txt").read().split())
+allowed_scripts = {"assets/code.js"} | {"assets/vendor/prism/" + l.split()[1] for l in open("assets/vendor/prism/SHA256SUMS") if l.strip()}
+scripts = 0
 pages = sorted(os.path.join(d, f) for d, ds, fs in os.walk(".") if ".git" not in d.split(os.sep) for f in fs if f.endswith(".html"))
 problems, internal, external, anchors = [], 0, 0, 0
 for page in pages:
     text = open(page, encoding="utf-8").read()
     p = Collect(); p.feed(text)
+    for src in p.scripts:
+        scripts += 1
+        s = urlsplit(src)
+        local = os.path.normpath(os.path.join(os.path.dirname(page), unquote(s.path))) if s.path else ""
+        if not src:
+            problems.append(f"{page}: inline script")
+        elif s.scheme or s.netloc:
+            problems.append(f"{page}: external script {src}")
+        elif local not in allowed_scripts:
+            problems.append(f"{page}: script {src} is neither assets/code.js nor listed in assets/vendor/prism/SHA256SUMS")
     for u in p.urls:
         s = urlsplit(u)
         if s.scheme or s.netloc:
@@ -63,6 +78,7 @@ for page in pages:
             problems.append(f"{page}: link {u} points at {target}, which scripts/published.txt does not deploy"); continue
 print(f"examined {len(pages)} html files: {', '.join(pages)}")
 print(f"internal links and assets checked: {internal}; external skipped: {external}; same-page anchors skipped: {anchors}")
+print(f"script tags checked against the allowed list: {scripts}")
 if problems:
     print(f"FAIL: {len(problems)} problem(s)")
     for q in problems: print("  " + q)
