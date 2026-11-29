@@ -35,7 +35,7 @@
 <li>Do not move a record to an accepting status yourself. A person accepts decisions.</li>
 <li>Work on a branch and finish with a pull request. Do not push to the default branch.</li>
 </ul>
-<p>Reference, if you need more than this page: <a href="https://github.com/urzuahq/urzua/tree/main/docs/reference">https://github.com/urzuahq/urzua/tree/main/docs/reference</a> (<code>install.md</code>, <code>adopt.md</code>, <code>config.md</code>, <code>agent-harness.md</code>, <code>ci.md</code>).</p>
+<p>Reference, if you need more than this page: <a href="https://github.com/urzuahq/urzua/tree/v0.4.17/docs/reference">https://github.com/urzuahq/urzua/tree/v0.4.17/docs/reference</a> (<code>install.md</code>, <code>adopt.md</code>, <code>config.md</code>, <code>agent-harness.md</code>, <code>ci.md</code>).</p>
 
 <h3>1. Ask the person</h3>
 <ol>
@@ -55,16 +55,23 @@ ls .urzua/config.yaml           # is it already set up?</code></pre>
 <p>Look for existing records: directories of numbered markdown files such as <code>docs/adr/0001-use-postgres.md</code>.</p>
 
 <h3>3. Install</h3>
-<p>With the GitHub CLI installed and logged in, this installs the latest release to <code>$HOME/.local/bin</code> and verifies its build provenance:</p>
+<p>With the GitHub CLI installed and logged in, save the installer, then run it. Do not pipe it from <code>curl</code> into a shell. It installs the release you name to <code>$HOME/.local/bin</code> and verifies its build provenance:</p>
 <pre><code class="language-sh">tag=$(gh release view --repo urzuahq/urzua --json tagName --jq .tagName)
-curl -fsSL --proto '=https' --tlsv1.2 -o urzua-install.sh "https://raw.githubusercontent.com/urzuahq/urzua/$tag/scripts/install.sh" &amp;&amp; sh urzua-install.sh --version "$tag"
+tmp=$(mktemp -d)
+curl -fsSL --proto '=https' --tlsv1.2 -o "$tmp/install.sh" "https://raw.githubusercontent.com/urzuahq/urzua/$tag/scripts/install.sh"
+sh "$tmp/install.sh" --version "$tag"
+rm -rf "$tmp"
 urzua --version</code></pre>
-<p>Published builds are x86_64 Linux (glibc) and Apple Silicon macOS. Without <code>gh</code>, on another platform, or if the install is refused, read <a href="https://github.com/urzuahq/urzua/blob/main/docs/reference/install.md">https://github.com/urzuahq/urzua/blob/main/docs/reference/install.md</a> and follow it. Do not pass <code>--no-verify</code> unless the person tells you to.</p>
+<p><code>--version</code> takes a release tag. <code>--dir &lt;path&gt;</code> (or the environment variable <code>URZUA_INSTALL_DIR</code>) installs somewhere other than <code>$HOME/.local/bin</code>; make sure that directory is on <code>PATH</code>. Set <code>URZUA_BIN</code> to the binary's path only if <code>urzua</code> is not on <code>PATH</code>; the git hooks read it, but the agent hooks need <code>urzua</code> on <code>PATH</code>.</p>
+<p>Published builds are x86_64 Linux (glibc) and Apple Silicon macOS. Without <code>gh</code>, on another platform, or if the install is refused, read <a href="https://github.com/urzuahq/urzua/blob/v0.4.17/docs/reference/install.md">https://github.com/urzuahq/urzua/blob/v0.4.17/docs/reference/install.md</a> and follow it. Do not pass <code>--no-verify</code> unless the person tells you to.</p>
+<p>Add <code>.urzua/cache/</code> to <code>.gitignore</code>, and nothing else of urzua's: the rest of <code>.urzua/</code> is committed. If the person also adopts garita, add <code>.garita/receipts/</code> too.</p>
 
 <h3>4. Write the configuration</h3>
 <p><strong>No records yet.</strong> Use the types the person chose:</p>
 <pre><code class="language-sh">urzua init --types adr,spec --dir docs</code></pre>
-<p>This writes <code>.urzua/config.yaml</code>, one directory per type under <code>docs/</code>, and a starter template for each type in <code>.urzua/templates/</code>.</p>
+<p>This writes <code>.urzua/config.yaml</code>, one directory per type under <code>docs/</code> (each holding an empty <code>.gitkeep</code>, which you commit so the directory exists), and a starter template for each type in <code>.urzua/templates/</code>. <code>urzua check</code> on this repository reports <code>ok</code> with <code>files_examined: 0</code>: adopting with no records is fine, and that line says the check ran on nothing, not that it found nothing.</p>
+<p><code>init</code> declares no required sections for <code>adr</code>. Declare them yourself under <code>record_types.adr</code> (see <code>sections</code> in the configuration reference) for the headings the person's decisions should carry, such as <code>Context</code>, <code>Decision</code> and <code>Consequences</code>.</p>
+<p>A record type you declare by hand needs its directory: run <code>urzua new &lt;type&gt;</code>, or <code>mkdir</code> it and commit a <code>.gitkeep</code>. A <code>statuses.initial</code> without <code>transitions</code> is a load error, so declare both or neither.</p>
 <p><strong>Records already exist.</strong> Preview, read the notices, then write:</p>
 <pre><code class="language-sh">urzua init --dry-run
 urzua init</code></pre>
@@ -77,8 +84,9 @@ urzua migrate filenames     # dry run: renames to TYPE-NNNN-slug.md</code></pre>
 
 <h3>5. Apply the person's answers</h3>
 <p>Edit <code>.urzua/config.yaml</code>. Run <code>urzua doctor</code> after every edit.</p>
+<p>Make every edit to <code>.urzua/config.yaml</code> and <code>.urzua/templates/</code> before you enable the <code>protected-paths</code> guardrail. A <code>paths</code> gate under <code>authority</code> only names who decides a change to them in CI; the guardrail is what refuses the edit. After that the harness refuses an agent's edit to them, and no override lifts the refusal: a person edits them in a plain editor or a terminal, by design (<code>ADR-89</code>). The same goes for the workflow in step 6, so write it before the guardrails are enabled in step 7.</p>
 <ul>
-<li><p><strong>Who may accept.</strong> Under the <code>authority</code> key <code>init</code> wrote, name the people and gate the accepting statuses:</p>
+<li><p><strong>Who may accept.</strong> <code>authority</code> declares who may decide; <code>diff.decider-required</code> enforces it in CI (step 6). Under the <code>authority</code> key <code>init</code> wrote, name the people and gate the accepting statuses:</p>
 <pre><code class="language-yaml">authority:
   decider_table: base
   deciders:
@@ -100,34 +108,43 @@ urzua migrate filenames     # dry run: renames to TYPE-NNNN-slug.md</code></pre>
 <pre><code class="language-sh">urzua harness adapters            # the adapters this build ships
 urzua harness install --dry-run
 urzua harness install</code></pre>
-<p>Use an adapter <code>urzua harness adapters</code> lists. If the person's agent is not listed, say so and skip this step. The hooks need <code>urzua</code> on <code>PATH</code>. To also refuse an agent's move to a gated status, enable the <code>acceptance</code> and <code>protected-paths</code> guardrails once the <code>authority</code> table above is in place. Claude Code can also load the hooks per machine as a plugin, with nothing written to the repository: see <a href="https://github.com/urzuahq/urzua/blob/main/docs/reference/adopt.md#10-optional-agent-hooks">adopt.md §10</a>.</p></li>
+<p>Use an adapter <code>urzua harness adapters</code> lists. If the person's agent is not listed, say so and skip this step. The hooks need <code>urzua</code> on <code>PATH</code>. Refusing an agent's move to a gated status is a separate step, taken last (step 7). Claude Code can also load the hooks per machine as a plugin, with nothing written to the repository: see <a href="https://github.com/urzuahq/urzua/blob/v0.4.17/docs/reference/adopt.md#10-optional-agent-hooks">adopt.md §10</a>.</p></li>
 <li><p><strong>Evidence and anything else.</strong> <code>urzua rules</code> lists every rule the build ships and <code>urzua explain --rule &lt;id&gt;</code> says what one checks and what it needs declared. Turn a rule on only after declaring what it reads.</p></li>
 </ul>
 
 <h3>6. Wire the gates</h3>
-<p>If the repository already has git hooks it maintains itself, read <a href="https://github.com/urzuahq/urzua/blob/main/docs/reference/adopt.md#9-wire-the-git-hooks">adopt.md §9</a> before running <code>urzua hooks install</code>.</p>
+<p>If the repository already has git hooks it maintains itself, read <a href="https://github.com/urzuahq/urzua/blob/v0.4.17/docs/reference/adopt.md#9-wire-the-git-hooks">adopt.md §9</a> before running <code>urzua hooks install</code>.</p>
 <pre><code class="language-sh">urzua hooks install     # pre-commit and pre-push</code></pre>
-<p>For CI, add <code>.github/workflows/urzua.yml</code>, pinning both actions to a commit sha and <code>version</code> to the tag you installed:</p>
+<p>For CI, add <code>.github/workflows/urzua.yml</code>, pinning both actions to a commit sha and <code>version</code> to the tag you installed. The action must be at or after <code>v0.4.17</code>, and then <code>base-ref: ${{ github.base_ref }}</code> is enough, merge queue included:</p>
 <pre><code class="language-yaml">name: urzua
 on: [pull_request, merge_group]
-permissions:
-  contents: read
-  pull-requests: write
 jobs:
   gate:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - uses: actions/checkout@&lt;sha&gt;
         with:
+          persist-credentials: false
           fetch-depth: 0
       - uses: urzuahq/urzua/.github/actions/urzua-gate@&lt;sha&gt;
         with:
           version: &lt;tag&gt;
           base-ref: ${{ github.base_ref }}
           actors: "true"</code></pre>
-<p>With <code>actors: "true"</code>, the gate checks that whoever authored or approved a pull request is in the decider group for any gated change. If GitHub's API cannot be read, the gate warns and lets the change through as unverified. To fail closed instead, set <code>rules: {diff.decider-required: {level: error, require_evidence: true}}</code> in <code>.urzua/config.yaml</code>. That setting also fails any run without an actors file, so leave it off if you use a merge queue or run <code>urzua check --base</code> locally on gated changes. Leave <code>actors</code> out only if the config declares no <code>authority</code>.</p>
+<p>Permissions are set on the job, and <code>pull-requests: write</code> only on the gate job, which posts the comment. For a fuller workflow with more jobs around the gate, see the urzuahq platform repository's CI template: <a href="https://github.com/urzuahq/platform/blob/main/ci/templates/default/.github/workflows/ci.yml">https://github.com/urzuahq/platform/blob/main/ci/templates/default/.github/workflows/ci.yml</a>.</p>
+<p><code>authority</code> only declares who may decide; <code>diff.decider-required</code> enforces it in CI. Turn it on by adding <code>diff.decider-required: error</code> under the <code>rules:</code> map <code>init</code> wrote (do not add a second <code>rules</code> key), and pass <code>actors: "true"</code> to the gate action so it writes the file of who authored and approved the pull request. Without the rule, the actors file is written and nothing reads it, and <code>urzua doctor</code> warns. With both, the gate checks that the pull request's author is in the decider group for any gated change. To count a current approval as well, add <code>evidence: [pr-author, pr-approver]</code> under <code>authority</code>; the default is <code>pr-author</code> only. With <code>decider_table: base</code> it takes effect once merged. If GitHub's API cannot be read, the gate warns and lets the change through as unverified; to fail closed instead, use <code>{level: error, require_evidence: true}</code> for the rule, which also fails any run without an actors file, so leave that off if you use a merge queue or run <code>urzua check --base</code> locally on gated changes. Leave <code>actors</code> and the rule out only if the config declares no <code>authority</code>.</p>
 
 <h3>7. Verify</h3>
+<p>Everything the guardrails will protect is now written. Add the two guardrails to the <code>harness</code> key, as the last edit to <code>.urzua/config.yaml</code> and with the person's agreement, since from here an agent cannot change it:</p>
+<pre><code class="language-yaml">harness:
+  adapters: [claude-code]
+  guardrails:
+    acceptance: {enabled: true, in_session: ask}
+    protected-paths: {enabled: true}</code></pre>
+<p>Merge this into the <code>harness</code> key you already have; do not add a second one. Both guardrails default to <code>on_unjudged: deny</code>: an edit they cannot judge is refused. <code>in_session</code> defaults to <code>refuse</code>, which refuses an agent's move to a gated status outright. <code>ask</code> routes the move to the person instead, and is still refused where no person can be asked. Both guardrails need the <code>authority</code> gates from above.</p>
 <pre><code class="language-sh">urzua new adr "Adopt urzua for this repository's records"
 git add -A
 urzua doctor
@@ -136,7 +153,7 @@ urzua check</code></pre>
 <p>You are finished when <code>urzua doctor</code> reports no <code>error</code> and no <code>warn</code> you have not explained to the person, and <code>urzua check</code> exits 0. For a finding that cannot be fixed today, do not turn the rule off: <code>urzua waive --from-report</code> drafts a waiver that a person completes with a reason and an expiry date.</p>
 
 <h3>8. Close out</h3>
-<p>Commit everything <code>init</code>, <code>harness install</code> and you wrote, open a pull request, and tell the person, in a few lines:</p>
+<p>Commit everything <code>init</code>, <code>harness install</code> and you wrote, the <code>.gitkeep</code> files included, open a pull request, and tell the person, in a few lines:</p>
 <ul>
 <li>what is now checked, and what blocks a merge;</li>
 <li>each answer they gave, and what they declined;</li>
