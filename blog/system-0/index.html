@@ -40,16 +40,16 @@
   <div class="step fast"><span class="sys">System 0 · urzua · ~20 ms</span>
     <div class="ask">Does the test exist, and is it linked properly?</div>
     <p>The record names a test. The file is there, the test is in it, and it is the same code that was reviewed. No model is asked. The answer is a fact.</p>
-    <pre>{"record": "TASK-12", "findings": 0, "result": "pass"}</pre></div>
+    <pre><code class="language-json">{"record": "TASK-12", "findings": 0, "result": "pass"}</code></pre></div>
   <div class="step mid"><span class="sys">System 1 · decision model · ~1 s</span>
     <div class="ask">Is this the right test? Does it test what the task says?</div>
     <p>No rule can compute that. A decision model reads the task and the test and returns a score for one fixed question.</p>
-    <pre>"Does this test exercise the behaviour the task describes?"  0.91</pre></div>
+    <pre><code class="language-none">"Does this test exercise the behaviour the task describes?"  0.91</code></pre></div>
   <div class="step slow"><span class="sys">System 2 · LLM · seconds to minutes</span>
     <div class="ask">What does this test actually do?</div>
     <p>The open question. A large model reads the code and explains it, including what it leaves out.</p>
-    <pre>Builds an order with two items, refunds one, and checks
-the balance. It never refunds an order that has shipped.</pre></div>
+    <pre><code class="language-none">Builds an order with two items, refunds one, and checks
+the balance. It never refunds an order that has shipped.</code></pre></div>
 </div>
 <p>System 0 stops the claim that has no test at all. System 1 stops the test that exists but is about something else. System 2 tells a person what they are about to accept.</p>
 
@@ -126,5 +126,8 @@ the balance. It never refunds an order that has shipped.</pre></div>
 <span class="path">blog/system-0/</span>
 <span class="end"><span>urzuahq</span><nav aria-label="Footer"><a href="../../blog/">Blog</a><a href="../../start/">Start</a><a href="https://github.com/urzuahq">GitHub</a></nav></span>
 </footer>
+<script defer src="../../assets/vendor/prism/prism-core.min.js"></script>
+<script defer src="../../assets/vendor/prism/prism-json.min.js"></script>
+<script defer src="../../assets/code.js"></script>
 </body>
 </html>
