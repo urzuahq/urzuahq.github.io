@@ -19,3 +19,5 @@ The public site for the urzuahq organisation, served from GitHub Pages. Plain HT
 - urzua and garita are written lowercase, also at the start of a sentence.
 - Records with urzua are the governance plane. garita alone is the control plane. Systems 0, 1 and 2 are the checks it runs.
 - Name no outside repository, organisation, client or project.
+
+@AGENTS.md

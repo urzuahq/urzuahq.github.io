@@ -35,3 +35,9 @@ Fails on a `scripts/published.txt` line that is not a plain lowercase top-level 
 - `.github/workflows/ci.yml` installs the hash-pinned html5lib, runs `make ci` and lints the workflows.
 - `.github/workflows/pages.yml` runs the check, copies the paths in `scripts/published.txt` into `_site`, fails if `_site` differs from `scripts/check.sh --list-published`, and deploys it to GitHub Pages on push to `main`.
 - `.garita/config.yaml` sets who merges: site content needs no person; workflows, scripts, `Makefile`, `CLAUDE.md` and the garita config need one.
+
+## Records
+
+Decision records live in `docs/adr/` and milestones in `docs/milestones/`, checked by urzua against `.urzua/config.yaml` locally and in CI.
+Create one with `urzua new adr "Title"` or `urzua new milestone "Title"`, never by hand.
+Only the maintainer accepts, rejects or supersedes an ADR; agents draft them.
