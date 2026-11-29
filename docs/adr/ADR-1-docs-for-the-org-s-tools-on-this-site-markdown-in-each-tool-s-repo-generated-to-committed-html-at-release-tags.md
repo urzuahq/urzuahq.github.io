@@ -35,7 +35,7 @@ Proposed, not decided: option B. Once accepted, the following becomes true.
 - A coverage check requires a page for every command a tool's `describe` lists, and reports how many commands it examined.
 - Code is highlighted at runtime by the site's vendored Prism. The generator only emits `<pre><code class="language-x">`.
 - Generated pages carry the site's CSP meta and pass the existing gate unchanged.
-- Each tool's domain writes its docs in its own repo. The brand domain bumps the pins on the site.
+- Each tool's domain writes its docs in its own repo. The brand domain bumps the pins on the site; scripts/ is protected in garita, so each bump needs a person's approval.
 - A domain may open a site PR under docs/<tool>/ only for a page that has no home in a tool repo.
 - The records move out of docs/: the adr and milestone directories become records/adr and records/milestones. Serving /docs/ means adding `docs` to scripts/published.txt, which takes top-level names only, so everything under docs/ is deployed; records there would be published and would each need a manifest entry. After the move, docs/ holds only generated pages.
 
