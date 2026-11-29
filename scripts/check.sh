@@ -1,5 +1,5 @@
 #!/bin/sh
-# With --write-manifest, rewrites scripts/manifest.txt from the published files and checks nothing. With --list-published, validates scripts/published.txt and prints every file it deploys, one per line, for pages.yml to compare with _site. Otherwise fails on a scripts/published.txt line that is not a plain lowercase top-level name, a symlink anywhere in the working tree, a published path that is not all lowercase, a published file that is neither an .html page nor listed with its sha256 in scripts/manifest.txt, a listed file that is missing or differs, html outside scripts/published.txt, an html page that does not open with the canonical doctype and Content-Security-Policy meta (checked on the raw text and on the html5lib tree), any other http-equiv, a short comment, a noscript, a script that is inline, external, in SVG or not on the allowed list, an event-handler attribute, a duplicated attribute or other HTML parse error, a javascript: URL, a base other than the one in 404.html, an iframe, frame, frameset, object, embed or portal, SVG or MathML foreignObject or animation of href, an SVG file with a doctype, entities, script, handlers, foreignObject, javascript: or off-site href, a root-absolute URL, a broken internal link, a missing asset or a link to a file that is not deployed, and reports what it examined.
+# With --write-manifest, rewrites scripts/manifest.txt from the published files and checks nothing. With --list-published, validates scripts/published.txt and prints every file it deploys, one per line, for pages.yml to compare with _site. Otherwise fails on a scripts/published.txt line that is not a plain lowercase top-level name, a symlink anywhere in the working tree, a published path that is not all lowercase, a published file that is neither an .html page nor listed with its sha256 in scripts/manifest.txt, a listed file that is missing or differs, html outside scripts/published.txt, an html page that does not open with the canonical doctype and Content-Security-Policy meta (checked on the raw text and on the html5lib tree), any other http-equiv, a short comment, a noscript, a script that is inline, external, in SVG or not on the allowed list, an event-handler attribute, a duplicated attribute or other HTML parse error, a javascript: URL, a base other than the one in 404.html, an iframe, frame, frameset, object, embed or portal, SVG or MathML foreignObject or animation of href, a manifest entry whose type is not css, js, svg, md or an extensionless license or version, an SVG file with a doctype, entities, an xml-stylesheet or the XSL namespace, script, handlers, foreignObject, javascript: or off-site href, a root-absolute URL, a broken internal link, a missing asset or a link to a file that is not deployed, and reports what it examined.
 set -eu
 cd "$(dirname "$0")/.."
 if [ "${1:-}" = "--write-manifest" ]; then
@@ -76,6 +76,8 @@ HTML_REJECTS = [
 SVG_REJECTS = [
     (re.compile(r"<!doctype", re.I), "<!DOCTYPE>"),
     (re.compile(r"<!entity", re.I), "<!ENTITY>"),
+    (re.compile(r"<\?xml-stylesheet", re.I), "<?xml-stylesheet?>"),
+    (re.compile(r"www\.w3\.org/1999/xsl/transform", re.I), "XSL namespace"),
     (re.compile(r"<(?:[\w.-]+:)?script", re.I), "<script>"),
     (re.compile(r"\son\w+\s*=", re.I), "event-handler attribute"),
     (re.compile(r"<(?:[\w.-]+:)?foreignobject", re.I), "<foreignObject>"),
@@ -113,6 +115,13 @@ for n, line in enumerate(open("scripts/manifest.txt"), 1):
     manifest[path] = digest
 if list(manifest) != sorted(manifest):
     problems.append("scripts/manifest.txt: entries are not sorted by path; run make manifest")
+MANIFEST_EXTENSIONS = {".css", ".js", ".svg", ".md"}
+MANIFEST_BARE_NAMES = {"license", "version"}
+for path in manifest:
+    base = os.path.basename(path)
+    ext = os.path.splitext(base)[1]
+    if ext not in MANIFEST_EXTENSIONS and not (ext == "" and base in MANIFEST_BARE_NAMES):
+        problems.append(f"{path}: manifest entry type is not one of {', '.join(sorted(MANIFEST_EXTENSIONS))} or an extensionless license/version")
 verified = 0
 for path, digest in manifest.items():
     if path not in files or not os.path.isfile(path) or os.path.islink(path):
