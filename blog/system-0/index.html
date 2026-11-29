@@ -84,9 +84,9 @@ the balance. It never refunds an order that has shipped.</pre></div>
 <h2>Ask in order, and escalate</h2>
 <div class="tbl"><table>
   <tr><th>System</th><th>Answers</th><th>Speed</th><th>What it gives you</th></tr>
-  <tr><td>0 · urzua</td><td data-label="Answers">Does the test exist and is it linked?</td><td data-label="Speed" class="n">~20 ms</td><td data-label="What it gives you">A fact, the same every run</td></tr>
-  <tr><td>1 · decision model</td><td data-label="Answers">Is this the right test?</td><td data-label="Speed" class="n">~1 s</td><td data-label="What it gives you">A probability, measured per question</td></tr>
-  <tr><td>2 · LLM</td><td data-label="Answers">What does this test actually do?</td><td data-label="Speed" class="n">10 s and up</td><td data-label="What it gives you">An explanation, for the few that need one</td></tr>
+  <tr><td>0 · urzua</td><td>Does the test exist and is it linked?</td><td class="n">~20 ms</td><td>A fact, the same every run</td></tr>
+  <tr><td>1 · decision model</td><td>Is this the right test?</td><td class="n">~1 s</td><td>A probability, measured per question</td></tr>
+  <tr><td>2 · LLM</td><td>What does this test actually do?</td><td class="n">10 s and up</td><td>An explanation, for the few that need one</td></tr>
 </table></div>
 <p>Each system runs on what the one before it could not settle. System 0 clears most of the work. System 1 looks at what remains and picks out the handful that deserve attention. Reasoning, and a person, see only those. Checking stops being a queue that grows with every agent you add.</p>
 

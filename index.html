@@ -30,9 +30,9 @@
 <p>People decide in records. A record says what was decided, who accepted it and what counts as evidence. Checks then hold the code to it.</p>
 <div class="tbl"><table>
 <tr><th></th><th>What it is</th><th>Project</th></tr>
-<tr><td><b>Governance plane</b></td><td data-label="What it is">The records and their engine. People decide here: they read records and accept them.</td><td data-label="Project"><a href="https://github.com/urzuahq/urzua">urzua</a></td></tr>
-<tr><td><b>Control plane</b></td><td data-label="What it is">Will enforce what the records and the risk classes say on every change, and return one verdict. A first release is out; enforcing records and risk classes is not built yet.</td><td data-label="Project"><a href="https://github.com/urzuahq/garita">garita</a></td></tr>
-<tr><td><b>Systems 0, 1 and 2</b></td><td data-label="What it is">The checks the control plane runs.</td><td data-label="Project">See below</td></tr>
+<tr><td><b>Governance plane</b></td><td>The records and their engine. People decide here: they read records and accept them.</td><td><a href="https://github.com/urzuahq/urzua">urzua</a></td></tr>
+<tr><td><b>Control plane</b></td><td>Will enforce what the records and the risk classes say on every change, and return one verdict. A first release is out; enforcing records and risk classes is not built yet.</td><td><a href="https://github.com/urzuahq/garita">garita</a></td></tr>
+<tr><td><b>Systems 0, 1 and 2</b></td><td>The checks the control plane runs.</td><td>See below</td></tr>
 </table></div>
 
 <h2>Three systems</h2>
@@ -47,9 +47,9 @@
 </figure>
 <div class="tbl"><table>
 <tr><th>System</th><th>Question</th><th>Answered by</th><th>Time</th></tr>
-<tr><td><i class="fast"></i><b>System 0</b></td><td data-label="Question">Does the test exist, and is it linked properly?</td><td data-label="Answered by">Fast deterministic compute: <a href="https://github.com/urzuahq/urzua">urzua</a>, alongside linters, type checkers and build tools</td><td data-label="Time" class="n">milliseconds</td></tr>
-<tr><td><i class="mid"></i><b>System 1</b></td><td data-label="Question">Is this the right test? Does it test what the task says?</td><td data-label="Answered by">Tools built on decision models. <a href="https://github.com/urzuahq/decision-agent-kit">decision-agent-kit</a> is the kit for building them, and does not have this check yet</td><td data-label="Time" class="n">about a second</td></tr>
-<tr><td><i class="slow"></i><b>System 2</b></td><td data-label="Question">What does this test actually do?</td><td data-label="Answered by">LLM inference</td><td data-label="Time" class="n">seconds to minutes</td></tr>
+<tr><td><i class="fast"></i><b>System 0</b></td><td>Does the test exist, and is it linked properly?</td><td>Fast deterministic compute: <a href="https://github.com/urzuahq/urzua">urzua</a>, alongside linters, type checkers and build tools</td><td class="n">milliseconds</td></tr>
+<tr><td><i class="mid"></i><b>System 1</b></td><td>Is this the right test? Does it test what the task says?</td><td>Tools built on decision models. <a href="https://github.com/urzuahq/decision-agent-kit">decision-agent-kit</a> is the kit for building them, and does not have this check yet</td><td class="n">about a second</td></tr>
+<tr><td><i class="slow"></i><b>System 2</b></td><td>What does this test actually do?</td><td>LLM inference</td><td class="n">seconds to minutes</td></tr>
 </table></div>
 <p>Ask in that order. Each system hands the next only what it could not settle. System 0 goes first because it decides by rules you wrote down, so its answer is the same on every run. Systems 1 and 2 decide by probability.</p>
 <p>Today urzua checks that the evidence a record names exists and is linked. It does not check that it is the right evidence. That is a System 1 question, and no tool here answers it yet.</p>
