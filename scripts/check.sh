@@ -1,5 +1,5 @@
 #!/bin/sh
-# Fails on a vendored file that differs from, is missing from or is not listed in its SHA256SUMS, html outside scripts/published.txt, a root-absolute URL, a broken internal link, a missing asset, a link to a file that is not deployed or a script that is inline, external or not on the allowed list, and reports what it examined.
+# Fails on a vendored file that differs from, is missing from or is not listed in its SHA256SUMS, html outside scripts/published.txt, a root-absolute URL, a broken internal link, a missing asset, a link to a file that is not deployed a script that is inline, external or not on the allowed list, or an event-handler attribute, iframe, object or embed, and reports what it examined.
 set -eu
 cd "$(dirname "$0")/.."
 vendor=assets/vendor/prism
@@ -32,9 +32,13 @@ class Collect(HTMLParser):
         super().__init__()
         self.urls = []
         self.scripts = []
+        self.active = []
     def handle_starttag(self, tag, attrs):
         if tag == "script":
             self.scripts.append(dict(attrs).get("src") or "")
+        if tag in ("iframe", "object", "embed"):
+            self.active.append(f"<{tag}>")
+        self.active += [f"{k} attribute on <{tag}>" for k, v in attrs if k.startswith("on")]
         for k, v in attrs:
             if k in ATTRS and v:
                 if k == "srcset":
@@ -43,13 +47,14 @@ class Collect(HTMLParser):
                     self.urls.append(v.strip())
 
 published = set(open("scripts/published.txt").read().split())
-allowed_scripts = {"assets/code.js"} | {"assets/vendor/prism/" + l.split()[1] for l in open("assets/vendor/prism/SHA256SUMS") if l.strip()}
+allowed_scripts = {"assets/code.js"} | {"assets/vendor/prism/" + l.split()[1] for l in open("assets/vendor/prism/SHA256SUMS") if l.strip() and l.split()[1].endswith(".js")}
 scripts = 0
 pages = sorted(os.path.join(d, f) for d, ds, fs in os.walk(".") if ".git" not in d.split(os.sep) for f in fs if f.endswith(".html"))
 problems, internal, external, anchors = [], 0, 0, 0
 for page in pages:
     text = open(page, encoding="utf-8").read()
     p = Collect(); p.feed(text)
+    problems += [f"{page}: {a}" for a in p.active]
     for src in p.scripts:
         scripts += 1
         s = urlsplit(src)
