@@ -141,6 +141,7 @@ h2 .tag { display: inline-block; font: 500 .72rem/1 var(--mono); letter-spacing:
 .ticks { position: relative; height: 22px; border-top: 1px dashed var(--frame); color: var(--soft); font-variant-numeric: tabular-nums; }
 .ticks span { position: absolute; top: 6px; transform: translateX(-50%); white-space: nowrap; font: .625rem/1 var(--mono); }
 .ticks span:first-child { transform: none; } .ticks span:last-child { transform: translateX(-100%); }
+.ticks .t0 { left: 0; } .ticks .t20 { left: 20%; } .ticks .t40 { left: 40%; } .ticks .t60 { left: 60%; } .ticks .t80 { left: 80%; } .ticks .t100 { left: 100%; }
 .note { color: var(--soft); font-size: .85rem; margin: 6px 0 0; }
 
 .state { display: grid; gap: 28px; margin: 28px 0; }
