@@ -83,9 +83,10 @@ record_types:
       - {name: Done means}
       exempt_statuses: [WontDo]
 rules:
-  section.required: warn
-  pointer.resolution: warn
-  header.pointer-field-clean: warn
+  diff.decider-required: error
+  section.required: error
+  pointer.resolution: error
+  header.pointer-field-clean: error
   header.required-fields: warn
   field.quality: warn
   field.pending: warn
