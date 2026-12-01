@@ -4,7 +4,9 @@ schema_version: 1
 # deploy workflow, the check script and this config decide what ships and how.
 # start/ is the prompt agents fetch and follow, so it falls to the default.
 # Scripts run on that page, and scripts/manifest.txt pins every published
-# non-html file, so both need a person.
+# non-html file, so both need a person. urzua's config, the agent harness and
+# AGENTS.md are listed so no routine match rule can lower them. Milestones are
+# routine; ADRs fall to the default, since accepting one is the maintainer's.
 risk:
   classes:
     - { name: routine, approvals: 0 }
@@ -18,8 +20,11 @@ risk:
     - "CLAUDE.md"
     - "assets/vendor/**"
     - "assets/code.js"
+    - ".urzua/**"
+    - ".claude/**"
+    - "AGENTS.md"
   match:
-    - { paths: ["index.html", "404.html", "blog/**", "assets/**", "README.md"], class: routine }
+    - { paths: ["index.html", "404.html", "blog/**", "assets/**", "README.md", "docs/milestones/**"], class: routine }
 
 checks:
   scripts:
