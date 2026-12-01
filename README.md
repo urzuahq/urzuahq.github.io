@@ -35,6 +35,7 @@ Fails on a `scripts/published.txt` line that is not a plain lowercase top-level 
 - `.github/workflows/ci.yml` installs the hash-pinned html5lib, runs `make ci` and lints the workflows.
 - `.github/workflows/pages.yml` runs the check, copies the paths in `scripts/published.txt` into `_site`, fails if `_site` differs from `scripts/check.sh --list-published`, and deploys it to GitHub Pages on push to `main`.
 - `.garita/config.yaml` sets who merges: site content needs no person; workflows, scripts, `Makefile`, `CLAUDE.md` and the garita config need one.
+- `.github/CODEOWNERS` assigns every path that needs a person to the maintainer, and the ruleset on `main` requires their review before such a change merges.
 
 ## Records
 
