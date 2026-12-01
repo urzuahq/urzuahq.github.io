@@ -180,6 +180,7 @@ h2 .tag { display: inline-block; font: 500 .72rem/1 var(--mono); letter-spacing:
 .connect pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .harness img, .connect-teaser img { max-width: none; }
 .harness td:first-child { min-width: 196px; }
+.harness code { overflow-wrap: break-word; }
 .harness img.cc { width: 168px; height: auto; margin: 8px 0; }
 .connect-teaser img.cc { width: 136px; height: auto; }
 .harness img.blossom, .connect-teaser img.blossom { width: 44px; height: auto; margin: -6px 0; }
