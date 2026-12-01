@@ -24,3 +24,4 @@ In this thread on 2026-12-01 the maintainer said "we should probably make logos 
 > | Date | Change | Class |
 > |---|---|---|
 > | 2026-12-01 | Initial record. | **structural** |
+> | 2026-12-01 | Partly delivered by PR #17 (2ee65da): decision-agent-kit has light and dark marks and both cards show their marks. Remaining: agent-cli-kit has one theme-neutral mark.svg, not the light and dark pair this record asks for; awaiting the maintainer's call on whether one mark meets it. | **evidence** |
