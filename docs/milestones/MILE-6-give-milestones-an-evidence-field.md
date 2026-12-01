@@ -1,7 +1,8 @@
 ---
 Stable-Id: 01M8MP7CQ8A9J5B36VRA2SHDM8
-Status: Planned
+Status: Done
 Implements:
+Realized-by: code:.urzua/config.yaml
 ---
 # 6 — Give milestones an evidence field
 
@@ -24,3 +25,5 @@ The milestone type has no Realized-by or evidence field today. A milestone can m
 > | Date | Change | Class |
 > |---|---|---|
 > | 2026-11-29 | Initial record. | **structural** |
+> | 2026-12-01 | Realized-by: PR #9 (4f32ca9). A planted Done milestone with no evidence is blocked by status.delivery-agreement (PR 9 review). Status computed by `urzua fix --apply`. | **evidence** |
+> | 2026-12-01 | Tool-authored (by beauwilliams, identity: gh-verified, actor: agent): recomputed `Status` from `Realized-by computes to Implemented` -- stated `Planned` disagreed with the computed value `Done`. | **structural** |

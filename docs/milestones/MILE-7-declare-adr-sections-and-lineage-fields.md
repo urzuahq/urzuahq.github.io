@@ -1,7 +1,8 @@
 ---
 Stable-Id: 01M8MP7D4A5EPDKMY7X8HAS6XM
-Status: Planned
+Status: Done
 Implements:
+Realized-by: code:.urzua/config.yaml
 ---
 # 7 — Declare ADR sections and lineage fields
 
@@ -24,3 +25,5 @@ The adr type declares no sections and no pointer fields today. section.required 
 > | Date | Change | Class |
 > |---|---|---|
 > | 2026-11-29 | Initial record. | **structural** |
+> | 2026-12-01 | Realized-by: PR #9 (4f32ca9). A planted ADR with only Context is blocked on three section.required errors; ADR-1 passes. Status computed by `urzua fix --apply`. | **evidence** |
+> | 2026-12-01 | Tool-authored (by beauwilliams, identity: gh-verified, actor: agent): recomputed `Status` from `Realized-by computes to Implemented` -- stated `Planned` disagreed with the computed value `Done`. | **structural** |

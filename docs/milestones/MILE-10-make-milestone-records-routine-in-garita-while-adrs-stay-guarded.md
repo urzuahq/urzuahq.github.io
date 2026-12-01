@@ -1,7 +1,8 @@
 ---
 Stable-Id: 01M8RC78TSHN6TWSDACN7D8AZC
-Status: Planned
+Status: Done
 Implements:
+Realized-by: code:.garita/config.yaml
 ---
 # 10 — Make milestone records routine in garita while ADRs stay guarded
 
@@ -23,3 +24,5 @@ Central relayed the decision on 2026-11-29: "Go with your proposal: ADRs stay gu
 > | Date | Change | Class |
 > |---|---|---|
 > | 2026-12-01 | Initial record. | **structural** |
+> | 2026-12-01 | Realized-by: PR #8 (476a7d4). garita 0.3.0 risk: milestone only is routine, ADR only is guarded (PR 8 review). Status computed by `urzua fix --apply`. | **evidence** |
+> | 2026-12-01 | Tool-authored (by beauwilliams, identity: gh-verified, actor: agent): recomputed `Status` from `Realized-by computes to Implemented` -- stated `Planned` disagreed with the computed value `Done`. | **structural** |
