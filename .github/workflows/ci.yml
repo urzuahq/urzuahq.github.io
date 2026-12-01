@@ -41,18 +41,10 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      # A merge-queue event carries no github.base_ref; without its own base
-      # the gate skips the diff rules, drift included, for the queued commit.
-      - name: resolve the base branch for the diff rules
-        id: base
-        env:
-          PR_BASE: ${{ github.base_ref }}
-          QUEUE_BASE: ${{ github.event.merge_group.base_ref }}
-        run: echo "ref=${PR_BASE:-${QUEUE_BASE#refs/heads/}}" >> "$GITHUB_OUTPUT"
-      - uses: urzuahq/urzua/.github/actions/urzua-gate@e4ad0afa814f91473036277cb978e980cb8f9627 # v0.4.16
+      - uses: urzuahq/urzua/.github/actions/urzua-gate@afca2fe219668b3f818d4099d33ef858a061e1c5 # v0.4.17
         with:
-          version: v0.4.16
-          base-ref: ${{ steps.base.outputs.ref }}
+          version: v0.4.17
+          base-ref: ${{ github.base_ref }}
           actors: "true"
 
   workflow-lint:

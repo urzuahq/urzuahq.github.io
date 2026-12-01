@@ -13,7 +13,13 @@ record_types:
     - Deciders
     - Stable-Id
     header_shape: yaml-frontmatter
-    known_fields: []
+    known_fields:
+    - Supersedes
+    - Superseded-by
+    pointer_fields:
+    - Supersedes
+    - Superseded-by
+    narrative_fields: []
     relation_fields:
       date: Date
       author: Author
@@ -38,6 +44,14 @@ record_types:
         - Rejected
         Accepted:
         - Superseded
+    sections:
+      from: headings
+      depth: 2
+      required:
+      - {name: Context}
+      - {name: Options considered}
+      - {name: Decision}
+      - {name: Consequences}
   milestone:
     dir: docs/milestones
     prefix: MILE
@@ -47,6 +61,7 @@ record_types:
     header_shape: yaml-frontmatter
     known_fields:
     - Implements
+    - Realized-by
     pointer_fields:
     - Implements
     narrative_fields: []
@@ -74,6 +89,11 @@ record_types:
         Done:
         - Planned
         - InProgress
+      delivery:
+        delivered_tiers: [Implemented, Verified]
+        unevidenced_tiers: [Not started]
+        not_done: [Planned, InProgress]
+        set_status: Done
     sections:
       from: headings
       depth: 2
@@ -82,11 +102,19 @@ record_types:
       - {name: Why}
       - {name: Done means}
       exempt_statuses: [WontDo]
+embodiment:
+  drift: Drift detected
+  tiers:
+  - {state: Verified, evidence: test, claims_built: true}
+  - {state: Implemented, evidence: code, claims_built: true}
+  - {state: Specified, evidence: spec}
+  none: Not started
 rules:
   diff.decider-required: error
   section.required: error
   pointer.resolution: error
   header.pointer-field-clean: error
+  status.delivery-agreement: error
   header.required-fields: warn
   field.quality: warn
   field.pending: warn
