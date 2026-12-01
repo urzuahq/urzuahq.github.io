@@ -1,5 +1,5 @@
 #!/bin/sh
-# With --write-manifest, rewrites scripts/manifest.txt from the published files and checks nothing. With --list-published, validates scripts/published.txt and prints every file it deploys, one per line, for pages.yml to compare with _site. Otherwise fails on a scripts/published.txt line that is not a plain lowercase top-level name, a symlink anywhere in the working tree, a published path that is not all lowercase, a published file that is neither an .html page nor listed with its sha256 in scripts/manifest.txt, a listed file that is missing or differs, html outside scripts/published.txt, an html page that does not open with the canonical doctype and Content-Security-Policy meta (checked on the raw text and on the html5lib tree), any other http-equiv, a short comment, a noscript, a script that is inline, external, in SVG or not on the allowed list, an event-handler attribute, a duplicated attribute or other HTML parse error, a javascript: URL, a base other than the one in 404.html, an iframe, frame, frameset, object, embed or portal, SVG or MathML foreignObject or animation of href, a manifest entry whose type is not css, js, svg, md or an extensionless license or version, an SVG file with a doctype, entities, an xml-stylesheet or the XSL namespace, script, handlers, foreignObject, javascript: or off-site href, a root-absolute URL, a broken internal link, a missing asset or a link to a file that is not deployed, and reports what it examined.
+# With --write-manifest, rewrites scripts/manifest.txt from the published files and checks nothing. With --list-published, validates scripts/published.txt and prints every file it deploys, one per line, for pages.yml to compare with _site. Otherwise fails on a scripts/published.txt line that is not a plain lowercase top-level name, a symlink anywhere in the working tree, a published path that is not all lowercase, a published file that is neither an .html page nor listed with its sha256 in scripts/manifest.txt, a listed file that is missing or differs, html outside scripts/published.txt, an html page that does not open with the canonical doctype and Content-Security-Policy meta (checked on the raw text and on the html5lib tree), any other http-equiv, a short comment, a noscript, a script that is inline, external, in SVG or not on the allowed list, an event-handler attribute, a duplicated attribute or other HTML parse error, a javascript: URL, a base other than the one in 404.html, an iframe, frame, frameset, object, embed or portal, SVG or MathML foreignObject or animation of href, a manifest entry whose type is not css, js, svg, md or an extensionless license or version, an SVG file with a doctype, entities, an xml-stylesheet or the XSL namespace, script, handlers, foreignObject, javascript: or off-site href, a root-absolute URL, a broken internal link, a missing asset or a link to a file that is not deployed, a page other than start/index.html that quotes a sentence of start/start.md, and reports what it examined.
 set -eu
 cd "$(dirname "$0")/.."
 if [ "${1:-}" = "--write-manifest" ]; then
@@ -160,6 +160,12 @@ for f in files:
                     problems.append(f"{f}: href {v} on <{local}> is not a same-document #fragment")
 
 pages = sorted(os.path.normpath(os.path.join(d, f)) for d, ds, fs in os.walk(".") if ".git" not in d.split(os.sep) for f in fs if f.endswith(".html"))
+page_text = {}
+TEXT_BREAKS = {"p", "li", "dt", "dd", "h1", "h2", "h3", "h4", "h5", "h6", "td", "th", "tr", "div", "pre", "br", "blockquote", "section", "article", "figcaption"}
+QUOTES = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"'})
+
+def squash(parts):
+    return " ".join("".join(parts).translate(QUOTES).split())
 raw_csp = tree_csp = parsed = elements = attrs_seen = scripts = embeds = bases = foreign = 0
 internal = external = anchors = 0
 for page in pages:
@@ -172,6 +178,10 @@ for page in pages:
     parser = html5lib.HTMLParser(tree=html5lib.getTreeBuilder("etree"), namespaceHTMLElements=True)
     doc = parser.parse(text)
     parsed += 1
+    for el in doc.iter():
+        if isinstance(el.tag, str) and split(el.tag)[1] in TEXT_BREAKS:
+            el.tail = " " + (el.tail or "")
+    page_text[page] = squash(doc.itertext())
     problems += [f"{page}: HTML parse error {code} at line {line} col {col}" for (line, col), code, _ in parser.errors if code not in BENIGN_ERRORS]
     head = doc.find(f"{{{XHTML}}}head")
     kids = list(head) if head is not None else []
@@ -246,10 +256,21 @@ for page in pages:
                     problems.append(f"{page}: broken link {u} (no file {target})"); continue
                 if target.split(os.sep)[0] not in published:
                     problems.append(f"{page}: link {u} points at {target}, which scripts/published.txt does not deploy")
+# The prompt has one home: start.md, shown once on start/index.html. Any other page links to it.
+PROMPT, PROMPT_PAGE = "start/start.md", "start/index.html"
+prompt_md = re.sub(r"```.*?```", " ", open(PROMPT, encoding="utf-8").read(), flags=re.S)
+prompt_md = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", prompt_md)
+prompt_md = re.sub(r"^\s*(?:#+|[-*]|\d+\.)\s+", "", prompt_md, flags=re.M)
+prompt_md = squash(re.sub(r"<(https?://[^>\s]+)>", r"\1", prompt_md).replace("`", "").replace("**", ""))
+quotable = [q for q in re.split(r"(?<=[.!?:])\s+", prompt_md) if len(q) >= 60]
+for page, body in page_text.items():
+    if page != PROMPT_PAGE:
+        problems += [f"{page}: quotes {PROMPT}: {q[:70]}..." for q in quotable if q in body]
 print(f"examined {len(pages)} html files: {', '.join(pages)}")
 print(f"internal links and assets checked: {internal}; external skipped: {external}; same-page anchors skipped: {anchors}")
 print(f"published.txt lines: {len(published)}; published files walked: {len(files)}; manifest entries verified: {verified} of {len(manifest)}; symlinks found: {len(symlinks)}; svg files scanned and XML-parsed: {svgs} ({svg_elements} elements)")
 print(f"pages parsed with html5lib {html5lib.__version__}: {parsed}; CSP prefix raw: {raw_csp} of {len(pages)}, tree: {tree_csp} of {len(pages)}; elements: {elements}; attributes checked for handlers, javascript: and http-equiv: {attrs_seen}; script tags: {scripts}; svg/math elements: {foreign}; embeds: {embeds}; base tags: {bases}")
+print(f"{PROMPT} sentences of 60 characters or more: {len(quotable)}; pages checked for quoting them: {len(page_text) - (PROMPT_PAGE in page_text)}")
 if problems:
     print(f"FAIL: {len(problems)} problem(s)")
     for q in problems: print("  " + q)
