@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install · urzua v0.4.17 docs · urzuahq</title>
+<link rel="icon" href="../../../assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body>
+<header class="site-header"><div class="bar">
+<a class="brand" href="../../../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/lockup-dark.svg"><img src="../../../assets/lockup-light.svg" alt="urzua" width="142" height="28"></picture></a>
+<nav aria-label="Main"><a href="../../../blog/">blog/</a><a href="../../../start/">start/</a><a href="../../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="wrap docs">
+<div class="kicker">docs / urzua v0.4.17</div>
+<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.4.17/docs/reference">urzua's docs at v0.4.17</a>. Edit them there, not here.</p>
+<h1 id="install">Install</h1>
+<h2 id="install-a-release">Install a release</h2>
+<p>Releases are published at <a href="https://github.com/urzuahq/urzua/releases">https://github.com/urzuahq/urzua/releases</a> for two targets:
+<code>x86_64-unknown-linux-gnu</code> and <code>aarch64-apple-darwin</code> (Apple Silicon). The install script
+<a href="https://github.com/urzuahq/urzua/blob/v0.4.17/scripts/install.sh"><code>scripts/install.sh</code></a> picks the target, downloads the archive, verifies it
+and installs it to <code>$HOME/.local/bin</code> (no <code>sudo</code>). It installs nothing, and runs nothing it
+downloaded, until the archive has verified.</p>
+<p>The script is fetched at the release tag you install, so the script you run is the one that release
+ships. It exists from the first release that includes it; for earlier releases (up to <code>v0.4.4</code>) use
+<a href="#install-by-hand">the manual steps</a>.</p>
+<h3 id="on-a-machine-with-gh">On a machine with <code>gh</code></h3>
+<p><code>gh</code> verifies the archive's build provenance, so no checksum is needed. This installs the latest
+release:</p>
+<pre><code class="language-sh">tag=$(gh release view --repo urzuahq/urzua --json tagName --jq .tagName)
+curl -fsSL --proto '=https' --tlsv1.2 -o urzua-install.sh &quot;https://raw.githubusercontent.com/urzuahq/urzua/$tag/scripts/install.sh&quot; &amp;&amp; sh urzua-install.sh --version &quot;$tag&quot;
+</code></pre>
+<p>To install an exact release instead, set <code>tag</code> to its tag and run the second line. The script is
+saved and run only if the download succeeded: piping <code>curl</code> into <code>sh</code> exits <code>0</code> having installed
+nothing when the download fails, because <code>sh</code> reads empty input. A failed download here exits
+non-zero (<code>22</code> from <code>curl</code>). To read the script before running it, run the <code>curl</code> command alone and
+open <code>urzua-install.sh</code>.</p>
+<p>The script verifies the archive it downloads, but nothing verifies the script itself: it is fetched
+over HTTPS from the tag, and a tag can be moved. Where that matters, pin a commit sha in the URL in
+place of the tag, or save the script, read it, and then run it. The script also needs glibc on Linux
+and refuses a musl system such as Alpine before downloading anything.</p>
+<h3 id="in-ci-or-anywhere-without-gh">In CI, or anywhere without <code>gh</code></h3>
+<p>Pin the version and the archive's sha256, so the install fails if the archive is anything else. Take
+the checksum from the release you pin (see <a href="#checksums">checksums</a>):</p>
+<pre><code class="language-sh">tag=&quot;${URZUA_TAG:?set URZUA_TAG to an exact release tag, such as vX.Y.Z}&quot;
+sha256=&quot;${URZUA_SHA256:?set URZUA_SHA256 to the sha256 of this platform's archive at that tag}&quot;
+curl -fsSL --proto '=https' --tlsv1.2 -o urzua-install.sh &quot;https://raw.githubusercontent.com/urzuahq/urzua/$tag/scripts/install.sh&quot; \
+  &amp;&amp; sh urzua-install.sh --version &quot;$tag&quot; --sha256 &quot;$sha256&quot;
+</code></pre>
+<p>For a CI job that checks a repository's records, <a href="../ci/">the gate action</a> does this for you.</p>
+<h3 id="what-the-script-does">What the script does</h3>
+<p>Run <code>sh scripts/install.sh --help</code> for the flags and environment variables.</p>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Environment</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--version vX.Y.Z</code></td>
+<td><code>URZUA_VERSION</code></td>
+<td>An exact release tag. Default: the latest release.</td>
+</tr>
+<tr>
+<td><code>--dir PATH</code></td>
+<td><code>URZUA_INSTALL_DIR</code></td>
+<td>Install directory, created if missing. Default: <code>$HOME/.local/bin</code>.</td>
+</tr>
+<tr>
+<td><code>--sha256 HEX</code></td>
+<td><code>URZUA_SHA256</code></td>
+<td>The archive's expected sha256. A mismatch refuses the install.</td>
+</tr>
+<tr>
+<td><code>--no-attestation</code></td>
+<td></td>
+<td>Skip the provenance check; <code>--sha256</code> is then required.</td>
+</tr>
+<tr>
+<td><code>--no-verify</code></td>
+<td></td>
+<td>Install with no verification, with a warning. Use it only knowingly.</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Verification.</strong> With <code>gh</code> installed and logged in, the build provenance attestation must verify
+  (<code>gh attestation verify</code>, pinned to this repository's release workflow). Without <code>gh</code> (or not logged
+  in) the script fails unless you pass <code>--sha256</code>, or <code>--no-verify</code>. A wrong checksum or a failed
+  attestation installs nothing and leaves an existing <code>urzua</code> untouched.</li>
+<li><strong>Result.</strong> The binary is written next to its destination, checked, then renamed into place with
+  mode <code>0755</code>. The script then confirms the binary reports exactly the requested version
+  (<code>urzua &lt;version&gt;</code>); any other string, including one that merely contains it, installs nothing.</li>
+<li><strong>Output.</strong> The last stdout line is
+  <code>installed urzua=&lt;tag&gt; target=&lt;target&gt; sha256=&lt;hex&gt; verified=&lt;how&gt; path=&lt;file&gt;</code>, where <code>&lt;how&gt;</code> is
+  <code>attestation</code>, <code>attestation+sha256</code>, <code>sha256</code> or <code>none</code>. Everything else goes to stderr. A directory
+  that is not on <code>PATH</code> is noted there. Exit codes: <code>0</code> installed, <code>1</code> refused or failed, <code>2</code> bad usage.</li>
+<li><strong>Network.</strong> <code>curl</code> (or <code>wget</code>) over https only; with <code>curl</code>, redirects are held to https. The
+  latest release is resolved from the <code>releases/latest</code> redirect, with no API call or token.</li>
+<li><strong>Platforms.</strong> x86_64 Linux (glibc) and Apple Silicon. Anything else fails naming the supported
+  targets and pointing at <a href="#build-from-source">build from source</a>.</li>
+</ul>
+<h3 id="install-by-hand">Install by hand</h3>
+<p>With the GitHub CLI, this downloads a release, checks its build provenance and puts the binary on
+your <code>PATH</code>. It installs the latest release; to install an exact one, add its tag after <code>download</code>
+(<code>gh release download vX.Y.Z ...</code>):</p>
+<pre><code class="language-sh">target=x86_64-unknown-linux-gnu # or aarch64-apple-darwin
+gh release download --repo urzuahq/urzua --pattern &quot;urzua-$target.tar.gz&quot;
+gh attestation verify &quot;urzua-$target.tar.gz&quot; \
+  --repo urzuahq/urzua \
+  --signer-workflow urzuahq/urzua/.github/workflows/publish-release.yml
+tar -xzf &quot;urzua-$target.tar.gz&quot;
+install -m 0755 &quot;urzua-$target/urzua&quot; /usr/local/bin/urzua
+urzua --version
+</code></pre>
+<p>Each archive is built by the repository's release workflow, and the attestation check fails for an
+archive that workflow did not build.</p>
+<h3 id="checksums">Checksums</h3>
+<p>A release has no checksum file. Compute the sha256 of an archive from the release you pin:</p>
+<pre><code class="language-sh">gh release download v0.4.7 --repo urzuahq/urzua --pattern 'urzua-*.tar.gz'
+sha256sum urzua-*.tar.gz # on macOS: shasum -a 256 urzua-*.tar.gz
+</code></pre>
+<p>For <code>v0.4.7</code>, computed from the downloaded release assets:</p>
+<table>
+<thead>
+<tr>
+<th>Archive</th>
+<th>sha256</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>urzua-x86_64-unknown-linux-gnu.tar.gz</code></td>
+<td><code>60454fd80da68e400cbc5da4c1cd24ec226e5d441cfc3b20685ff6b7cfd86472</code></td>
+</tr>
+<tr>
+<td><code>urzua-aarch64-apple-darwin.tar.gz</code></td>
+<td><code>5145023d502ae903ac9a6d8fe5fd726e014b10e2efa14b2412f002042c0701bb</code></td>
+</tr>
+</tbody>
+</table>
+<p>From a checkout of this repository, on x86_64 Linux, that release installs with the script on disk:</p>
+<pre><code class="language-sh">sh scripts/install.sh --version v0.4.7 --sha256 60454fd80da68e400cbc5da4c1cd24ec226e5d441cfc3b20685ff6b7cfd86472
+</code></pre>
+<p>There is no Intel Mac build and no Windows build. On an Intel Mac, build from source.</p>
+<h2 id="which-version-these-pages-describe">Which version these pages describe</h2>
+<p>These pages describe the <code>main</code> branch, which can be ahead of the latest release. A rule, config
+key, command or flag added since that release exists only in a build from <code>main</code> until the next
+release is published. A release reports what it does not know and does not guess: a config that
+names a rule it does not ship fails to load with <code>unknown rule '&lt;id&gt;'</code> and the list of rules the
+build ships, and every command then exits 2 with a <code>not-run</code> report. <code>urzua --version</code> shows what
+you have, and <code>urzua --help</code> shows which commands your build ships.</p>
+<p>A release's own config always loads in that release. The mismatch arises when a config is written
+from these pages, or copied from a repository that tracks <code>main</code>, and read by an older release.</p>
+<h2 id="build-from-source">Build from source</h2>
+<p>Build from source for an Intel Mac, or for something on <code>main</code> that no release has yet. You need a
+Rust toolchain. The repository pins one in <code>rust/rust-toolchain.toml</code>, which <code>rustup</code> selects for
+you inside <code>rust/</code>.</p>
+<pre><code class="language-sh">git clone https://github.com/urzuahq/urzua
+cd urzua
+make build
+</code></pre>
+<p><code>make build</code> builds the release binary at <code>rust/target/release/urzua</code> and wires this repository's own
+git hooks. To build only the binary:</p>
+<pre><code class="language-sh">cd rust &amp;&amp; cargo build --release -p urzua-cli
+</code></pre>
+<p>Put the binary on your <code>PATH</code>, or call it by its full path:</p>
+<pre><code class="language-sh">install -m 0755 rust/target/release/urzua /usr/local/bin/urzua
+urzua --version
+</code></pre>
+<h2 id="requirements-at-run-time">Requirements at run time</h2>
+<ul>
+<li><code>urzua</code> must run inside a git repository. Outside one it exits 2 with a <code>not-run</code> report. Drift
+  detection, <code>check --base</code> and <code>new</code> all read git.</li>
+<li><code>git</code> must be on <code>PATH</code>.</li>
+<li><code>refs refresh</code> needs <code>curl</code>, and reads <code>GITHUB_TOKEN</code> or <code>GH_TOKEN</code> when set. It is the only
+  command whose job is to use the network.</li>
+<li><code>gh</code> is optional. <code>new</code>, <code>waive</code> and the <code>--apply</code> modes of <code>fix</code> and <code>reverify</code> ask it who is
+  logged in (<code>gh api user</code>) and fall back to <code>--by</code> and <code>git config user.name</code> when it is absent or
+  not logged in. <code>new</code> with <code>new.check_open_prs: true</code> also runs <code>git fetch</code>. Everything else,
+  including every <code>check</code>, makes no network call. See <a href="../commands/#what-uses-the-network">what uses the
+  network</a>.</li>
+<li>The agent harness hooks need <code>urzua</code> on the <code>PATH</code> the agent runs its hooks with, and <code>sh</code> and
+  <code>awk</code> for the fallback that runs when it is not there (see <a href="../agent-harness/">the agent harness</a>).</li>
+</ul>
+<h2 id="telemetry">Telemetry</h2>
+<p>Urzua sends none. See the "Telemetry" section of the <a href="https://github.com/urzuahq/urzua/blob/v0.4.17/README.md">README</a>.</p>
+<h2 id="next">Next</h2>
+<p><a href="../adopt/">Adopt an existing corpus</a>.</p>
+</main>
+<footer class="site-footer">
+<span class="mode" aria-hidden="true">NORMAL</span>
+<span class="path">docs/urzua/install/</span>
+<span class="end"><span>urzuahq</span><nav aria-label="Footer"><a href="../../../blog/">Blog</a><a href="../../../start/">Start</a><a href="../../../docs/">Docs</a><a href="https://github.com/urzuahq">GitHub</a></nav></span>
+</footer>
+<script defer src="../../../assets/vendor/prism/prism-core.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-bash.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-yaml.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-json.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-toml.min.js"></script>
+<script defer src="../../../assets/code.js"></script>
+</body>
+</html>

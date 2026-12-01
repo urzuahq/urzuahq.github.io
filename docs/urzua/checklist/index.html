@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A checklist whose state is computed · urzua v0.4.17 docs · urzuahq</title>
+<link rel="icon" href="../../../assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body>
+<header class="site-header"><div class="bar">
+<a class="brand" href="../../../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/lockup-dark.svg"><img src="../../../assets/lockup-light.svg" alt="urzua" width="142" height="28"></picture></a>
+<nav aria-label="Main"><a href="../../../blog/">blog/</a><a href="../../../start/">start/</a><a href="../../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="wrap docs">
+<div class="kicker">docs / urzua v0.4.17</div>
+<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.4.17/docs/reference">urzua's docs at v0.4.17</a>. Edit them there, not here.</p>
+<h1 id="a-checklist-whose-state-is-computed">A checklist whose state is computed</h1>
+<p>A record type can declare a checklist: a section of the record whose list items each end with the
+evidence that meets them, or with a waiver. <code>urzua</code> then computes whether the record is finished from
+the items, and <code>check</code> reports a <code>Status</code> that disagrees. The mechanism answers "is this record done"
+without a person ticking a box. It is a mechanism, not a workflow: you choose the type, the section
+and every status word.</p>
+<p>This page is the whole recipe (<code>MILE-335</code>, extending the checklist example <code>MILE-323</code> asks for). The
+configuration block and the record below are loaded by a test, so they cannot drift from the code.</p>
+<h2 id="the-configuration">The configuration</h2>
+<p>Declare the checklist under the type's <code>statuses.delivery.items</code>, and require the section it reads.
+This is a complete type: copy it under <code>record_types:</code> in <code>.urzua/config.yaml</code> and rename what you like.</p>
+<p>&lt;!-- test:config --&gt;</p>
+<pre><code class="language-yaml">  task:
+    dir: docs/task
+    prefix: TASK
+    required_fields: [Status, Kind, Date, Author, Stable-Id]
+    header_shape: yaml-frontmatter
+    statuses:
+      values: [Open, InProgress, Done, WontDo]
+      success: [Done]
+      failure: [WontDo]
+      initial: [Open]
+      transitions: {Open: [InProgress, Done, WontDo], InProgress: [Open, Done, WontDo], Done: [InProgress]}
+      delivery:
+        delivered_tiers: [Implemented, Verified]
+        unevidenced_tiers: [Not started]
+        not_done: [Open, InProgress]
+        set_status: Done
+        items:
+          section: Acceptance
+          clause_separator: &quot; — &quot;
+          evidence_marker: &quot;evidence:&quot;
+          waiver_marker: &quot;waived:&quot;
+          partial_status: InProgress
+          waiver_categories: [{name: not-applicable}]
+    sections: {from: headings, depth: 2, required: [{name: Acceptance}]}
+</code></pre>
+<p>Nothing else is needed:</p>
+<ul>
+<li>The three rules that judge a checklist, <code>status.delivery-agreement</code>, <code>status.done-items-shape</code> and
+  <code>status.waived-item-stale</code>, are on as soon as a type declares <code>items</code>. A configuration that names one
+  under <code>rules:</code> keeps the level it gives; <code>status.delivery-agreement</code> set to <code>off</code> is refused at load,
+  because it is the rule that holds a status to the items.</li>
+<li>The type does not list an evidence field such as <code>Realized-by</code> in <code>known_fields</code>. Each item carries its
+  own evidence; a header field is read only by a <code>delivery</code> that declares no <code>items</code>.</li>
+</ul>
+<p>What each key means:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>delivered_tiers</code></td>
+<td>Evidence tiers that mean the work exists. At least one item must resolve at one of them for the record to count as delivered or partly delivered.</td>
+</tr>
+<tr>
+<td><code>unevidenced_tiers</code></td>
+<td>Tiers that mean nothing was delivered. May be empty (<code>[]</code>).</td>
+</tr>
+<tr>
+<td><code>not_done</code></td>
+<td>The statuses that say the work is not finished.</td>
+</tr>
+<tr>
+<td><code>set_status</code></td>
+<td>The <code>success</code> status <code>urzua fix</code> writes when every item is met or waived.</td>
+</tr>
+<tr>
+<td><code>items.section</code></td>
+<td>The heading whose list items are the checklist. The type must require it under <code>sections.required</code>.</td>
+</tr>
+<tr>
+<td><code>items.clause_separator</code></td>
+<td>The text before a clause marker.</td>
+</tr>
+<tr>
+<td><code>items.evidence_marker</code>, <code>items.waiver_marker</code></td>
+<td>The words that start an evidence clause and a waiver clause. Neither may be a prefix of the other.</td>
+</tr>
+<tr>
+<td><code>items.partial_status</code></td>
+<td>The status a partly met record is held at and repaired to. It must be in <code>values</code> and in <code>not_done</code>.</td>
+</tr>
+<tr>
+<td><code>items.waiver_categories</code></td>
+<td>The reasons an item may be waived. A category may require a cited record (<code>cite: required</code>) or an expiry date (<code>expires: required</code>).</td>
+</tr>
+<tr>
+<td><code>items.resolving_tiers</code></td>
+<td>Tiers at which an item's own evidence counts. Omitted means <code>delivered_tiers</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>The smallest declaration that loads is shorter still (no <code>transitions</code>, no <code>initial</code>, no waiver
+categories). A declaration that leaves out a key is refused at load, naming the key and printing that
+smallest block:</p>
+<p>&lt;!-- test:load-error --&gt;</p>
+<pre><code class="language-text">record type 'task' declares an invalid `statuses`: `statuses.delivery.items.partial_status` is missing. The smallest checklist declaration that loads, as the record type's keys (replace the names with its own):
+statuses:
+  values: [Open, InProgress, Done]
+  success: [Done]
+  delivery:
+    delivered_tiers: [Implemented]
+    unevidenced_tiers: []
+    not_done: [Open, InProgress]
+    set_status: Done
+    items:
+      section: Acceptance
+      clause_separator: &quot; — &quot;
+      evidence_marker: &quot;evidence:&quot;
+      waiver_marker: &quot;waived:&quot;
+      partial_status: InProgress
+sections: {from: headings, depth: 2, required: [{name: Acceptance}]}
+</code></pre>
+<h2 id="a-record">A record</h2>
+<p>A record under <code>docs/task/</code> with one item met, one unmet and one waived:</p>
+<p>&lt;!-- test:record --&gt;</p>
+<pre><code class="language-markdown">---
+Status: InProgress
+Kind: feature
+Date: 2026-11-17
+Author: kai
+Stable-Id: 01JTASK000000000000000001
+---
+# 1 - Export the report
+
+## Acceptance
+
+- The report is written as JSON. — evidence: code:src/lib.rs, test:tests/export.rs
+- The report is signed.
+- Windows is supported. — waived: not-applicable -- the service runs on Linux only
+</code></pre>
+<ul>
+<li><strong>Met.</strong> The first item ends with an evidence clause: the separator, the marker, then locators. Every
+  locator must name a tracked file that exists, and the tier they compute (<code>code:</code> is <code>Implemented</code>,
+  <code>test:</code> is <code>Verified</code>) must be one the type counts.</li>
+<li><strong>Unmet.</strong> The second item has no clause, so it is not met.</li>
+<li><strong>Waived.</strong> The third item is excused with a reason from <code>waiver_categories</code>: <code>waived: &lt;category&gt; --
+  &lt;reason&gt;</code>. A waived item is listed in every <code>check</code> report, never hidden, and <code>status.waived-item-stale</code>
+  warns once its reason has gone (the item gains evidence, a cited record is missing or finished, or an
+  expiry date has come).</li>
+</ul>
+<p>With one item met, one unmet and one waived, the record is partly delivered, so <code>InProgress</code> is the
+status that agrees. <code>Open</code> would be reported (<code>urzua fix --apply</code> moves it to <code>InProgress</code>), and <code>Done</code>
+would be an error naming the unmet item.</p>
+<h2 id="the-evidence-an-item-accepts">The evidence an item accepts</h2>
+<p>An evidence clause is a comma-separated list of <code>category:path</code> locators and nothing else.</p>
+<table>
+<thead>
+<tr>
+<th>Written</th>
+<th>Accepted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>code:src/lib.rs</code></td>
+<td>Yes. A file; the category <code>code</code> computes <code>Implemented</code>.</td>
+</tr>
+<tr>
+<td><code>test:tests/export.rs</code></td>
+<td>Yes. <code>test</code> computes <code>Verified</code>.</td>
+</tr>
+<tr>
+<td><code>code:src/lib.rs#parse_report</code></td>
+<td>Yes. A symbol scope inside the file; <code>#L10-L20</code> is a line range. A scope needs a pin to be judged: add <code>@sha256:&lt;64 hex&gt;</code> (<code>urzua fix --pin --apply</code> writes it).</td>
+</tr>
+<tr>
+<td><code>code:src/lib.rs, test:tests/export.rs</code></td>
+<td>Yes. The tier is the highest category present.</td>
+</tr>
+<tr>
+<td><code>spec:docs/spec/export.md</code></td>
+<td>A file, yes, but <code>spec</code> computes <code>Specified</code>, which counts only when <code>Specified</code> is in <code>items.resolving_tiers</code>.</td>
+</tr>
+<tr>
+<td><code>record:docs/adr/ADR-1-use-x.md</code></td>
+<td>A record cited by its path, under the category <code>record</code>; see below.</td>
+</tr>
+<tr>
+<td><code>4f2a9c1</code> (a commit hash)</td>
+<td><strong>Rejected.</strong> A commit is not a locator. Cite the file the commit changed.</td>
+</tr>
+<tr>
+<td><code>#512</code> (a pull request number)</td>
+<td><strong>Rejected.</strong> Cite the file that carries the change.</td>
+</tr>
+<tr>
+<td><code>see the pull request</code> (free text)</td>
+<td><strong>Rejected.</strong> Write the explanation outside the clause.</td>
+</tr>
+<tr>
+<td><code>spec:ADR-1</code> (a record identifier)</td>
+<td><strong>Rejected.</strong> The text after the category is read as a path, and a record is cited by its path.</td>
+</tr>
+</tbody>
+</table>
+<p>A rejected clause is a <code>status.done-items-shape</code> finding that lists the categories, and the item counts
+as unmet. The categories are <code>spec</code>, <code>code</code>, <code>test</code> and <code>record</code>; the engine fixes the names, and
+<code>embodiment.tiers</code> in <code>.urzua/config.yaml</code> maps each to the tier your repository calls it.</p>
+<h3 id="citing-a-record">Citing a record</h3>
+<p>Evidence is often a decision record rather than a file of code. Cite it by its path under the category
+<code>record</code>, and declare the tier that category computes to, which no default tier does:</p>
+<p>&lt;!-- test:embodiment --&gt;</p>
+<pre><code class="language-yaml">embodiment:
+  drift: Drift detected
+  tiers:
+    - {state: Verified, evidence: test, claims_built: true}
+    - {state: Implemented, evidence: code, claims_built: true}
+    - {state: Decided, evidence: record}
+    - {state: Specified, evidence: spec}
+  none: Not started
+</code></pre>
+<p>and add the tier to the type's <code>items.resolving_tiers</code> (<code>[Implemented, Verified, Decided]</code>). Without
+that line the finding says the locator resolves only to a tier that is not in <code>resolving_tiers</code>, lists the
+tiers that count, and names the key to change: <code>record_types.task.statuses.delivery.items.resolving_tiers</code>
+in the configuration. Without a tier that declares <code>evidence: record</code>, the finding says that no tier in <code>embodiment.tiers</code>
+declares <code>evidence: record</code>, and the repair it names (declare the tier, then list its state in
+<code>resolving_tiers</code>) is the one above, because <code>resolving_tiers</code> may name only a declared tier. A <code>record:</code>
+locator must name a record of a declared type, in an item and in a <code>Realized-by</code> header alike; one that
+does not is a finding, and in an item it does not resolve. To count a cited record only once it is accepted, declare a <code>kind</code> with
+<code>cited_records: success</code> (see <code>SPEC-3</code>, "Done-means items").</p>
+<h2 id="what-urzua-fix-does-and-does-not-change">What <code>urzua fix</code> does and does not change</h2>
+<p><code>urzua fix</code> (a dry run) lists what it would change; <code>urzua fix --apply</code> writes it with a revision-log
+row. It moves a status <strong>up</strong>, never down:</p>
+<ul>
+<li><code>Open</code> with every item met or waived becomes <code>set_status</code> (<code>Done</code>).</li>
+<li><code>Open</code> with some item met and another unmet becomes <code>partial_status</code> (<code>InProgress</code>).</li>
+<li>A record already at a <code>success</code> status is never reopened. One with an unmet item is a
+  <code>status.delivery-agreement</code> error naming each item and why, and <code>fix</code> prints a notice: add the
+  evidence, waive the item, or reopen the record by hand.</li>
+<li>It never writes evidence, never ticks an item, and never edits the item text.</li>
+</ul>
+<pre><code class="language-sh">urzua check
+urzua fix
+</code></pre>
+<h2 id="converting-records-one-at-a-time">Converting records one at a time</h2>
+<p>A record whose items carry no clause is not judged until it reaches a finished status. While it is
+<code>Open</code> or <code>InProgress</code>, items with no evidence and no waiver report nothing; only a <code>Done</code> record with
+an unmet item is an error. A repository can declare the checklist today, leave its existing records
+alone, and add clauses to each record as it is worked.</p>
+</main>
+<footer class="site-footer">
+<span class="mode" aria-hidden="true">NORMAL</span>
+<span class="path">docs/urzua/checklist/</span>
+<span class="end"><span>urzuahq</span><nav aria-label="Footer"><a href="../../../blog/">Blog</a><a href="../../../start/">Start</a><a href="../../../docs/">Docs</a><a href="https://github.com/urzuahq">GitHub</a></nav></span>
+</footer>
+<script defer src="../../../assets/vendor/prism/prism-core.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-bash.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-yaml.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-json.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-toml.min.js"></script>
+<script defer src="../../../assets/code.js"></script>
+</body>
+</html>

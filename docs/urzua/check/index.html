@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>check and its JSON output · urzua v0.4.17 docs · urzuahq</title>
+<link rel="icon" href="../../../assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body>
+<header class="site-header"><div class="bar">
+<a class="brand" href="../../../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/lockup-dark.svg"><img src="../../../assets/lockup-light.svg" alt="urzua" width="142" height="28"></picture></a>
+<nav aria-label="Main"><a href="../../../blog/">blog/</a><a href="../../../start/">start/</a><a href="../../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="wrap docs">
+<div class="kicker">docs / urzua v0.4.17</div>
+<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.4.17/docs/reference">urzua's docs at v0.4.17</a>. Edit them there, not here.</p>
+<h1 id="check-and-its-json-output"><code>check</code> and its JSON output</h1>
+<p><code>urzua check</code> validates the records against the rules your config enables and reports what it found.
+It never writes.</p>
+<pre><code class="language-sh">urzua check                      # every tracked record
+urzua check docs/adr             # only the records below a directory
+urzua check docs/adr/ADR-3-x.md  # one file
+urzua check --base origin/main   # only what changed since the merge base with a ref
+</code></pre>
+<h2 id="what-is-examined">What is examined</h2>
+<p>By default <code>check</code> examines the records git tracks (and staged files) under the declared record
+directories. An untracked file is not examined; instead <code>check</code> adds an <code>info</code> notice named
+<code>discovery.untracked-skipped</code> that lists up to 20 of them. Run <code>git add</code> on a new record, or set
+<code>discovery.include_untracked: true</code> in the config, to have it examined before it is staged. A file
+you name directly on the command line is always examined.</p>
+<p><code>check</code> needs a git repository with the history the config's rules read. Drift detection reads
+history, so a shallow checkout cannot detect drift; the CI gate refuses a shallow checkout for that
+reason (see <a href="../ci/">CI</a>).</p>
+<h2 id="check-path"><code>check &lt;path&gt;</code></h2>
+<p>A run with a path and no <code>--base</code> examines only the records at those paths, and reads only the source
+files its source-reading rules need, so it is faster on a large repository. The three rules that read source comments,
+<code>embodiment.back-pointer-resolution</code>, <code>embodiment.back-pointer-decision-accepted</code> and
+<code>code.dangling-bug-reference</code>, judge the files under the requested paths, plus any other file whose
+<code>Implements:</code> or <code>Verifies:</code> comment cites a record in scope. The result is a whole-corpus run's
+findings restricted to those paths, plus the findings about the records in scope. A finding in a
+source file outside the paths is not listed under a scoped run.</p>
+<p>The files not judged are counted in each rule's <code>population</code> as <code>deferred_by_scope</code> (present only when
+non-zero), with one <code>info</code> notice per rule naming how many were not judged. A run with no path, and a
+<code>--base</code> run, read every file as before. Rules that declare <code>scope: changed</code> (<a href="../config/#rules">config</a>)
+are likewise counted as <code>deferred_by_scope</code> when there is no diff.</p>
+<h2 id="exit-codes">Exit codes</h2>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Ran, and nothing blocks. Findings below the <code>fail_on</code> threshold, <code>info</code> findings and waived findings do not block.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Ran, and at least one unwaived finding is at or above the threshold. <code>"blocking": true</code>.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Could not run: no config, an unparseable config, not a git repository, an unknown rule in <code>--rules</code>, a bad <code>--base</code>. The report has <code>"status": "not-run"</code> and an <code>error</code>. A run that read the repository and established nothing (a path argument that names no record, a <code>--rules</code> selection that no rule can answer) is <code>not-run</code> too, with a warning notice that says why in place of an <code>error</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>The threshold is <code>fail_on</code> in the config (<code>error</code> by default; <code>warning</code> makes unwaived warnings
+block too), and <code>--fail-on error|warning</code> overrides it for one run. The threshold moves the exit code and
+<code>blocking</code> with it and nothing else: <code>blocking</code> is <code>true</code> exactly when the run exits 1, so under
+<code>fail_on: warning</code> an unwaived warning gives <code>"blocking": true</code>, and the same run under <code>--fail-on error</code>
+gives <code>false</code> and exit 0.</p>
+<h2 id="check---base-ref"><code>check --base &lt;ref&gt;</code></h2>
+<p><code>--base</code> reports on only the records changed between the merge base of <code>&lt;ref&gt;</code> and <code>HEAD</code>, including
+staged and unstaged edits. It is what a pull request gate runs, so a legacy backlog never blocks a
+change that did not touch it.</p>
+<ul>
+<li><strong>Dependents are included.</strong> An unchanged record that refers to a changed or deleted one (names its
+  id, cites its evidence, or shares an evidence locator) is examined too, so deleting a target cannot
+  hide the dangling reference it leaves behind.</li>
+<li><strong>References still resolve against the whole tracked corpus</strong>, not just the changed files.</li>
+<li><strong>A change to the config examines every record.</strong> <code>scope.whole_corpus_reason</code> says so.</li>
+<li><strong>An empty diff is <code>ok</code></strong>, with an info notice (subject <code>scope</code>) saying nothing was examined, not <code>not-run</code>.
+  So is a repository with no record yet whose declared record directories all exist (the state <code>urzua init</code>
+  leaves): <code>ok</code>, <code>files_examined: 0</code>, and an <code>empty-corpus</code> info notice.</li>
+<li><strong>Diff rules only judge here.</strong> Rules that compare a change with its base, such as
+  <code>status.transition-allowed</code>, <code>diff.source-requires-record</code> and <code>diff.decider-required</code>, are
+  <code>not-applicable</code> on a plain <code>check</code> and run on <code>--base</code>.</li>
+<li><code>--actors &lt;file&gt;</code> hands <code>diff.decider-required</code> the pull request's author and approvers as JSON
+  (<code>{"schema": 1, "pr_author": LOGIN, "approvers": [LOGIN, ...]}</code>). The CI gate writes this file;
+  urzua never fetches it. It cannot be combined with <code>--stdin-path</code>.</li>
+</ul>
+<h2 id="other-ways-to-scope-a-run">Other ways to scope a run</h2>
+<ul>
+<li><code>--rules &lt;id&gt;[,&lt;id&gt;...]</code> runs only those declared rules. It narrows and never enables: an id the
+  config does not declare is an error (exit 2). The report names the filter in <code>rules_selected</code> and
+  omits the others from <code>rules_executed</code>.</li>
+<li><code>--stdin-path &lt;path&gt;</code> reads proposed content for one record from stdin and judges it without
+  writing. The path need not exist yet. It is what an editor hook calls. It cannot be combined with
+  paths or <code>--base</code>.</li>
+<li><code>--as-of YYYY-MM-DD</code> evaluates every date comparison (waiver expiry, claim age) as of that UTC
+  date, echoed in <code>as_of</code>.</li>
+</ul>
+<h2 id="the-json-report">The JSON report</h2>
+<pre><code class="language-json">{
+  &quot;status&quot;: &quot;findings-present&quot;,
+  &quot;as_of&quot;: {&quot;date&quot;: &quot;2026-11-13&quot;, &quot;source&quot;: &quot;clock&quot;},
+  &quot;files_examined&quot;: 2,
+  &quot;examined&quot;: {&quot;files&quot;: 2},
+  &quot;records_read_by_any_rule&quot;: 2,
+  &quot;rules_executed&quot;: [
+    {
+      &quot;rule&quot;: &quot;header.required-fields&quot;,
+      &quot;population&quot;: {&quot;unit&quot;: &quot;field&quot;, &quot;eligible&quot;: 6, &quot;examined&quot;: 6, &quot;out_of_scope&quot;: 0, &quot;unreadable&quot;: 0},
+      &quot;status&quot;: &quot;ran&quot;
+    },
+    {&quot;rule&quot;: &quot;pointer.resolution&quot;, &quot;status&quot;: &quot;not-enabled&quot;}
+  ],
+  &quot;rules_selected&quot;: null,
+  &quot;scope&quot;: {
+    &quot;source&quot;: &quot;tracked-sweep&quot;,
+    &quot;base&quot;: null,
+    &quot;record_types&quot;: [&quot;adr&quot;],
+    &quot;include_untracked&quot;: false,
+    &quot;untracked_included&quot;: 0
+  },
+  &quot;blocking&quot;: true,
+  &quot;findings&quot;: [
+    {
+      &quot;rule&quot;: &quot;header.required-fields&quot;,
+      &quot;severity&quot;: &quot;error&quot;,
+      &quot;file&quot;: &quot;docs/adr/ADR-0002-use-queue.md&quot;,
+      &quot;line&quot;: null,
+      &quot;message&quot;: &quot;missing required header field 'Deciders' for record type 'adr'&quot;,
+      &quot;suggested_action&quot;: {
+        &quot;kind&quot;: &quot;edit-field&quot;,
+        &quot;op&quot;: &quot;set&quot;,
+        &quot;target&quot;: {&quot;file&quot;: &quot;docs/adr/ADR-0002-use-queue.md&quot;, &quot;field&quot;: &quot;Deciders&quot;}
+      }
+    }
+  ]
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>status</code></td>
+<td><code>ok</code> (no findings), <code>findings-present</code>, or <code>not-run</code> (could not run; see <code>error</code>, or the warning notice when there is no <code>error</code>). Branch on this, and on <code>blocking</code>.</td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td>Present when <code>status</code> is <code>not-run</code> because the run could not start: why. A run that started and established nothing has no <code>error</code>; its reason is a warning notice (subject <code>scope</code> for a path argument that matched no record, <code>not-run</code> for the rest).</td>
+</tr>
+<tr>
+<td><code>as_of</code></td>
+<td>The date comparisons were made against: <code>date</code>, and <code>source</code> (<code>clock</code>, or the <code>--as-of</code> flag).</td>
+</tr>
+<tr>
+<td><code>files_examined</code></td>
+<td>How many record files the run loaded.</td>
+</tr>
+<tr>
+<td><code>examined</code></td>
+<td>What the run examined as one count per unit, added beside <code>files_examined</code>, which stays (<code>ADR-106</code>). <code>check</code> counts <code>files</code>, and <code>examined.files</code> always equals <code>files_examined</code>. A <code>not-run</code> report that could not start (it carries <code>error</code>) has neither key; one that started and selected nothing has both at <code>0</code>.</td>
+</tr>
+<tr>
+<td><code>records_read_by_any_rule</code></td>
+<td>How many distinct records at least one rule examined.</td>
+</tr>
+<tr>
+<td><code>rules_executed</code></td>
+<td>One entry per rule this build ships (a rule that judges a second population, such as <code>citation.resolution</code> with <code>non_reference_field</code>, has a second entry, so the list can be longer than the rule count), each with its <code>status</code>, so a check that found nothing is distinguishable from a check that ran on nothing.</td>
+</tr>
+<tr>
+<td><code>rules_executed[].status</code></td>
+<td><code>ran</code>; <code>not-enabled</code> (the rule is off or not declared); <code>not-applicable</code> (enabled but the run cannot supply what it judges, for example a diff rule without <code>--base</code>).</td>
+</tr>
+<tr>
+<td><code>rules_executed[].population</code></td>
+<td>For a rule that ran: its <code>unit</code> (<code>record</code>, <code>field</code>, <code>section</code>, <code>record-type</code>, ...), how many things were <code>eligible</code>, how many <code>examined</code>, how many were <code>out_of_scope</code> and how many <code>unreadable</code>. <code>eligible</code> greater than <code>examined</code> means the rule could not look at some, and the difference is not a pass. <code>deferred_by_scope</code>, present only when non-zero, counts candidates left unjudged on purpose by a path-scoped run or a <code>scope: changed</code> rule; it is part of the difference, with a notice saying why.</td>
+</tr>
+<tr>
+<td><code>rules_selected</code></td>
+<td>The ids from <code>--rules</code>, or <code>null</code>.</td>
+</tr>
+<tr>
+<td><code>scope</code></td>
+<td>What was selected. <code>source</code> is <code>tracked-sweep</code> (including a tracked record named directly), <code>argv</code> (a named file outside the tracked set that git does not list), <code>git-diff</code> (<code>--base</code>) or <code>stdin</code>. <code>base</code> is the ref for <code>git-diff</code>, else <code>null</code>. <code>record_types</code>, <code>include_untracked</code> and <code>untracked_included</code> are always present. A <code>git-diff</code> run adds <code>changed_paths</code>, <code>dependents</code> and <code>whole_corpus_reason</code>.</td>
+</tr>
+<tr>
+<td><code>blocking</code></td>
+<td><code>true</code> exactly when the run exits 1: an unwaived error, or under <code>fail_on: warning</code> (or <code>--fail-on warning</code>) an unwaived warning. A client with no exit code, such as the MCP server's, reads this.</td>
+</tr>
+<tr>
+<td><code>next_action</code></td>
+<td>One command to run next, as a string quoted for a POSIX shell, or <code>null</code> when nothing is better than reading the findings. On every urzua command's JSON, not only <code>check</code>'s (<a href="../commands/">command reference</a>). <code>check</code> picks, in order: <code>git add -- :/&lt;paths&gt;</code> when records under a declared directory are untracked and so were not examined; <code>git fetch --unshallow</code> when the clone is shallow; then, from the unwaived error and warning findings that offer a <code>run-command</code>, <code>urzua fix --apply --ids &lt;records&gt; --actor agent</code>, the re-pin listing <code>urzua fix --rebaseline --ids &lt;records&gt;</code>, the renewal listing <code>urzua reverify --ids &lt;records&gt;</code>, <code>urzua index --apply</code>, <code>urzua migrate config</code>. A command whose <code>next_action_inputs</code> is empty runs as printed (it resolves who is applying from <code>gh</code> or <code>git config user.name</code>; where neither is set it exits 2 asking for <code>--by</code>, so append <code>--by &lt;name&gt;</code>; a person running it passes <code>--actor human</code>). A write that needs a reason is never offered directly: the listing is, and the listing's own <code>next_action</code> is the apply form with its placeholder.</td>
+</tr>
+<tr>
+<td><code>next_action_argv</code></td>
+<td>The same command as an array of words with no shell quoting (<code>["urzua", "fix", "--apply", ...]</code>); <code>null</code> exactly when <code>next_action</code> is. The string is these words joined and quoted for a POSIX shell, so splitting it as a shell does gives the array.</td>
+</tr>
+<tr>
+<td><code>next_action_reason</code></td>
+<td>Why, from counts: <code>repairs 3 of 5 findings</code>. <code>null</code> exactly when <code>next_action</code> is.</td>
+</tr>
+<tr>
+<td><code>next_action_inputs</code></td>
+<td>Always an array. Empty when <code>next_action</code> runs as printed. Otherwise one entry per word in <code>next_action</code> an agent must replace before running it: <code>placeholder</code> (the word as printed, always written <code>&lt;...&gt;</code>, single-quoted in the command), <code>index</code> (its position in <code>next_action_argv</code>), <code>flag</code> (the option it belongs to, such as <code>--reason</code>) and <code>means</code> (what to put there). Example: <code>fix --rebaseline --ids &lt;record&gt;</code> prints <code>urzua fix --rebaseline --apply --ids &lt;record&gt; --actor agent --reason '&lt;what changed in the pinned file&gt;'</code> with one input for <code>--reason</code>. Read the pinned file's diff before filling it.</td>
+</tr>
+<tr>
+<td><code>findings</code></td>
+<td>The findings, below.</td>
+</tr>
+<tr>
+<td><code>notices</code></td>
+<td>Present when the run has something to say that is not a finding (an untracked record skipped, an empty diff, a path argument that matches no record, a section alias in use, ...). Each has <code>severity</code>, <code>subject</code>, <code>message</code> and sometimes <code>detail</code>. A notice never changes the exit code.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="a-finding">A finding</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rule</code></td>
+<td>The rule id. <code>urzua explain --rule &lt;id&gt;</code> says what it judges.</td>
+</tr>
+<tr>
+<td><code>severity</code></td>
+<td><code>error</code>, <code>warning</code> or <code>info</code>. <code>info</code> is reported and counted and never blocks.</td>
+</tr>
+<tr>
+<td><code>file</code></td>
+<td>The record, or the config file, the finding is about.</td>
+</tr>
+<tr>
+<td><code>line</code></td>
+<td>The line, or <code>null</code>.</td>
+</tr>
+<tr>
+<td><code>message</code></td>
+<td>What is wrong, in a sentence.</td>
+</tr>
+<tr>
+<td><code>waived</code></td>
+<td>Present only on a finding a <a href="../waivers-and-drift/">waiver</a> covers: the waiver record's path. A waived finding stays in the report and does not block.</td>
+</tr>
+<tr>
+<td><code>suggested_action</code></td>
+<td>Present when the fix is mechanical enough to name: a <code>kind</code> (<code>edit-field</code>, <code>edit-config</code>, <code>edit-section</code>, <code>run-command</code>, ...), an <code>op</code> (<code>set</code>, <code>add</code>, ...) and a <code>target</code> saying which file, field, section or config key. A program can act on it without reading <code>message</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="reading-a-report-in-a-script">Reading a report in a script</h2>
+<pre><code class="language-sh">urzua check &gt; report.json; code=$?
+case $code in
+  0) echo &quot;clean&quot; ;;
+  1) jq -r '.findings[] | select(.waived == null and .severity == &quot;error&quot;) | &quot;\(.file): \(.message)&quot;' report.json ;;
+  *) jq -r '.error' report.json; exit 2 ;;
+esac
+</code></pre>
+<p>A gate should treat exit 2 as a failure to run, never as a pass.</p>
+</main>
+<footer class="site-footer">
+<span class="mode" aria-hidden="true">NORMAL</span>
+<span class="path">docs/urzua/check/</span>
+<span class="end"><span>urzuahq</span><nav aria-label="Footer"><a href="../../../blog/">Blog</a><a href="../../../start/">Start</a><a href="../../../docs/">Docs</a><a href="https://github.com/urzuahq">GitHub</a></nav></span>
+</footer>
+<script defer src="../../../assets/vendor/prism/prism-core.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-bash.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-yaml.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-json.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-toml.min.js"></script>
+<script defer src="../../../assets/code.js"></script>
+</body>
+</html>

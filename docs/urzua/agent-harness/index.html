@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The agent harness · urzua v0.4.17 docs · urzuahq</title>
+<link rel="icon" href="../../../assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body>
+<header class="site-header"><div class="bar">
+<a class="brand" href="../../../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/lockup-dark.svg"><img src="../../../assets/lockup-light.svg" alt="urzua" width="142" height="28"></picture></a>
+<nav aria-label="Main"><a href="../../../blog/">blog/</a><a href="../../../start/">start/</a><a href="../../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="wrap docs">
+<div class="kicker">docs / urzua v0.4.17</div>
+<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.4.17/docs/reference">urzua's docs at v0.4.17</a>. Edit them there, not here.</p>
+<h1 id="the-agent-harness">The agent harness</h1>
+<p>If an AI agent writes records in your repository, urzua can judge its edits before they land. The
+harness is a bundle, embedded in the binary and versioned with it, that you install into the
+agent's project settings. It does three jobs:</p>
+<ul>
+<li><strong>Judge an edit</strong> to a record before it is written, and say what is wrong with it.</li>
+<li><strong>Report after a shell command</strong> which records the command changed, and run <code>check</code> on them.</li>
+<li><strong>Refuse an agent's move</strong> of a record to a status a person must set (accepting a decision), and
+  an agent's write to a protected path, where you have declared who may do those things.</li>
+</ul>
+<p>Nothing is enabled unless the config names it.</p>
+<h2 id="install">Install</h2>
+<p>Declare what you want in <code>.urzua/config.yaml</code>:</p>
+<pre><code class="language-yaml">harness:
+  adapters: [claude-code]
+  instructions_file: AGENTS.md
+  outside_writes: shared
+  guardrails:
+    editor-hook:   {enabled: true, on_unjudged: allow, pending_pair: allow}
+    session-start: {enabled: true}
+    post-command:  {enabled: true}
+</code></pre>
+<p>Then:</p>
+<pre><code class="language-sh">urzua harness adapters          # the adapters this binary embeds
+urzua harness install --dry-run # what would change
+urzua harness install
+</code></pre>
+<p><code>install</code> writes, for each adapter:</p>
+<ul>
+<li>drafting commands for the agent, one per record type plus <code>amend</code>, <code>done</code>, <code>repin</code> and <code>reverify</code>
+  (for <code>claude-code</code>: <code>.claude/commands/*.md</code>);</li>
+<li>hook entries merged into the agent's project settings (<code>.claude/settings.json</code>), each calling
+  <code>urzua harness hook claude-code &lt;event&gt;</code>;</li>
+<li>one block in the instructions file, between <code>&lt;!-- urzua-harness:begin --&gt;</code> and
+  <code>&lt;!-- urzua-harness:end --&gt;</code>, telling the agent what it must not do;</li>
+<li><code>.urzua/harness.lock</code>, recording a hash of everything written.</li>
+</ul>
+<p>It writes no executable file and no hash into a hook entry: the binary does the work, and it was verified
+when you installed it. A generated command or instructions block tolerates only what a formatter changes
+(whitespace and wrapping, blank lines, indentation, list markers and numbering, the emphasis marker, table
+padding); any other character added or changed is drift. Indentation alone never is, even where it nests a step
+or turns a line into a code block, because the text stays visible to the agent reading it. Running a formatter
+over what <code>install</code> wrote is therefore not drift; the lock and the settings file can be re-indented too.</p>
+<p>It never overwrites a file that differs, refuses a settings file it cannot merge into (exit 2), and
+run twice produces identical bytes. Commit all of it. With no <code>harness</code> key and no <code>--adapter</code>,
+<code>install</code> writes nothing and says so. It names what it skipped (a guardrail the configuration leaves off, the
+instructions block with no <code>instructions_file</code>) and the key that turns it on.</p>
+<p>The hooks need <code>urzua</code> on the <code>PATH</code> the agent runs its hooks with. When it is not there, or is a release
+without <code>urzua harness hook</code>, the hook command says so and names the fix. When the binary runs but its engine
+gives no verdict, the binary decides from the inputs the engine reads: if no <code>.urzua/config.yaml</code> governs any
+targeted path (none at or above it, links resolved) nor the session's directory, nothing is governed and the hook
+says nothing; if one is found and is not read with certainty as letting an unjudged edit through, the edit is
+refused. Read with certainty as open means: neither <code>acceptance</code> nor <code>protected-paths</code> enabled without
+<code>on_unjudged: allow</code>, and <code>editor-hook</code> not enabled with <code>on_unjudged: deny</code>.</p>
+<p>When the binary cannot run at all, the hook command reads no path from the payload and decides from the session
+alone: from <code>CLAUDE_PROJECT_DIR</code> and from the working directory, each resolved to its physical path, it looks for
+the nearest <code>.urzua/config.yaml</code> at or above. With none, it says nothing, on stdout or stderr. With one that it reads
+with certainty as open, it lets the call through with a notice. With any other, it refuses every edit and MCP call
+until urzua is installed or upgraded, because without the binary it cannot tell a protected file from another.
+Read with certainty means: guardrails only at a key position under <code>harness.guardrails</code>, in the block form or the
+one-line <code>{...}</code> form, with only the keys a guardrail carries (<code>enabled: true|false</code>, <code>on_unjudged: allow|deny</code>,
+<code>pending_pair: allow|refuse</code>, <code>in_session: refuse|ask</code>), values plain or quoted; any other key or value in a guardrail is not certain. The rest
+of the file is read as YAML reads it: quoted scalars (on one line or several), comments, flow maps and lists (their
+continuation lines at any indentation) and block scalars are ordinary, and so are anchors, aliases, tags and merge
+keys outside <code>harness</code>. A key is compared with blanks before its colon trimmed, and the root indentation is the first
+content line's. Not certain, and refused:</p>
+<ul>
+<li>a line longer than 64 KiB; a byte that is not valid UTF-8; a control character other than tab, line feed and a
+  line-final carriage return (so a lone carriage return), a C1 control (so U+0085), U+2028, U+2029, U+FFFE, U+FFFF,
+  or a byte order mark after the first three bytes;</li>
+<li>a tab in the leading whitespace of any line, comment, blank and block scalar lines included;</li>
+<li>a second document, content after <code>...</code>, or a directive other than one <code>%YAML</code> line before <code>---</code>;</li>
+<li>a quote or flow left open at the end of the file, a quoted scalar continued at or left of its key's indentation,
+  flow nested more than 32 deep, blocks nested more than 64 deep, a plain value holding <code>:</code> or opening with <code>-</code>, a
+  line left of the root indentation;</li>
+<li>at the root: a duplicate key, a merge key, a complex, flow, anchored, aliased or tagged key, a key it cannot read, a
+  quoted <code>harness</code> key, a list item not under a key with an empty value, a <code>harness</code> value other than a block mapping
+  or null;</li>
+<li>in <code>harness</code>: an anchor, alias, tag or merge key, a quoted, complex, flow or list-item key, a line under a key that
+  already has a value, the guardrails written inline, a guardrail repeated;</li>
+<li>in a guardrail: a repeated key, a child indented unlike its siblings, <code>on_unjudged:</code> with its value on the next
+  line, a deeper line under a one-line entry; and a file that is not plain text.</li>
+</ul>
+<p>The fallback does not validate the file: one the engine cannot load but whose guardrails read as open is allowed with
+the notice, and installing urzua closes that. It is stricter than the engine on some valid files: an anchor inside
+<code>harness</code>, a guardrail written as a flow map over several lines, a root that is a list, a complex key, a guardrail
+value the engine reads as false or null (<code>'~'</code>, <code>'False'</code>), a doubled byte order mark, a quoted scalar continued at its
+key's indentation. So with the binary missing the hook closes
+the gate in a governed session, and it cannot see beyond the session's directory.</p>
+<p>With urzua missing or too old, the hook decides from the session's directory only. A session rooted in a
+directory with no configuration, or in a repository whose configuration is open, is not stopped from editing a
+file in a different, governed repository. Install urzua to close it: with the binary present every edited path is
+placed and judged. (Accepted by the maintainer on 2026-11-17 that a file the fallback cannot see is not checked;
+deciding from the session alone is the orchestrator's decision of 2026-11-17, pending maintainer review.)</p>
+<p>A panic inside the binary, or an engine that does
+not answer before the hook's own deadline (15 seconds short of <code>hook_timeout_seconds</code>), also ends in a
+refusal, as one JSON document.</p>
+<p>To install it once per machine instead, or as well, see
+<a href="../adopt/#10-optional-agent-hooks">install once per machine, or commit to the repository</a>.</p>
+<h3 id="upgrading-from-048-or-earlier">Upgrading from 0.4.8 or earlier</h3>
+<p>Releases up to 0.4.8 installed a script and pinned its sha256 in each hook command. Nothing removes them
+for you; <code>urzua harness status</code>, <code>urzua doctor</code> and the session-start check name what is left. By hand:</p>
+<pre><code class="language-sh">git rm .claude/hooks/urzua-claude-code.py .claude/hooks/urzua-record.sh
+# In .claude/settings.json, delete the three hook entries whose command mentions
+# .claude/hooks/urzua-claude-code.py (PreToolUse on Write|Edit|..., PostToolUse on Bash, SessionStart).
+urzua harness update    # writes the entries that call the binary, the commands and the lock
+urzua harness status    # &quot;status&quot;: &quot;ok&quot;
+</code></pre>
+<p>Where the installed files and entries still match the lock, <code>urzua harness update</code> alone does all of
+this: it replaces the entries it owns and deletes the files the bundle no longer ships. The steps above are
+for a repository where a person changed them.</p>
+<h2 id="keep-it-in-sync">Keep it in sync</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>urzua harness status</code></td>
+<td>Compares the lock with the files, the hook entries, the instructions block and the binary. Reports what is missing, modified or out of date, and a setting that switches every hook off (<code>disableAllHooks</code>). Exit 1 on any.</td>
+</tr>
+<tr>
+<td><code>urzua harness update [--force] [--dry-run]</code></td>
+<td>Rewrites the files whose hash still matches the lock. A file a person changed is reported and left alone unless <code>--force</code>. Run it after upgrading urzua.</td>
+</tr>
+<tr>
+<td><code>urzua harness uninstall [--dry-run]</code></td>
+<td>Removes the files whose hash matches the lock, takes the hook entries and the block out of the shared files, reports what a person changed and leaves it, and deletes the lock last.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-guardrails">The guardrails</h2>
+<p>A guardrail is on only when named with <code>enabled: true</code>. The names are fixed; a name the build does
+not know is a load error, with the nearest valid name suggested.</p>
+<table>
+<thead>
+<tr>
+<th>Guardrail</th>
+<th>Judges</th>
+<th>Default on an unjudged edit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>editor-hook</code></td>
+<td>A write to a record, before it lands: runs the rules that can judge one record against the proposed content (<code>check --stdin-path</code>).</td>
+<td><code>allow</code>, with a message</td>
+</tr>
+<tr>
+<td><code>session-start</code></td>
+<td>At the start of a session: that the harness can do its job.</td>
+<td>not applicable</td>
+</tr>
+<tr>
+<td><code>post-command</code></td>
+<td>After a shell command: runs <code>check</code> on the records git shows as changed, and reports. It never blocks.</td>
+<td>not applicable</td>
+</tr>
+<tr>
+<td><code>acceptance</code></td>
+<td>An agent's move of a record to a status your <code>authority</code> table reserves for a person.</td>
+<td><code>deny</code></td>
+</tr>
+<tr>
+<td><code>protected-paths</code></td>
+<td>An agent's write to a path your <code>authority</code> table protects (the harness's own files, CI workflows, <code>.urzua/config.yaml</code>, anything you list).</td>
+<td><code>deny</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="a-change-that-needs-two-records-to-agree">A change that needs two records to agree</h3>
+<p>Some rules judge two records together: under a declared relation pair (<code>relation.pair-reciprocity</code>) or the
+combined supersession field (<code>relation.supersession-reciprocity</code>), if record A says it supersedes B, B must say
+it is superseded by A. The editor hook judges one file at a time, so neither half matches until both exist.</p>
+<p><code>editor-hook.pending_pair</code> decides what happens to the first half:</p>
+<ul>
+<li><code>allow</code> (the default): an edit whose only new errors are such findings, each satisfied by one edit of
+  another record, is allowed. The message the agent reads names the other record, the field and value to add,
+  and the command that writes it, <code>urzua fix --apply --ids &lt;other record&gt; --actor agent</code>, which
+  changes only that field and adds a revision-log row. When the other record is a protected path, the edit
+  is refused instead: an agent can write that record neither by an edit nor by <code>urzua fix</code>, so a decider
+  makes the paired change. It never changes a <code>Status</code>: a move to <code>Superseded</code> is a
+  separate step, and gated where your <code>authority</code> table names it.</li>
+<li><code>refuse</code>: the edit is refused as it was before this key existed, and the refusal names the same command.</li>
+</ul>
+<p>The commands that write records on someone's behalf honour path gates as the hook does. <code>urzua fix --apply</code>,
+<code>fix --rebaseline --apply</code>, <code>fix --conflicts --apply</code> and <code>reverify --apply</code> write a path-gated record only for
+<code>--actor human</code> under a <code>gh</code>-verified login in the gate's group, and refuse an agent; <code>waive --apply</code>, <code>index
+--apply</code>, <code>migrate ids --apply</code>, <code>migrate filenames --apply</code> and <code>new</code> take no actor and refuse under a path gate.
+Each refusal names the gate's group and its logins. A repository with no path gate is unaffected. <code>--actor human</code>
+is the caller's claim, so this rests on the <code>gh</code>-verified login being in the group: an agent running under a
+member's own token can pass <code>--actor human</code> and write. It stops an agent with its own identity or no verified
+login, and accidental writes; the edit hook, which refuses the agent whatever it claims, is the stronger guard.</p>
+<p>Any other new error in the same edit still refuses, and the gates are unchanged: an edit that writes the second
+half and moves the record to a gated status is still refused for the status. A pair left unmatched is still a
+<code>urzua check</code> finding, so the post-command hook reports it and pre-commit and CI block it. The default <code>allow</code>
+is the maintainer's decision of 2026-11-16; set <code>pending_pair: refuse</code> for the earlier behaviour.</p>
+<p><code>on_unjudged</code> (<code>allow</code> or <code>deny</code>) is what happens when the guardrail cannot run: the hook is missing,
+the config does not load. <code>acceptance</code> and <code>protected-paths</code> default to <code>deny</code> because an unjudged
+gate is not a gate; the agent's edit is refused, and a person's is not, since a person edits outside
+the agent. <code>acceptance</code> and <code>protected-paths</code> need an <code>authority</code> table in the config (a load error
+otherwise), which names the decider groups and the gates:</p>
+<pre><code class="language-yaml">authority:
+  decider_table: base        # read who may decide from the pull request's base revision
+  deciders:
+    maintainers: {logins: [alex]}
+  gates:
+    - {type: adr, to: [Accepted, Rejected, Superseded], by: maintainers}
+    - paths: [&quot;.github/workflows&quot;, &quot;.urzua/config.yaml&quot;]
+      by: maintainers
+</code></pre>
+<p>See <code>SPEC-3</code>, "Who may accept a record", for the full table. In CI the same table is enforced on a
+pull request by the <code>diff.decider-required</code> rule, fed by the gate action's <code>actors</code> input
+(<a href="../ci/">CI</a>).</p>
+<h3 id="asking-the-person-about-a-gated-edit">Asking the person about a gated edit</h3>
+<p>By default the <code>acceptance</code> guardrail refuses an agent's move to a status the <code>authority</code> table reserves, and a
+person makes the move outside the agent. Set <code>in_session: ask</code> to have the person asked instead, through the agent
+host's own permission prompt (<code>ADR-102</code>, amendments of 2026-11-17):</p>
+<pre><code class="language-yaml">harness:
+  guardrails:
+    acceptance: {enabled: true, in_session: ask}   # refuse (default) | ask
+</code></pre>
+<p>The person is asked only when all of these hold: an agent's Write, Edit or MultiEdit moves one existing record from one
+status into another that exactly one gate reserves; the path as written is the record's path; the Claude Code permission
+mode is <code>default</code>; the call comes from the main session; no override is named for the call; and the session's name (the
+<code>gh</code> login, else <code>git config user.name</code>) is a login in the gate's decider group. Anything else is answered exactly as
+without the mode, or refused with what to do (a move more than one gate reserves goes through a pull request).</p>
+<p>The prompt's reason opens with urzua's own sentence, built only from values checked against the configuration (the
+record's id in its type's form, the status it leaves and enters as declared values, the gate and the group) and saying
+that the whole file as shown, body included, is what is approved. A second sentence says that approving also writes a
+row recording this as approved in an agent session, unverified, and names the date field it fills. The record's title,
+as the title rules read it, follows, marked as the agent's text and cleaned. The edit shown is the agent's edit with the
+blank date fields the entered status requires set to today and this row added to the revision log, in the file's own
+line endings:</p>
+<p><code>Recorded as approved in an agent session, not verified: ADR-1 Status moved from 'Proposed' to 'Accepted' (gate: ...); by Alice, as the host session reported them (name read from gh); the pull request check does not rely on it.</code></p>
+<p>Approving writes that file; declining writes nothing. Nothing is stored and no hook is added.</p>
+<p><strong>Where the host shows no prompt</strong> (<code>bypassPermissions</code>, <code>acceptEdits</code>, <code>auto</code>, <code>dontAsk</code>, <code>plan</code>; <code>ADR-105</code>), the same
+mode answers the main session's gated Write, Edit or MultiEdit with a refusal that holds the exact input of one
+AskUserQuestion call. Its question begins <code>urzua approval &lt;nonce&gt;:</code> and names the record, the move, the gate and the
+group; its choices are <code>Approve &lt;nonce&gt;</code> and <code>Decline</code>. urzua's hook before the call refuses it if its input already
+carries <code>answers</code>, or if the wording or choices were changed; urzua's hook after the call reads the answer from the
+tool's result. Choosing <code>Approve &lt;nonce&gt;</code> keeps a one-use approval in <code>&lt;git common dir&gt;/urzua/approvals</code> for five
+minutes; the agent's retry of the same edit, with the same content, in the same session, is then written without a
+prompt, with the receipt row above naming the question and the host (<code>answering urzua's question &lt;nonce&gt; in an agent
+session under the host '&lt;CLAUDE_CODE_ENTRYPOINT&gt;'</code>). A decline, free text, an idle timeout or a question urzua's hook did
+not see first approves nothing. The two hooks are added by <code>urzua harness install</code>; until it is run again the question
+is asked but no answer is recorded.</p>
+<p>This is a guard for the normal case, not a security boundary: the host and its permission layer are trusted to report
+the person's answer, as for the permission prompt. Known ways past it: another hook or a host program that answers the
+question in the person's place; a shell command that writes an approval file, or runs <code>urzua harness run answer</code> itself;
+a person who approves without reading.</p>
+<p><strong>The local commit check.</strong> Unchanged, with one addition: where <code>require_evidence</code> is on and there is no actors file, a
+gated move whose record carries a receipt row for that move is reported at <code>info</code>, saying it is recorded as approved in an
+agent session and not verified, where it would otherwise be an error. A receipt row for a gated move is a row of the record's declared revision log, read as that log with its date and class columns, that is in the head copy and not in the base copy the check compares against (the record at the merge base), whose narrative begins "Recorded as approved in an agent session, not verified" followed by this record's id, the status the move leaves and the status it enters (<code>&lt;id&gt; &lt;field&gt; moved from '&lt;from&gt;' to '&lt;to&gt;'</code>), and whose date is the date the check reads for that row's change: the day of the commit that added it (the later of its author and committer days), or the evaluation date while it is uncommitted. The row is text and unverified: the name in it is not checked. With <code>require_evidence</code> off nothing changes.
+CI, which has the actors file, never reads the row.</p>
+<p><strong>The git directory.</strong> Wherever <code>protected-paths</code> is on, with the mode on or off, the edit tools are refused any write
+under a git directory: the repository's <code>.git</code>, a <code>.git</code> pointer file, and the resolved git and common directory of the
+path's repository wherever they are (a separate git directory, a symlinked <code>.git</code>, a submodule's, a bare repository's).
+The refusal comes before anything else, including an edit the hook cannot place. An agent can therefore no longer edit
+<code>.git/info/exclude</code>.</p>
+<p><strong>Limits.</strong> The receipt row is text in the record: anything able to edit the record can write it, so a repository that
+relies on local <code>require_evidence</code> should not turn the mode on. A prompt can be answered by something other than a person,
+and the payload does not show it: a headless run with a permission-prompt tool, a <code>PermissionRequest</code> hook, an SDK
+permission callback, or a <code>permissions.allow</code> rule; the adapter reads only <code>permission_mode</code> and <code>agent_id</code>. The name is
+whatever <code>gh</code> or <code>git config</code> reports. <strong>The pull request check, with the gate action's actors file naming a login in the
+decider group, is the control.</strong></p>
+<p><code>outside_writes</code> decides how a write outside the session's repository is judged: <code>allow</code> (leave it to
+that repository), <code>shared</code> (also judge a file of a linked worktree of the same repository by the
+same gates; recommended) or <code>deny</code> (refuse an agent's write outside, except under <code>allow_paths</code>).
+<code>urzua init</code> proposes <code>shared</code>.</p>
+<p>An agent's write that is allowed and lands outside the repository (a note, a scratch file) prints
+nothing. Set <code>report_outside_writes: true</code> under <code>harness</code> to see the old notice, "urzua did NOT judge
+this edit ... is outside the repository", for each such write. A refused write, and an edit inside the
+repository that urzua could not judge, are reported either way.</p>
+<p>The post-command check prints nothing for a command that changed nothing governed. A gated move or a
+protected-path change is reported once, to you, however it arrived. Ordinary findings in records a pull or
+checkout brought in are not reported. The agent gets a short line; you get a message only for a gated
+move, a protected-path change, or a check that could not run.</p>
+<p>When the repository enables <code>status.children-agreement</code> (<a href="../config/#containment-part_of">config</a>), the post-command report
+also says, in one line per parent, when a record the command changed contradicts the status of the record it is part of
+("PARENT is still 'Planned' while CHILD is now 'Active'"), and the editor hook's message for an allowed edit says it for a
+proposed child. Neither blocks; the finding itself is on the parent's file. With the rule off, nothing is added.</p>
+<p>Each gated change is compared with a base branch: the file as it is after the command, its mode and its
+raw bytes (no filters run) against the same path in that branch's tree (a symlink or an executable bit
+the branch does not have never matches). When every one matches, as after a fast-forward
+<code>git pull</code> of the default branch, you get one sentence, such as "the command changed 2 gated path(s) (.github/workflows/ci.yml,
+docs/adr/ADR-1-a.md), and each now holds exactly the content on origin/HEAD (origin/main), so nothing
+needs doing", at level <code>info</code>. Only a remote-tracking base (<code>refs/remotes/...</code>) lowers the level: with a local ref such as
+<code>HEAD</code> the matching paths are listed at <code>error</code>, since the agent can move that ref and the match proves
+nothing. Changing <code>base</code> or <code>base_match</code> is itself reported at <code>error</code>, and lowers nothing for that
+command, even when the configuration file is not a protected path. A command that edits the configuration is judged by the comparison rule
+from before it, and is lowered only when the configuration file itself matches that base. A change
+that differs is reported at level <code>error</code> under its gate, each gate named once, even when it arrived in
+the same command as changes that match. Two keys of the guardrail set this:</p>
+<pre><code class="language-yaml">harness:
+  guardrails:
+    post-command: {enabled: true, base: origin/HEAD, base_match: info}   # base_match: info | warning | error
+</code></pre>
+<p>The comparison uses your local refs, and an agent can move those (<code>git update-ref</code>, a commit on the local
+base branch), so it is advisory: it lowers how loudly a change is reported, never whether, and CI, which
+compares with the real remote, is the guarantee. A base that does not resolve compares nothing, and every
+change keeps level <code>error</code>, and the report says there is no base ref to compare with.</p>
+<h2 id="limits">Limits</h2>
+<p><code>limits</code> sets how much of one agent call the harness reads, and how long the agent waits for the
+editor hook. Every key is optional; one you leave out keeps its built-in value, so a config without
+<code>limits</code> behaves exactly as before.</p>
+<pre><code class="language-yaml">harness:
+  limits:
+    hook_timeout_seconds: 180   # 120 to 600; default 120
+    paths_per_call: 1024        # default 512, and never lower
+</code></pre>
+<p>Every key is a security floor: you may raise it, never lower it. That includes the hook timeout,
+because Claude Code lets a call through when the hook runs past it. A lower
+value, a key urzua does not know, or a value that is not a whole number stops the config from
+loading, with a message naming the key and the floor. Raising a cap moves only the number. A call
+beyond it is still an edit that was not judged, and <code>on_unjudged</code> decides what happens to it.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+<th>Bounds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hook_timeout_seconds</code></td>
+<td>120 (at most 600)</td>
+<td>seconds the agent waits for the editor hook</td>
+</tr>
+<tr>
+<td><code>paths_per_call</code></td>
+<td>512</td>
+<td>files of one call judged against the gates</td>
+</tr>
+<tr>
+<td><code>records_per_call</code></td>
+<td>8</td>
+<td>record-checking writes of one MCP call judged</td>
+</tr>
+<tr>
+<td><code>loose_strings_per_call</code></td>
+<td>512</td>
+<td>other strings of one MCP call looked at as possible paths</td>
+</tr>
+<tr>
+<td><code>input_depth</code></td>
+<td>24 (at most 256)</td>
+<td>nesting levels of one MCP call's input read</td>
+</tr>
+<tr>
+<td><code>path_length</code></td>
+<td>4096</td>
+<td>characters of a string read as a path</td>
+</tr>
+<tr>
+<td><code>string_length</code></td>
+<td>65536</td>
+<td>characters of a string looked into for paths</td>
+</tr>
+<tr>
+<td><code>symlink_hops</code></td>
+<td>40</td>
+<td>symbolic links followed resolving one path</td>
+</tr>
+<tr>
+<td><code>json_depth</code></td>
+<td>128 (at most 1024)</td>
+<td>nesting levels of a settings file read</td>
+</tr>
+<tr>
+<td><code>mcp_line_bytes</code></td>
+<td>1048576 (at most 67108864)</td>
+<td>bytes of one request line <code>urzua mcp</code> reads</td>
+</tr>
+<tr>
+<td><code>gate_walk_files</code></td>
+<td>50000</td>
+<td>files walked under the path-gate entries</td>
+</tr>
+</tbody>
+</table>
+<p><code>urzua harness limits</code> prints the values in force; the editor hook reads the same values before it scans
+an MCP call. <code>hook_timeout_seconds</code> is written
+into the installed hook entry, so after changing it run <code>urzua harness update</code>; until then <code>urzua
+harness status</code>, <code>urzua doctor</code> and the session-start check report the entry as out of date.</p>
+<h2 id="what-it-can-and-cannot-promise">What it can and cannot promise</h2>
+<p>The hooks bind an agent that goes through its edit tools. They do not see a shell command that writes
+a record (the <code>post-command</code> guardrail reports after the fact, and never blocks), <code>git commit
+--no-verify</code>, a pull request that changes its own workflow, or an agent acting under a person's own
+credentials. The instructions block says so to the agent in plain words. CI is the guarantee; the
+harness shortens the loop.</p>
+<h2 id="what-the-hooks-run">What the hooks run</h2>
+<p>The hook entries call <code>urzua harness hook &lt;adapter&gt; &lt;event&gt;</code>, which reads the agent's own hook event on
+stdin, turns it into a neutral request, runs <code>urzua harness run &lt;event&gt;</code> and prints the agent's hook output.
+A person never needs to run either by hand. <code>urzua harness run</code> reads a neutral request as JSON on stdin and
+prints a verdict as JSON on stdout:</p>
+<pre><code class="language-text">urzua harness run edit            # judge a proposed edit to a record
+urzua harness run session-start   # check the harness can do its job
+urzua harness run post-command    # run check on what a shell command changed
+</code></pre>
+<p>The request, verdict and adapter layout are specified in <a href="https://github.com/urzuahq/urzua/blob/v0.4.17/docs/specs/SPEC-24-the-harness-request-verdict-and-adapter-layout.md"><code>SPEC-24</code></a>,
+for anyone writing an adapter for another agent.</p>
+<h2 id="checking-it-works">Checking it works</h2>
+<p><code>urzua doctor</code> reports whether the harness is declared and installed (<code>harness-config</code>,
+<code>harness-installed</code>), which registration is in effect (<code>harness-registration</code>: the repository's settings,
+the plugin, both or none, as far as the settings files it can read show), anything an older release left
+(<code>harness-leftover</code>), and warns when a guardrail is enabled without <code>outside_writes</code> declared.
+<code>urzua harness status</code> should print <code>"status": "ok"</code>; its <code>registration</code> field says the same as
+<code>harness-registration</code>.</p>
+</main>
+<footer class="site-footer">
+<span class="mode" aria-hidden="true">NORMAL</span>
+<span class="path">docs/urzua/agent-harness/</span>
+<span class="end"><span>urzuahq</span><nav aria-label="Footer"><a href="../../../blog/">Blog</a><a href="../../../start/">Start</a><a href="../../../docs/">Docs</a><a href="https://github.com/urzuahq">GitHub</a></nav></span>
+</footer>
+<script defer src="../../../assets/vendor/prism/prism-core.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-bash.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-yaml.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-json.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-toml.min.js"></script>
+<script defer src="../../../assets/code.js"></script>
+</body>
+</html>

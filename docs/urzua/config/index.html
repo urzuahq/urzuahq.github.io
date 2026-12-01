@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The config file · urzua v0.4.17 docs · urzuahq</title>
+<link rel="icon" href="../../../assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body>
+<header class="site-header"><div class="bar">
+<a class="brand" href="../../../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/lockup-dark.svg"><img src="../../../assets/lockup-light.svg" alt="urzua" width="142" height="28"></picture></a>
+<nav aria-label="Main"><a href="../../../blog/">blog/</a><a href="../../../start/">start/</a><a href="../../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="wrap docs">
+<div class="kicker">docs / urzua v0.4.17</div>
+<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.4.17/docs/reference">urzua's docs at v0.4.17</a>. Edit them there, not here.</p>
+<h1 id="the-config-file">The config file</h1>
+<p>Urzua reads one file, <code>.urzua/config.yaml</code>, found by walking up from the current directory. Pass
+<code>--config &lt;path&gt;</code> to any command to use another. The file is YAML.</p>
+<p>An unknown key in the keys listed here is a load error: the command exits 2 with a <code>not-run</code> report
+naming it. A repository's config is therefore either understood in full or refused, never partly
+ignored. A key written twice under <code>rules:</code> or <code>record_types:</code> is refused the same way, naming the key.
+A leading byte order mark is skipped. <code>urzua doctor</code> reports the same problems on demand.</p>
+<p>This page lists every top-level key and every key of a record type. For the full semantics of a key,
+the build-level specification is <a href="https://github.com/urzuahq/urzua/blob/v0.4.17/docs/specs/SPEC-3-configuration.md"><code>SPEC-3</code></a>.</p>
+<h2 id="a-minimal-config">A minimal config</h2>
+<pre><code class="language-yaml">schema_version: 2
+record_types:
+  adr:
+    dir: docs/adr
+    prefix: ADR
+    required_fields: [Status, Date, Author]
+    known_fields: [Deciders, Stable-Id]
+    header_shape: yaml-frontmatter
+rules:
+  header.required-fields: error
+  filename.identity-pattern: warn
+</code></pre>
+<h2 id="top-level-keys">Top-level keys</h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>schema_version</code></td>
+<td>number</td>
+<td>Required. <code>2</code> is the version this build writes. A config at the previous version is read and upgraded in memory (<code>check</code> reports <code>config.schema-version-outdated</code> if you enable it); <code>urzua migrate config</code> rewrites it in place. A version outside what this build reads is refused.</td>
+</tr>
+<tr>
+<td><code>record_types</code></td>
+<td>map</td>
+<td>Required. Record types by name. See below.</td>
+</tr>
+<tr>
+<td><code>rules</code></td>
+<td>map</td>
+<td>Which rules run, and at what level. See below. Absent or empty means no rule runs.</td>
+</tr>
+<tr>
+<td><code>fail_on</code></td>
+<td><code>error</code> or <code>warning</code></td>
+<td>The lowest finding severity that makes <code>check</code> exit 1. Default <code>error</code>. The <code>--fail-on</code> flag overrides it for one run.</td>
+</tr>
+<tr>
+<td><code>embodiment</code></td>
+<td>map</td>
+<td>The vocabulary of evidence states. See <a href="../waivers-and-drift/">waivers and drift</a>.</td>
+</tr>
+<tr>
+<td><code>locator_resolvers</code></td>
+<td>list</td>
+<td>How a <code>path#Symbol</code> evidence pin finds the item it pins, per file type. A line-range pin (<code>#L10-L40</code>) needs none.</td>
+</tr>
+<tr>
+<td><code>relation_pairs</code></td>
+<td>list</td>
+<td>Pairs of fields declared as inverses of each other, optionally a sequencing relation.</td>
+</tr>
+<tr>
+<td><code>roadmap</code></td>
+<td>map</td>
+<td><code>pairs</code> (the sequencing pairs <code>urzua roadmap</code> orders by), <code>group_by</code> (fields to group by) and <code>work_types</code> (types the roadmap orders).</td>
+</tr>
+<tr>
+<td><code>export</code></td>
+<td>map</td>
+<td><code>link_prefix</code> (optional): text put before a record's repository-relative path to make the <code>link</code> each exported record carries. Must start with <code>https://</code>, <code>http://</code> or <code>/</code>. Absent, no record carries a <code>link</code>, and the board has no link to a record's file.</td>
+</tr>
+<tr>
+<td><code>new</code></td>
+<td>map</td>
+<td>How <code>urzua new</code> numbers records. <code>check_open_prs</code> (default <code>false</code>) fetches pull request head refs to skip numbers open pull requests took; <code>pull_ref_patterns</code> (default <code>refs/pull/*/head</code>), <code>remote</code> (default <code>origin</code>), <code>fetch_timeout_seconds</code> (30), <code>lock_timeout_seconds</code> (10).</td>
+</tr>
+<tr>
+<td><code>discovery</code></td>
+<td>map</td>
+<td><code>include_untracked</code> (default <code>false</code>): also read untracked, non-ignored files directly under a record directory, so <code>check</code> sees a draft before <code>git add</code>.</td>
+</tr>
+<tr>
+<td><code>attestation</code></td>
+<td>map</td>
+<td>Who a tool-written revision row names. <code>identity</code> is <code>gh-verified</code> (default) or <code>asserted</code>; <code>require_verified</code> (default <code>false</code>) refuses a run with no verified identity. <code>reason</code> sets the least a <code>--reason</code> must hold for <code>fix --rebaseline --apply</code> and <code>reverify --apply</code>: <code>min_words</code> (default <code>3</code>, runs holding a letter or digit) and <code>min_chars</code> (default <code>12</code>).</td>
+</tr>
+<tr>
+<td><code>harness</code></td>
+<td>map</td>
+<td>The agent harness. See <a href="../agent-harness/">the agent harness</a>. <code>report_outside_writes</code> (default <code>false</code>) brings back the notice for an allowed write outside the repository. Its <code>limits</code> map sets the hook timeout and the input caps, each of which may be raised but never lowered below its default; see <a href="../agent-harness/#limits">limits</a>.</td>
+</tr>
+<tr>
+<td><code>authority</code></td>
+<td>map</td>
+<td>Who may accept a record or change a protected path. Read by the harness guardrails and by the <code>diff.decider-required</code> rule. See <code>SPEC-3</code>, "Who may accept a record".</td>
+</tr>
+<tr>
+<td><code>override_log</code></td>
+<td>path</td>
+<td>A committed log of editor-hook overrides, read by <code>override.unreviewed</code>.</td>
+</tr>
+<tr>
+<td><code>block_on</code></td>
+<td><code>introduced</code> or <code>all</code></td>
+<td>Which errors the editor hook blocks on. Default <code>introduced</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="rules">Rules</h2>
+<pre><code class="language-yaml">rules:
+  header.required-fields: error          # a bare level
+  embodiment.consistency:                # a table, when the rule takes options
+    level: warn
+    drift_grace_days: 7
+</code></pre>
+<p>A level is <code>off</code>, <code>info</code>, <code>warn</code> or <code>error</code>. <code>off</code> is permitted and is reported in <code>check</code>'s
+<code>rules_executed</code> as not enabled, never omitted. A rule that is absent does not run.</p>
+<p>Options belong to one rule each, and an option on a rule that does not take it is a load error, so a
+setting is never silently ignored. <code>level</code> is the one option every rule takes: it is the rule's
+severity ceiling.</p>
+<p><code>scope: changed</code> is not general. It makes a rule judge only the records a <code>check --base</code> diff adds or
+changes, and four of the 74 rules accept it:</p>
+<ul>
+<li><code>embodiment.locator-promotion-candidate</code></li>
+<li><code>embodiment.locator-on-back-pointer-path</code></li>
+<li><code>embodiment.claim-expired</code></li>
+<li><code>embodiment.claim-renewal-unattested</code></li>
+</ul>
+<p>On any other rule it is a load error (<code>rule '&lt;id&gt;' does not take the option 'scope'</code>). The only value
+is <code>changed</code>; omit the option to judge every record. On a plain <code>check</code> there is no diff, so such a
+rule runs and examines nothing; <code>check --stdin-path</code> treats the proposed record as the changed one.
+The candidates it skips are counted in the rule's population as <code>deferred_by_scope</code>, with one <code>info</code>
+notice. <code>urzua explain --rule &lt;id&gt;</code> shows whether a rule has the option.</p>
+<p><code>types</code> narrows a rule to the record types it judges (<code>ADR-104</code>). It is a list of declared record-type
+names, accepted on any rule entry in the map form whose rule judges loaded records:</p>
+<pre><code class="language-yaml">rules:
+  status.children-agreement:
+    level: error
+    types: [milestone]
+  header.required-fields: error   # every type, as before
+</code></pre>
+<p>A record of a type the list does not name is not judged by that rule: a finding on it is not reported, and
+its candidates are counted in the rule's population as <code>out_of_scope</code> and in <code>out_of_types</code>, present only
+when non-zero. The rule still reads every record as context, so a parent is judged against all its
+children and a reference against its target whatever their type. Omitted, the rule judges every type. A
+name that is not a declared type is a load error naming the rule and the type, and so is an empty list. A
+rule that judges the configuration, files that are not records, a diff's changed paths, the run itself or
+a type's directory does not take the key (<code>rule '&lt;id&gt;' does not take the option 'types'</code>, with the
+reason). A listed type the rule can never judge (a <code>header_shape: none</code> type for a rule that reads a
+header, a type no <code>part_of: true</code> field targets for <code>status.children-agreement</code>, a type without the
+<code>sections</code> key a section rule reads) loads, and <code>check</code> names every such entry in one
+<code>rule-types-never-judged</code> warning notice. <code>types</code> holds the same way on <code>check --base</code>, the editor hook's
+<code>check --stdin-path</code> and <code>fix</code>, composes with <code>scope: changed</code> and the rule's other options, and
+<code>urzua explain --rule &lt;id&gt;</code> shows the declared list.</p>
+<p><code>citation.issue-exists</code> takes the structured option <code>issue_refs</code> (<code>snapshot</code>, <code>repository</code>, <code>forms</code>, and
+optionally <code>fields</code> and <code>workers</code>). <code>workers</code> is how many pages of the issue listing <code>urzua refs refresh</code>
+requests at once when GitHub names the last page: an integer from 1 to 16, default 4, anything else a
+load error. A configuration without it behaves as it did before the key existed.</p>
+<h3 id="keeping-decided-records-as-decided">Keeping decided records as decided</h3>
+<p>The opt-in rule <code>section.decided-body-changed</code> reports, on a <code>--base</code> run, a record whose status at the merge
+base was decided and whose body changed other than by an added section matching <code>appendable_sections</code> or rows
+added to the end of its revision log. It compares words, so a formatter's re-wrapping or re-padded tables are
+not changes. <code>decision_types</code> (type to decided statuses) and <code>appendable_sections</code> (regular expressions for <code>##</code> headings) are required. See <code>SPEC-3</code>, "Decided records keep their body".</p>
+<pre><code class="language-yaml">rules:
+  section.decided-body-changed:
+    level: error
+    decision_types: {adr: [Accepted, Rejected, Superseded, Retired]}
+    appendable_sections: ['^Amendment \(\d{4}-\d{2}-\d{2}[,)]']
+</code></pre>
+<h3 id="rule-vocabulary">Rule vocabulary</h3>
+<p>The words rules compare against are options, each defaulting to the list built in before it
+(<code>SPEC-3</code>, "Rule vocabulary"). A declared list <strong>replaces</strong> the default, except <code>rejected_values</code>,
+which <strong>adds</strong> to a built-in floor no declaration removes. An empty list, a blank or repeated value,
+and a marker without its colon are load errors naming the key.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Rule</th>
+<th>Default</th>
+<th>A declared list</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>implements_marker</code></td>
+<td><code>embodiment.back-pointer-resolution</code></td>
+<td><code>Implements:</code></td>
+<td>replaces</td>
+</tr>
+<tr>
+<td><code>verifies_marker</code></td>
+<td><code>embodiment.back-pointer-resolution</code></td>
+<td><code>Verifies:</code></td>
+<td>replaces</td>
+</tr>
+<tr>
+<td><code>comment_leaders</code></td>
+<td><code>embodiment.back-pointer-resolution</code></td>
+<td><code>&lt;!--</code> <code>///</code> <code>//!</code> <code>//</code> <code>/*</code> <code>--</code> <code>#</code> <code>;</code> <code>*</code></td>
+<td>replaces</td>
+</tr>
+<tr>
+<td><code>trailing_comment_leaders</code></td>
+<td><code>embodiment.back-pointer-resolution</code></td>
+<td><code>&lt;!--</code> <code>//</code> <code>/*</code> <code>--</code> <code>#</code></td>
+<td>replaces</td>
+</tr>
+<tr>
+<td><code>closing_verbs</code></td>
+<td><code>claim.status-agreement</code></td>
+<td><code>closes</code> <code>fixes</code> <code>resolves</code></td>
+<td>replaces</td>
+</tr>
+<tr>
+<td><code>rejected_values</code></td>
+<td><code>override.unreviewed</code></td>
+<td>none</td>
+<td>adds to blank, dashes, the placeholder words and <code>pending</code></td>
+</tr>
+</tbody>
+</table>
+<p>The four back-pointer options are read by every rule and command that reads a back-pointer, so they
+are declared once, on <code>embodiment.back-pointer-resolution</code>:</p>
+<pre><code class="language-yaml">rules:
+  embodiment.back-pointer-resolution:
+    level: error
+    back_pointer_paths: [src]
+    implements_marker: &quot;Realises:&quot;
+</code></pre>
+<p>Four more are declared in a record type's configuration: <code>statuses.placeholders</code>, a <code>y-statement</code> shape's <code>phrases</code>,
+and, on the suppression type, <code>rejected_values</code> and <code>waiver_fields</code> (below).</p>
+<p>To see what a rule judges, its options and their current values, ask the binary:</p>
+<pre><code class="language-sh">urzua rules                              # every rule this build ships, with a description
+urzua explain --rule embodiment.consistency
+</code></pre>
+<h2 id="record-types">Record types</h2>
+<pre><code class="language-yaml">record_types:
+  adr:
+    dir: docs/adr
+    ...
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dir</code></td>
+<td>Required. The directory records sit directly in. Nested directories belong to no type.</td>
+</tr>
+<tr>
+<td><code>extra_dirs</code></td>
+<td>More directories holding records of the same type. They share one id namespace with <code>dir</code>, and <code>new</code> numbers past the highest id in any of them.</td>
+</tr>
+<tr>
+<td><code>prefix</code></td>
+<td>The id prefix, for example <code>ADR</code>. Used in file names, ids and <code>new</code>.</td>
+</tr>
+<tr>
+<td><code>identity</code></td>
+<td><code>{from: filename, pattern: &lt;regex&gt;}</code>. Overrides the default <code>TYPE-NNNN-slug.md</code> file name convention. The pattern must capture <code>prefix</code> and <code>number</code> as named groups (<code>(?P&lt;prefix&gt;...)</code>, <code>(?P&lt;number&gt;...)</code>).</td>
+</tr>
+<tr>
+<td><code>exclude_files</code></td>
+<td>File names directly in <code>dir</code> that are not records, such as <code>README.md</code>.</td>
+</tr>
+<tr>
+<td><code>header_shape</code></td>
+<td><code>yaml-frontmatter</code> (default) or <code>none</code>.</td>
+</tr>
+<tr>
+<td><code>required_fields</code></td>
+<td>Fields every record must carry with a real value. <code>header.required-fields</code> and <code>field.quality</code> read it.</td>
+</tr>
+<tr>
+<td><code>known_fields</code></td>
+<td>The closed set of fields a record may carry besides <code>required_fields</code>. Declare it, even as <code>[]</code>, to make the field set a conscious choice.</td>
+</tr>
+<tr>
+<td><code>pointer_fields</code></td>
+<td>Fields that name other records, resolved by <code>pointer.resolution</code>. An entry may be <code>{name: Parent, targets: [epic]}</code> to limit the record types the field may name; see below.</td>
+</tr>
+<tr>
+<td><code>field_values</code></td>
+<td><code>{Field: [value, ...]}</code>: the values a declared field may hold, compared exactly; each element of a comma-separated or list value is checked. Read by <code>field.value-not-declared</code>, on by default at <code>error</code> once any type declares this key. Not for the status field (<code>statuses.values</code>) or a pointer or narrative field.</td>
+</tr>
+<tr>
+<td><code>narrative_fields</code></td>
+<td>Fields that name other records without being a dependency. They are resolved like pointer fields and appear in <code>urzua graph</code> tagged <code>narrative</code>.</td>
+</tr>
+<tr>
+<td><code>spec</code></td>
+<td>The id of the spec that documents the type (<code>SPEC-16</code>).</td>
+</tr>
+<tr>
+<td><code>relation_fields</code></td>
+<td>Which field plays which role, for the tool: <code>status</code>, <code>embodiment_state</code>, <code>embodiment_locator</code>, <code>supersession</code>, <code>date</code>, <code>author</code>, <code>title</code>. <code>new</code> fills <code>date</code>, <code>author</code> and <code>title</code>.</td>
+</tr>
+<tr>
+<td><code>companion_fields</code></td>
+<td>Pairs of fields that must be declared together, such as <code>[[embodiment_state, embodiment_locator]]</code>.</td>
+</tr>
+<tr>
+<td><code>statuses</code></td>
+<td>The status vocabulary. See below.</td>
+</tr>
+<tr>
+<td><code>sections</code></td>
+<td>Required headings. See below.</td>
+</tr>
+<tr>
+<td><code>revision_log</code></td>
+<td>How the revision log is found and named. See below.</td>
+</tr>
+<tr>
+<td><code>role</code></td>
+<td><code>suppression</code> makes this the waiver type. See <a href="../waivers-and-drift/">waivers and drift</a>.</td>
+</tr>
+<tr>
+<td><code>effective_requires</code></td>
+<td>For a suppression type: fields that must hold a real value before a waiver takes effect.</td>
+</tr>
+<tr>
+<td><code>permanent</code></td>
+<td>For a suppression type: where a waiver without <code>Expires</code> may take effect.</td>
+</tr>
+<tr>
+<td><code>rejected_values</code></td>
+<td>For a suppression type: whole values (compared without case) that never meet an <code>effective_requires</code> field or an <code>Expires</code>, added to the built-in placeholder words and <code>pending</code>, which cannot be removed.</td>
+</tr>
+<tr>
+<td><code>waiver_fields</code></td>
+<td>For a suppression type: <code>{reason: &lt;field&gt;, owner: &lt;field&gt;}</code>, the fields <code>urzua waive</code> writes a draft's reason and owner into; <code>Reason</code> and <code>Owner</code> by default. <code>Rule</code>, <code>Scope</code>, <code>Expires</code>, <code>Variant</code> and <code>Key-path</code> are read by name and cannot be renamed.</td>
+</tr>
+<tr>
+<td><code>fields</code></td>
+<td><code>{from: prefix-lines}</code> (or <code>yaml-frontmatter</code>, or <code>none</code>): where a record's fields are read from. <code>header_shape</code> is the usual way to say it; <code>fields</code> exists for a corpus whose headers are bare <code>Key: value</code> lines.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="target-types-of-a-reference-field">Target types of a reference field</h3>
+<p>A <code>pointer_fields</code> entry is a field name or <code>{name, targets}</code>. With <code>targets</code>, a reference to an existing record of
+any other type is a <code>pointer.target-type</code> error, on by default. A relation pair limits its forward field the same way
+with <code>target_types</code>:</p>
+<pre><code class="language-yaml">record_types:
+  story:
+    pointer_fields: [Implements, {name: Parent, targets: [epic]}]
+relation_pairs:
+  - {name: parent, forward: Parent-of, inverse: Child-of, reciprocity: required, target_types: [story]}
+</code></pre>
+<p>Each element of a list is judged; with no target types declared anywhere the rule reports <code>not-enabled</code>. A reference that names no record is not this rule's finding but <code>pointer.resolution</code>'s, and that rule must be enabled for a dangling link to be reported; a freshly initialised config does not turn it on. Each target type
+must be a declared record type, the list must not be empty, and only a <code>pointer_fields</code> entry takes <code>targets</code>. A pair
+with <code>cross_type: false</code> may list only types that carry its forward field.</p>
+<h3 id="containment-part_of">Containment: <code>part_of</code></h3>
+<p>A reference with target types does not say "is part of", so containment is its own declaration. Add
+<code>part_of: true</code> to a <code>pointer_fields</code> entry that declares <code>targets</code>:</p>
+<pre><code class="language-yaml">record_types:
+  step:
+    pointer_fields: [{name: In, targets: [stage], part_of: true}]
+</code></pre>
+<p>A record naming another through that field is part of it. <code>urzua export</code> reads <code>parent</code>, <code>children</code>,
+<code>children_by_state</code> and <code>state_disagrees_with_children</code> from it, <a href="../board/">the board</a> draws its tree
+from it, and <code>roadmap.group_by</code> follows a record that carries no value for a group field to the value of its
+nearest parent. A configuration without <code>part_of</code> has no tree, and its types are flat groups. <code>part_of</code>
+requires <code>targets</code>, and a type declares at most one.</p>
+<p>The opt-in rule <code>status.children-agreement</code> holds a parent's <code>Status</code> to its children's. Enable it under
+<code>rules:</code> (<code>status.children-agreement: error</code>); it has no options and reads only <code>part_of</code> and each type's
+<code>statuses</code>. On the parent's file it reports a parent that is not started (a status outside its type's
+<code>statuses.progress</code>) while a child is under way or finished, and a parent that is finished (<code>statuses.success</code>) while a
+child is neither finished nor dropped. A parent whose children are all finished and that is still under way is not
+reported, nor is a dropped parent, a parent of a type that declares no <code>statuses.progress</code> (unless it is finished), a parent whose
+<code>Status</code> its type does not declare, or a record whose <code>part_of</code> field names several records. Where the type declares
+exactly one progress status, its transitions lead there and no <code>authority</code> gate reserves the move, the finding's suggested action sets the parent's
+status to it; a gated move is never suggested, and the finding names who may make it. <code>urzua fix</code> does not apply it. With
+<code>--base</code>, a child the change added, or whose status or <code>part_of</code> value differs from the merge base's, brings its parent
+into the run, so the finding appears on the pull request that caused it. Enabled with no <code>part_of</code> field, or with a
+parent type that declares no <code>statuses.progress</code>, <code>check</code> says so in one notice.</p>
+<h3 id="statuses"><code>statuses</code></h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>values</code></td>
+<td>The allowed statuses.</td>
+</tr>
+<tr>
+<td><code>success</code>, <code>failure</code></td>
+<td>Which values are a good or a bad outcome.</td>
+</tr>
+<tr>
+<td><code>implementable</code></td>
+<td>Statuses whose records code may legitimately keep citing.</td>
+</tr>
+<tr>
+<td><code>claim_retained</code></td>
+<td>Statuses that keep a record's evidence claim even though it is no longer current.</td>
+</tr>
+<tr>
+<td><code>initial</code></td>
+<td>Statuses a record may be filed in. Declared only with <code>transitions</code>; one without the other is a load error. <code>urzua board</code> names a type that has statuses between its start and its end but no <code>statuses.progress</code> only when <code>initial</code> is declared, since without it a start status cannot be told from an in-between one.</td>
+</tr>
+<tr>
+<td><code>transitions</code></td>
+<td><code>{From: [To, ...]}</code>: the lawful moves.</td>
+</tr>
+<tr>
+<td><code>require</code>, <code>forbid</code></td>
+<td>Lists of <code>{when: [status, ...], when_field: {Field: [value, ...]}, fields: [field, ...]}</code>: fields that must, or must not (absent or blank), hold a value when the status is one of <code>when</code> and each <code>when_field</code> field holds one of its values. Declare <code>when</code>, <code>when_field</code> or both. <code>status.required-field-missing</code> is on at <code>error</code> wherever some type declares a <code>require</code> entry, and <code>status.forbidden-field-present</code> wherever one declares a <code>forbid</code> entry; a rule you name under <code>rules:</code> keeps the level you give, and <code>urzua doctor</code> warns of an entry whose rule you turned off. A finding says whether the field is <code>missing from the header</code> or <code>empty</code>, and names the values the field may hold when the type declares <code>field_values</code> for it.</td>
+</tr>
+<tr>
+<td><code>pending</code></td>
+<td>The type's placeholder vocabulary: whole values (<code>unknown</code>) and <code>{pattern: &lt;regex&gt;}</code> entries that count as missing.</td>
+</tr>
+<tr>
+<td><code>placeholders</code></td>
+<td>Whole values (compared without case) that are unedited template text, replacing the built-in words <code>name</code>, <code>name(s)</code>, <code>yyyy-mm-dd</code>, <code>tbd</code>, <code>todo</code>, <code>(project lead)</code>, <code>(session author)</code> for this type. An empty list is a load error.</td>
+</tr>
+<tr>
+<td><code>blocked</code>, <code>progress</code></td>
+<td>Statuses read by the derived <code>blocked</code> value and <code>sequence.status-agreement</code>.</td>
+</tr>
+<tr>
+<td><code>delivery</code></td>
+<td>How a status agrees with delivery evidence, including per-item evidence in a list-form "Done means" section (<code>items</code>). See <a href="../checklist/">the checklist page</a> for a complete block and record, and <code>SPEC-3</code>, "Done-means items".</td>
+</tr>
+</tbody>
+</table>
+<p>A vocabulary and a requirement keyed on another field: <code>Kind</code> must be one of three values, and a bug must carry a <code>Severity</code>.</p>
+<pre><code class="language-yaml">record_types:
+  work:
+    dir: docs/work
+    required_fields: [Status, Kind]
+    known_fields: [Severity, Parent]
+    pointer_fields: [Parent]
+    narrative_fields: []
+    field_values:
+      Kind: [feature, bug, chore]          # field.value-not-declared reports `Kind: Bug`
+    statuses:
+      values: [Open, Done]
+      require:
+        - {when: [Done], fields: [Parent]}                  # keyed on the status
+        - {when_field: {Kind: [bug]}, fields: [Severity]}   # keyed on another field
+</code></pre>
+<p>The forbid form takes the same keys: <code>forbid: [{when_field: {Kind: [chore]}, fields: [Severity]}]</code> keeps a chore from carrying a severity (absent or blank).</p>
+<h3 id="sections"><code>sections</code></h3>
+<pre><code class="language-yaml">sections:
+  from: headings
+  depth: 2                 # 1 reads `##` only; 2 also reads `###` as nested sections
+  required:
+    - {name: Context}
+    - {name: Decision, aliases: [Outcome]}
+    - {name: Consequences, level: 3, under: Decision}
+    - {name: Summary, shape: y-statement, marker: &quot;**TL;DR**&quot;}
+    - {name: Options, shape: table-min-rows, min_rows: 2}
+  exempt_statuses: [Rejected]
+</code></pre>
+<p><code>name</code> is the heading text; <code>aliases</code> are other accepted headings; <code>level</code> (2 to 6, default 2) and
+<code>under</code> ask for a nested heading; <code>shape</code> is <code>y-statement</code> (with an optional <code>marker</code>, and
+<code>preamble: true</code> to find the block outside any section, and an optional <code>phrases</code> list replacing the
+five default phrases <code>in the context of</code>, <code>facing</code>, <code>we decided</code>, <code>to achieve</code>, <code>accepting</code>) or
+<code>table-min-rows</code> (with <code>min_rows</code>).
+<code>exempt_statuses</code> lists statuses whose records are eligible but not examined. <code>items</code> (default
+<code>false</code>) turns on item reading for the done-items rules; see <code>SPEC-3</code>. <code>section.required</code> and
+<code>section.shape</code> read this.</p>
+<p>Three more keys switch on structure rules for a type, each off by default:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Read by</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>unique_headings: true</code></td>
+<td><code>section.duplicate</code></td>
+<td>The same heading text twice at one level under one parent is an error.</td>
+</tr>
+<tr>
+<td><code>no_skipped_levels: true</code></td>
+<td><code>section.level-skipped</code></td>
+<td>A section nested more than one level below the one above it is an error. Needs <code>depth</code> of at least 2.</td>
+</tr>
+<tr>
+<td><code>order: {from: template}</code></td>
+<td><code>section.order</code></td>
+<td>A record's sections must follow the order of the headings in <code>.urzua/templates/&lt;type&gt;.md</code>. <code>template</code> is the only source.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="revision_log"><code>revision_log</code></h3>
+<pre><code class="language-yaml">revision_log:
+  marker: &quot;**Revision log**&quot;   # a whole line; or `heading: &quot;Revision log&quot;` for a markdown heading
+  required: true               # default true: `fix --apply` refuses a record with no log
+  classes: [substantive, structural]
+  class_column: Class
+  date_column: Date
+  tool_class: structural       # the class tool-written rows carry
+  evidence_class: evidence     # optional: the class of re-pin rows (fix --rebaseline, reverify, fix --conflicts);
+                               # must be in classes; leave it out of version_bump.classes so a re-pin needs no bump
+  narrative_column: Change     # optional: the narrative header of a log fix --rebaseline/--pin creates (default Change; no `|` or line break in any *_column)
+</code></pre>
+<p>Give exactly one of <code>marker</code> or <code>heading</code>. Omitted, the marker is <code>**Revision log**</code>. <code>version_bump:
+{field, classes, initial}</code> names a field that must change when a row of a listed class is added
+(read by <code>revision-log.version-bump-required</code>), and the value <code>new</code> starts it at.</p>
+<h2 id="choosing-what-to-declare">Choosing what to declare</h2>
+<p>Start from what <code>init</code> writes and add declarations as you need the rule that reads them:</p>
+<table>
+<thead>
+<tr>
+<th>You want to catch</th>
+<th>Declare</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A missing or placeholder field</td>
+<td><code>required_fields</code></td>
+</tr>
+<tr>
+<td>A misspelled field</td>
+<td><code>known_fields</code></td>
+</tr>
+<tr>
+<td>A dangling reference</td>
+<td><code>pointer_fields</code></td>
+</tr>
+<tr>
+<td>A status typo or a bad status move</td>
+<td><code>statuses</code> with <code>values</code> and <code>transitions</code></td>
+</tr>
+<tr>
+<td>A record without its Context section</td>
+<td><code>sections.required</code></td>
+</tr>
+<tr>
+<td>A decision recorded as built but not</td>
+<td><code>embodiment</code> and <code>Realized-by</code></td>
+</tr>
+<tr>
+<td>A change to code with no record</td>
+<td>the <code>diff.source-requires-record</code> rule with <code>source_paths</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>urzua init</code> withholds rules that read a declaration it cannot infer, and says which in a
+<code>rule-applicability</code> notice. Enable such a rule only after declaring what it reads: depending on the
+rule, enabling it first is either a load error that names the missing declaration, or a rule that
+examines nothing, which <code>check</code> shows with <code>examined: 0</code>.
+<code>diff.source-requires-record</code> is a diff rule: it only judges a <code>check --base</code> run.</p>
+</main>
+<footer class="site-footer">
+<span class="mode" aria-hidden="true">NORMAL</span>
+<span class="path">docs/urzua/config/</span>
+<span class="end"><span>urzuahq</span><nav aria-label="Footer"><a href="../../../blog/">Blog</a><a href="../../../start/">Start</a><a href="../../../docs/">Docs</a><a href="https://github.com/urzuahq">GitHub</a></nav></span>
+</footer>
+<script defer src="../../../assets/vendor/prism/prism-core.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-bash.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-yaml.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-json.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-toml.min.js"></script>
+<script defer src="../../../assets/code.js"></script>
+</body>
+</html>

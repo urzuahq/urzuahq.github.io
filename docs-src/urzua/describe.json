@@ -1,0 +1,1638 @@
+{
+  "name": "urzua",
+  "version": "0.4.17",
+  "contract_version": "1.0",
+  "system": 0,
+  "args": [],
+  "env": [
+    {
+      "name": "URZUA_HOOK_OVERRIDE",
+      "means": "The named person overriding a blocked edit; every override is logged for review."
+    },
+    {
+      "name": "URZUA_HOOK_REASON",
+      "means": "The reason recorded with URZUA_HOOK_OVERRIDE."
+    },
+    {
+      "name": "URZUA_BY",
+      "means": "The identity `harness record` records, instead of git's user.name."
+    },
+    {
+      "name": "URZUA_BIN",
+      "means": "The urzua binary `harness record` runs, instead of itself."
+    },
+    {
+      "name": "URZUA",
+      "means": "Read as URZUA_BIN when URZUA_BIN is unset."
+    },
+    {
+      "name": "URZUA_HOOKS_ON_NOT_RUN",
+      "means": "`block` makes `hooks run` block when the configuration cannot be read."
+    },
+    {
+      "name": "URZUA_HOOKS_PROBE",
+      "means": "Set by `hooks verify --run`: the directory in which a run that a hook reached writes a marker."
+    },
+    {
+      "name": "URZUA_GITHUB_API",
+      "means": "The GitHub REST API base URL `refs refresh` fetches from."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "means": "The token `refs refresh` sends to the GitHub API."
+    },
+    {
+      "name": "GH_TOKEN",
+      "means": "Read as GITHUB_TOKEN when GITHUB_TOKEN is unset."
+    },
+    {
+      "name": "CLAUDE_PROJECT_DIR",
+      "means": "Set by the agent host: the project `harness hook` judges an edit in."
+    },
+    {
+      "name": "CLAUDE_CODE_ENTRYPOINT",
+      "means": "Set by the agent host: the program it runs under, recorded with an approval."
+    }
+  ],
+  "config": [
+    {
+      "path": ".urzua/config.yaml",
+      "format": "yaml"
+    }
+  ],
+  "log": null,
+  "commands": [
+    {
+      "name": "new",
+      "profile": "base",
+      "safe": false,
+      "scopes": [],
+      "metrics": [],
+      "args": [
+        {
+          "name": "record_type",
+          "kind": "positional",
+          "type": "string",
+          "required": true,
+          "repeatable": false,
+          "means": "Record type, as configured in .urzua/config.yaml (e.g. adr, rfc, spec)"
+        },
+        {
+          "name": "title",
+          "kind": "positional",
+          "type": "string",
+          "required": false,
+          "repeatable": false,
+          "means": "The record's title, written into its heading and filename"
+        },
+        {
+          "name": "--by",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": false,
+          "means": "The author named in the record; defaults to the git identity"
+        },
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        }
+      ],
+      "stdin": null
+    },
+    {
+      "name": "waive",
+      "profile": "base",
+      "safe": false,
+      "scopes": [],
+      "metrics": [],
+      "args": [
+        {
+          "name": "--from-report",
+          "kind": "flag",
+          "required": true,
+          "repeatable": false,
+          "means": "Draft from the current findings (the only source today)"
+        },
+        {
+          "name": "--rule",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": true,
+          "means": "Only findings of these rules (comma-separated or repeated)"
+        },
+        {
+          "name": "--path",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": true,
+          "means": "Only findings in this file or under this directory (repeatable; a path, not a glob)"
+        },
+        {
+          "name": "--by",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": false,
+          "means": "Author named in each draft's revision log; defaults to the git identity"
+        },
+        {
+          "name": "--apply",
+          "kind": "flag",
+          "required": false,
+          "repeatable": false,
+          "means": "Write the drafts. Without it nothing is written",
+          "conflicts_with": [
+            "--as-of"
+          ]
+        },
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        },
+        {
+          "name": "--as-of",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": false,
+          "means": "Evaluate every date comparison (waiver expiry, claim age, status expiry) as of this UTC date, `YYYY-MM-DD`, instead of today. Echoed in the report's `as_of`. Accepted by the read-only modes of `check`, `fix`, `reverify` and `waive` (and `audit`); refused with `--apply`, where it would write a revision row with a false date, and by commands that compare no dates",
+          "format": "date",
+          "conflicts_with": [
+            "--apply"
+          ]
+        }
+      ],
+      "stdin": null
+    },
+    {
+      "name": "check",
+      "profile": "gate",
+      "kind": "records",
+      "safe": true,
+      "scopes": [
+        "paths",
+        "base-ref"
+      ],
+      "metrics": [
+        "files"
+      ],
+      "args": [
+        {
+          "name": "--base",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": false,
+          "means": "Report on records changed against this ref, plus unchanged records that refer to them",
+          "conflicts_with": [
+            "--stdin-path"
+          ]
+        },
+        {
+          "name": "--fail-on",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": false,
+          "means": "The lowest finding severity that makes the command exit 1, overriding the configuration's `fail_on`. The JSON is unchanged",
+          "values": [
+            "error",
+            "warning"
+          ]
+        },
+        {
+          "name": "--stdin-path",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Read proposed content for this one record path from stdin and judge it against every enabled rule without writing; the path need not exist yet. Reports on that record only (`scope.source` is `stdin`). For an editor hook. Cannot be combined with PATHS or --base",
+          "conflicts_with": [
+            "paths",
+            "--base",
+            "--actors"
+          ]
+        },
+        {
+          "name": "--rules",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": true,
+          "means": "Run only these declared rules (comma-separated ids). Narrows what runs and never enables a rule; an id the configuration does not declare is an error (exit 2). The report names the filter in `rules_selected` and omits the other rules from `rules_executed`"
+        },
+        {
+          "name": "--actors",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "A JSON file of the identities the host supplied for a `--base` run: `{\"schema\": 1, \"pr_author\": LOGIN, \"approvers\": [LOGIN, ...]}`, which the gate action writes from the GitHub API. Read by `diff.decider-required`; never fetched. Cannot be combined with --stdin-path",
+          "conflicts_with": [
+            "--stdin-path"
+          ]
+        },
+        {
+          "name": "paths",
+          "kind": "positional",
+          "type": "path",
+          "required": false,
+          "repeatable": true,
+          "means": "Record files or directories to check; with none, every governed record",
+          "conflicts_with": [
+            "--stdin-path"
+          ]
+        },
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        },
+        {
+          "name": "--as-of",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": false,
+          "means": "Evaluate every date comparison (waiver expiry, claim age, status expiry) as of this UTC date, `YYYY-MM-DD`, instead of today. Echoed in the report's `as_of`. Accepted by the read-only modes of `check`, `fix`, `reverify` and `waive` (and `audit`); refused with `--apply`, where it would write a revision row with a false date, and by commands that compare no dates",
+          "format": "date"
+        }
+      ],
+      "stdin": {
+        "format": "text",
+        "means": "With --stdin-path only: the proposed content of that record."
+      },
+      "example": [
+        "--rules",
+        "header.required-fields"
+      ]
+    },
+    {
+      "name": "explain",
+      "profile": "base",
+      "safe": true,
+      "scopes": [
+        "paths"
+      ],
+      "metrics": [],
+      "args": [
+        {
+          "name": "path",
+          "kind": "positional",
+          "type": "string",
+          "required": false,
+          "repeatable": false,
+          "means": "A file, directory, glob or `path#scope`. Always a path, even when it spells a rule id; use `--rule` for a rule. Required unless `--rule`, `--types`, `--type` or `--full` is given",
+          "conflicts_with": [
+            "--rule",
+            "--types",
+            "--type",
+            "--full"
+          ],
+          "required_unless": [
+            "--rule",
+            "--types",
+            "--type",
+            "--full"
+          ]
+        },
+        {
+          "name": "--rule",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": false,
+          "means": "A rule id, as `urzua rules` lists them",
+          "conflicts_with": [
+            "--types",
+            "--type",
+            "path",
+            "--full"
+          ]
+        },
+        {
+          "name": "--types",
+          "kind": "flag",
+          "required": false,
+          "repeatable": false,
+          "means": "Every record type the configuration declares, one compact entry each",
+          "conflicts_with": [
+            "--type",
+            "path",
+            "--rule"
+          ]
+        },
+        {
+          "name": "--full",
+          "kind": "flag",
+          "required": false,
+          "repeatable": false,
+          "means": "With `--types`: every type's full declaration, the rules set in the configuration as written under `rules:`, the path gates, and the repository's own settings",
+          "conflicts_with": [
+            "path",
+            "--rule",
+            "--type"
+          ],
+          "requires": [
+            "--types"
+          ]
+        },
+        {
+          "name": "--type",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": false,
+          "means": "One declared record type",
+          "conflicts_with": [
+            "path",
+            "--rule",
+            "--types",
+            "--full"
+          ]
+        },
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        }
+      ],
+      "stdin": null,
+      "example": [
+        "--types"
+      ]
+    },
+    {
+      "name": "graph",
+      "profile": "base",
+      "safe": true,
+      "scopes": [],
+      "metrics": [],
+      "args": [
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        }
+      ],
+      "stdin": null
+    },
+    {
+      "name": "mcp",
+      "profile": "exempt",
+      "safe": false,
+      "scopes": [],
+      "metrics": [],
+      "args": [
+        {
+          "name": "--root",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "The repository to serve. Defaults to the repository holding the current directory"
+        },
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        }
+      ],
+      "stdin": {
+        "format": "json",
+        "means": "Newline-delimited JSON-RPC requests, until stdin closes."
+      },
+      "protocol": "mcp"
+    },
+    {
+      "name": "board",
+      "profile": "base",
+      "safe": false,
+      "scopes": [],
+      "metrics": [],
+      "args": [
+        {
+          "name": "--out",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Where to write the file. Default `.urzua/cache/board.html`",
+          "conflicts_with": [
+            "--serve",
+            "--prompt"
+          ]
+        },
+        {
+          "name": "--prompt",
+          "kind": "flag",
+          "required": false,
+          "repeatable": false,
+          "means": "Print, in a JSON answer, the text to give a coding agent to build a custom view from `urzua export --format json`, written from this repository's configuration. Writes no file",
+          "conflicts_with": [
+            "--serve",
+            "--out",
+            "--port",
+            "--allowed-host"
+          ]
+        },
+        {
+          "name": "--serve",
+          "kind": "flag",
+          "required": false,
+          "repeatable": false,
+          "means": "Serve the page at 127.0.0.1 instead of writing a file, until interrupted",
+          "conflicts_with": [
+            "--out",
+            "--prompt"
+          ]
+        },
+        {
+          "name": "--port",
+          "kind": "option",
+          "type": "integer",
+          "required": false,
+          "repeatable": false,
+          "means": "With `--serve`: the port to listen on. 0, the default, takes a free one",
+          "conflicts_with": [
+            "--prompt"
+          ],
+          "requires": [
+            "--serve"
+          ]
+        },
+        {
+          "name": "--allowed-host",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": true,
+          "means": "With `--serve`: a `Host` name to answer besides `localhost` and `127.0.0.1` (any port); a request for another name gets 403. Give it once per name, whenever a proxy with a known name fronts the server",
+          "conflicts_with": [
+            "--prompt"
+          ],
+          "requires": [
+            "--serve"
+          ]
+        },
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        }
+      ],
+      "stdin": null
+    },
+    {
+      "name": "roadmap",
+      "profile": "base",
+      "safe": true,
+      "scopes": [],
+      "metrics": [],
+      "args": [
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        }
+      ],
+      "stdin": null
+    },
+    {
+      "name": "audit",
+      "profile": "gate",
+      "kind": "records",
+      "safe": true,
+      "scopes": [],
+      "metrics": [
+        "files"
+      ],
+      "args": [
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        },
+        {
+          "name": "--as-of",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": false,
+          "means": "Evaluate every date comparison (waiver expiry, claim age, status expiry) as of this UTC date, `YYYY-MM-DD`, instead of today. Echoed in the report's `as_of`. Accepted by the read-only modes of `check`, `fix`, `reverify` and `waive` (and `audit`); refused with `--apply`, where it would write a revision row with a false date, and by commands that compare no dates",
+          "format": "date"
+        }
+      ],
+      "stdin": null
+    },
+    {
+      "name": "migrate ids",
+      "profile": "base",
+      "safe": false,
+      "scopes": [],
+      "metrics": [],
+      "args": [
+        {
+          "name": "--apply",
+          "kind": "flag",
+          "required": false,
+          "repeatable": false,
+          "means": "Write the stable IDs. Without it nothing is written"
+        },
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        }
+      ],
+      "stdin": null
+    },
+    {
+      "name": "migrate filenames",
+      "profile": "base",
+      "safe": false,
+      "scopes": [],
+      "metrics": [],
+      "args": [
+        {
+          "name": "--apply",
+          "kind": "flag",
+          "required": false,
+          "repeatable": false,
+          "means": "Rename the files and rewrite the citations. Without it nothing is written"
+        },
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        }
+      ],
+      "stdin": null
+    },
+    {
+      "name": "migrate config",
+      "profile": "base",
+      "safe": false,
+      "scopes": [],
+      "metrics": [],
+      "args": [
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        }
+      ],
+      "stdin": null
+    },
+    {
+      "name": "migrate schema",
+      "profile": "base",
+      "safe": true,
+      "scopes": [],
+      "metrics": [],
+      "args": [
+        {
+          "name": "--report",
+          "kind": "flag",
+          "required": true,
+          "repeatable": false,
+          "means": "Preview which records lack a real value for --field, without requiring it in config first"
+        },
+        {
+          "name": "--field",
+          "kind": "option",
+          "type": "string",
+          "required": true,
+          "repeatable": false,
+          "means": "The field to preview, as a record header names it"
+        },
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        }
+      ],
+      "stdin": null
+    },
+    {
+      "name": "export",
+      "profile": "base",
+      "safe": true,
+      "scopes": [],
+      "metrics": [],
+      "args": [
+        {
+          "name": "--format",
+          "kind": "option",
+          "type": "string",
+          "required": true,
+          "repeatable": false,
+          "means": "The format to write",
+          "values": [
+            "agdr",
+            "json"
+          ]
+        },
+        {
+          "name": "--no-raw-text",
+          "kind": "flag",
+          "required": false,
+          "repeatable": false,
+          "means": "Leave each record's `raw_text` out. The header, sections and every derived key stay; the text is most of a large export"
+        },
+        {
+          "name": "--no-text",
+          "kind": "flag",
+          "required": false,
+          "repeatable": false,
+          "means": "Leave out every record's text: `raw_text` and each section's `content`. Names, headings, lines, counts and items stay"
+        },
+        {
+          "name": "--no-checklist-items",
+          "kind": "flag",
+          "required": false,
+          "repeatable": false,
+          "means": "Skip the per-item evaluation of declared checklists (`items` in the sections), which judges each item's evidence against the tree"
+        },
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        }
+      ],
+      "stdin": null,
+      "example": [
+        "--format",
+        "json",
+        "--no-text",
+        "--no-checklist-items"
+      ]
+    },
+    {
+      "name": "import",
+      "profile": "base",
+      "safe": true,
+      "scopes": [
+        "paths"
+      ],
+      "metrics": [],
+      "args": [
+        {
+          "name": "--format",
+          "kind": "option",
+          "type": "string",
+          "required": true,
+          "repeatable": false,
+          "means": "The format to read",
+          "values": [
+            "agdr",
+            "json"
+          ]
+        },
+        {
+          "name": "paths",
+          "kind": "positional",
+          "type": "path",
+          "required": false,
+          "repeatable": true,
+          "means": "The files to read"
+        }
+      ],
+      "stdin": null
+    },
+    {
+      "name": "init",
+      "profile": "base",
+      "safe": false,
+      "scopes": [],
+      "metrics": [],
+      "args": [
+        {
+          "name": "--dry-run",
+          "kind": "flag",
+          "required": false,
+          "repeatable": false,
+          "means": "Print the configuration the run would write, and write nothing"
+        },
+        {
+          "name": "--types",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": true,
+          "means": "Record types to govern from built-in profiles: adr, rfc, spec, prd"
+        },
+        {
+          "name": "--dir",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Layout root for `--types`: each type lives in `<dir>/<type>`"
+        },
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        }
+      ],
+      "stdin": {
+        "format": "text",
+        "means": "On a terminal in a repository with no record directory: which record types to govern."
+      }
+    },
+    {
+      "name": "harness install",
+      "profile": "base",
+      "safe": false,
+      "scopes": [],
+      "metrics": [],
+      "args": [
+        {
+          "name": "--adapter",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": false,
+          "means": "The adapter to install. Defaults to `harness.adapters`"
+        },
+        {
+          "name": "--dry-run",
+          "kind": "flag",
+          "required": false,
+          "repeatable": false,
+          "means": "List what would change and write nothing"
+        },
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        }
+      ],
+      "stdin": null
+    },
+    {
+      "name": "harness status",
+      "profile": "base",
+      "safe": true,
+      "scopes": [],
+      "metrics": [],
+      "args": [
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        }
+      ],
+      "stdin": null
+    },
+    {
+      "name": "harness update",
+      "profile": "base",
+      "safe": false,
+      "scopes": [],
+      "metrics": [],
+      "args": [
+        {
+          "name": "--force",
+          "kind": "flag",
+          "required": false,
+          "repeatable": false,
+          "means": "Also rewrite the files a person changed"
+        },
+        {
+          "name": "--dry-run",
+          "kind": "flag",
+          "required": false,
+          "repeatable": false,
+          "means": "List what would change and write nothing"
+        },
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        }
+      ],
+      "stdin": null
+    },
+    {
+      "name": "harness uninstall",
+      "profile": "base",
+      "safe": false,
+      "scopes": [],
+      "metrics": [],
+      "args": [
+        {
+          "name": "--dry-run",
+          "kind": "flag",
+          "required": false,
+          "repeatable": false,
+          "means": "List what would change and write nothing"
+        },
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        }
+      ],
+      "stdin": null
+    },
+    {
+      "name": "harness adapters",
+      "profile": "base",
+      "safe": true,
+      "scopes": [],
+      "metrics": [],
+      "args": [],
+      "stdin": null
+    },
+    {
+      "name": "harness limits",
+      "profile": "base",
+      "safe": true,
+      "scopes": [],
+      "metrics": [],
+      "args": [
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        }
+      ],
+      "stdin": null
+    },
+    {
+      "name": "harness hook",
+      "profile": "exempt",
+      "safe": false,
+      "scopes": [],
+      "metrics": [],
+      "args": [
+        {
+          "name": "adapter",
+          "kind": "positional",
+          "type": "string",
+          "required": true,
+          "repeatable": false,
+          "means": "The adapter that reads the event (`urzua harness adapters`)"
+        },
+        {
+          "name": "event",
+          "kind": "positional",
+          "type": "string",
+          "required": true,
+          "repeatable": false,
+          "means": "`edit`, `post-command` or `session-start`"
+        }
+      ],
+      "stdin": {
+        "format": "json",
+        "means": "The hook event the agent sends, in that agent's format."
+      },
+      "protocol": "harness-hook"
+    },
+    {
+      "name": "harness record",
+      "profile": "base",
+      "safe": false,
+      "scopes": [],
+      "metrics": [],
+      "args": [
+        {
+          "name": "step",
+          "kind": "positional",
+          "type": "string",
+          "required": true,
+          "repeatable": false,
+          "means": "The step to run: `new`, `finish`, `amend-finish`, `repin`, `reverify` or `done`"
+        },
+        {
+          "name": "args",
+          "kind": "positional",
+          "type": "string",
+          "required": false,
+          "repeatable": true,
+          "means": "The step's own arguments, such as the record and the reason"
+        }
+      ],
+      "stdin": null
+    },
+    {
+      "name": "harness run edit",
+      "profile": "exempt",
+      "safe": false,
+      "scopes": [],
+      "metrics": [],
+      "args": [
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        }
+      ],
+      "stdin": {
+        "format": "json",
+        "means": "A neutral request naming the proposed edit."
+      },
+      "protocol": "harness-run"
+    },
+    {
+      "name": "harness run session-start",
+      "profile": "exempt",
+      "safe": false,
+      "scopes": [],
+      "metrics": [],
+      "args": [
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        }
+      ],
+      "stdin": {
+        "format": "json",
+        "means": "A neutral request naming the session."
+      },
+      "protocol": "harness-run"
+    },
+    {
+      "name": "harness run post-command",
+      "profile": "exempt",
+      "safe": false,
+      "scopes": [],
+      "metrics": [],
+      "args": [
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        }
+      ],
+      "stdin": {
+        "format": "json",
+        "means": "A neutral request naming the shell command that ran."
+      },
+      "protocol": "harness-run"
+    },
+    {
+      "name": "harness run question",
+      "profile": "exempt",
+      "safe": false,
+      "scopes": [],
+      "metrics": [],
+      "args": [
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        }
+      ],
+      "stdin": {
+        "format": "json",
+        "means": "A neutral request carrying the question the agent is about to ask."
+      },
+      "protocol": "harness-run"
+    },
+    {
+      "name": "harness run answer",
+      "profile": "exempt",
+      "safe": false,
+      "scopes": [],
+      "metrics": [],
+      "args": [
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        }
+      ],
+      "stdin": {
+        "format": "json",
+        "means": "A neutral request carrying the person's answer."
+      },
+      "protocol": "harness-run"
+    },
+    {
+      "name": "hooks install",
+      "profile": "base",
+      "safe": false,
+      "scopes": [],
+      "metrics": [],
+      "args": [
+        {
+          "name": "--dry-run",
+          "kind": "flag",
+          "required": false,
+          "repeatable": false,
+          "means": "List what would change and write nothing"
+        },
+        {
+          "name": "--write-config",
+          "kind": "flag",
+          "required": false,
+          "repeatable": false,
+          "means": "With the pre-commit framework, append the urzua stanza to `.pre-commit-config.yaml` instead of only printing it"
+        },
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        }
+      ],
+      "stdin": null
+    },
+    {
+      "name": "hooks status",
+      "profile": "base",
+      "safe": true,
+      "scopes": [],
+      "metrics": [],
+      "args": [
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        }
+      ],
+      "stdin": null
+    },
+    {
+      "name": "hooks uninstall",
+      "profile": "base",
+      "safe": false,
+      "scopes": [],
+      "metrics": [],
+      "args": [
+        {
+          "name": "--dry-run",
+          "kind": "flag",
+          "required": false,
+          "repeatable": false,
+          "means": "List what would change and write nothing"
+        },
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        }
+      ],
+      "stdin": null
+    },
+    {
+      "name": "hooks verify",
+      "profile": "base",
+      "safe": false,
+      "scopes": [],
+      "metrics": [],
+      "args": [
+        {
+          "name": "hook",
+          "kind": "positional",
+          "type": "string",
+          "required": false,
+          "repeatable": false,
+          "means": "`pre-commit` or `pre-push`; both when left out"
+        },
+        {
+          "name": "--run",
+          "kind": "flag",
+          "required": false,
+          "repeatable": false,
+          "means": "Run the hooks, for real: urzua's check and everything else in them"
+        },
+        {
+          "name": "--allow-outside",
+          "kind": "flag",
+          "required": false,
+          "repeatable": false,
+          "means": "With `--run`, also run hooks from a `core.hooksPath` outside the repository, when that is where git runs them from"
+        },
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        }
+      ],
+      "stdin": null
+    },
+    {
+      "name": "hooks run",
+      "profile": "exempt",
+      "safe": false,
+      "scopes": [],
+      "metrics": [],
+      "args": [
+        {
+          "name": "hook",
+          "kind": "positional",
+          "type": "string",
+          "required": true,
+          "repeatable": false,
+          "means": "`pre-commit` or `pre-push`"
+        },
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        }
+      ],
+      "stdin": null,
+      "protocol": "git-hook"
+    },
+    {
+      "name": "doctor",
+      "profile": "base",
+      "safe": true,
+      "scopes": [],
+      "metrics": [],
+      "args": [
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        }
+      ],
+      "stdin": null
+    },
+    {
+      "name": "rules",
+      "profile": "base",
+      "safe": true,
+      "scopes": [],
+      "metrics": [],
+      "args": [],
+      "stdin": null
+    },
+    {
+      "name": "index",
+      "profile": "base",
+      "safe": false,
+      "scopes": [],
+      "metrics": [],
+      "args": [
+        {
+          "name": "--apply",
+          "kind": "flag",
+          "required": false,
+          "repeatable": false,
+          "means": "Write the artifacts that differ. Without it nothing is written"
+        },
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        }
+      ],
+      "stdin": null
+    },
+    {
+      "name": "refs refresh",
+      "profile": "base",
+      "safe": false,
+      "scopes": [],
+      "metrics": [],
+      "args": [
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        }
+      ],
+      "stdin": null
+    },
+    {
+      "name": "fix",
+      "profile": "base",
+      "safe": false,
+      "scopes": [
+        "paths"
+      ],
+      "metrics": [],
+      "args": [
+        {
+          "name": "paths",
+          "kind": "positional",
+          "type": "path",
+          "required": false,
+          "repeatable": true,
+          "means": "Examine and repair only these records: a record file, or a directory holding records. A path that matches no record is reported as a failure. With none, the whole corpus",
+          "conflicts_with": [
+            "--pin",
+            "--conflicts",
+            "--stdin-path"
+          ]
+        },
+        {
+          "name": "--stdin-path",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Read proposed content for this one record path from stdin and judge it without writing; the path need not exist yet. Drift is computed for that record only. For an editor hook. Cannot be combined with PATHS or any apply flag",
+          "conflicts_with": [
+            "--pin",
+            "--conflicts",
+            "--rebaseline",
+            "paths",
+            "--apply",
+            "--ids",
+            "--by",
+            "--force"
+          ]
+        },
+        {
+          "name": "--tier",
+          "kind": "option",
+          "type": "integer",
+          "required": false,
+          "repeatable": false,
+          "means": "The drift tier to compute; only tier 1 (Embodiment) exists"
+        },
+        {
+          "name": "--apply",
+          "kind": "flag",
+          "required": false,
+          "repeatable": false,
+          "means": "Write the computed values back. Requires --ids or --force, and an identity (--by, or resolved from gh/git config). Every write appends a structural revision-log entry (ADR-0014) -- a record with no Revision log section is refused, never silently skipped",
+          "conflicts_with": [
+            "--stdin-path",
+            "--as-of"
+          ],
+          "requires_any": [
+            "--ids",
+            "--force"
+          ]
+        },
+        {
+          "name": "--ids",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": true,
+          "means": "The records to repair: repo-relative paths, comma-separated",
+          "conflicts_with": [
+            "--stdin-path"
+          ]
+        },
+        {
+          "name": "--by",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": false,
+          "means": "The person the revision row names; defaults to the gh or git identity",
+          "conflicts_with": [
+            "--stdin-path"
+          ],
+          "requires": [
+            "--apply"
+          ]
+        },
+        {
+          "name": "--actor",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": false,
+          "means": "Who ran the command: `agent` or `human`. Recorded in the revision row beside the identity source (`ADR-89`); a run without it records `unspecified`. The caller's claim, not proof",
+          "values": [
+            "agent",
+            "human"
+          ],
+          "requires": [
+            "--apply"
+          ]
+        },
+        {
+          "name": "--force",
+          "kind": "flag",
+          "required": false,
+          "repeatable": false,
+          "means": "Apply to every detected repair, bypassing --ids. Never the default",
+          "conflicts_with": [
+            "--pin",
+            "--stdin-path"
+          ],
+          "requires": [
+            "--apply"
+          ]
+        },
+        {
+          "name": "--rebaseline",
+          "kind": "flag",
+          "required": false,
+          "repeatable": false,
+          "means": "Re-pin stale `@sha256:` evidence pins instead of repairing Embodiment (`MILE-181`). Without --apply it lists each stale pin with its recorded and current hash; with --apply and --ids (or --force), --by and --reason it rewrites those records' pins and appends an attributed revision row",
+          "conflicts_with": [
+            "--pin",
+            "--conflicts",
+            "--stdin-path"
+          ]
+        },
+        {
+          "name": "--conflicts",
+          "kind": "flag",
+          "required": false,
+          "repeatable": false,
+          "means": "Resolve the records a merge or rebase left unmerged (`MILE-284`). Without --apply it lists each by kind of conflict, resolvable or refused with the reason; with --apply and --ids (or --force) and an identity it writes the resolvable ones. Kind `pin`: the sides differ only in evidence pins, the version and appended revision-log rows. It never stages: `git add` the records it resolved",
+          "conflicts_with": [
+            "--pin",
+            "--rebaseline",
+            "--stdin-path",
+            "--reason",
+            "paths"
+          ]
+        },
+        {
+          "name": "--reason",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": false,
+          "means": "Why the evidence still holds, recorded in the revision row. Required by --rebaseline --apply and --pin --apply",
+          "conflicts_with": [
+            "--conflicts"
+          ]
+        },
+        {
+          "name": "--pin",
+          "kind": "flag",
+          "required": false,
+          "repeatable": false,
+          "means": "Pin evidence with an attributed row: without --replace or --remove, give every unpinned `code:` and `test:` locator of the --ids records its first pin. Without --apply it lists what it would pin",
+          "conflicts_with": [
+            "--rebaseline",
+            "--conflicts",
+            "--stdin-path",
+            "--force",
+            "paths"
+          ]
+        },
+        {
+          "name": "--replace",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": false,
+          "means": "With --pin: move a pin to another locator, `OLD=NEW` (a new scope, a renamed file), hashing NEW now",
+          "requires": [
+            "--pin"
+          ]
+        },
+        {
+          "name": "--remove",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": false,
+          "means": "With --pin: remove the pinned locator OLD from the evidence",
+          "requires": [
+            "--pin"
+          ]
+        },
+        {
+          "name": "--base",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": false,
+          "means": "With --rebaseline or --pin: the ref whose merge base with HEAD is read before a revision log is created, so a log deleted on the branch is restored, not replaced (default origin/HEAD)"
+        },
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        },
+        {
+          "name": "--as-of",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": false,
+          "means": "Evaluate every date comparison (waiver expiry, claim age, status expiry) as of this UTC date, `YYYY-MM-DD`, instead of today. Echoed in the report's `as_of`. Accepted by the read-only modes of `check`, `fix`, `reverify` and `waive` (and `audit`); refused with `--apply`, where it would write a revision row with a false date, and by commands that compare no dates",
+          "format": "date",
+          "conflicts_with": [
+            "--apply"
+          ]
+        }
+      ],
+      "stdin": {
+        "format": "text",
+        "means": "With --stdin-path only: the proposed content of that record."
+      }
+    },
+    {
+      "name": "reverify",
+      "profile": "base",
+      "safe": false,
+      "scopes": [],
+      "metrics": [],
+      "args": [
+        {
+          "name": "--ids",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": true,
+          "means": "Review (and, with --apply, renew) these records: repo-relative paths. With none, the records whose claim has expired (or, with --pin-only, those with an unpinned locator to pin)"
+        },
+        {
+          "name": "--apply",
+          "kind": "flag",
+          "required": false,
+          "repeatable": false,
+          "means": "Write the renewal. Requires --ids or --force, --reason, and an identity (--by, or resolved from gh/git config). At most `max_batch` records, every row carrying the same reason",
+          "conflicts_with": [
+            "--as-of"
+          ],
+          "requires_any": [
+            "--ids",
+            "--force"
+          ]
+        },
+        {
+          "name": "--pin-only",
+          "kind": "flag",
+          "required": false,
+          "repeatable": false,
+          "means": "Pin the unpinned `code:` and `test:` locators and set no date: the attested way to pin a corpus, or a drifted unpinned locator"
+        },
+        {
+          "name": "--by",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": false,
+          "means": "The person the revision row names; defaults to the gh or git identity",
+          "requires": [
+            "--apply"
+          ]
+        },
+        {
+          "name": "--actor",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": false,
+          "means": "Who ran the command: `agent` or `human`; refused as `agent` where the period's level is error. The caller's claim, not proof",
+          "values": [
+            "agent",
+            "human"
+          ],
+          "requires": [
+            "--apply"
+          ]
+        },
+        {
+          "name": "--force",
+          "kind": "flag",
+          "required": false,
+          "repeatable": false,
+          "means": "Select what the mode finds instead of naming records. Refused when it selects more than one record: a batch is named, never swept up",
+          "requires": [
+            "--apply"
+          ]
+        },
+        {
+          "name": "--reason",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": false,
+          "means": "What you checked, recorded in every row. Required by --apply: one line, without `|`",
+          "requires": [
+            "--apply"
+          ]
+        },
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        },
+        {
+          "name": "--as-of",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": false,
+          "means": "Evaluate every date comparison (waiver expiry, claim age, status expiry) as of this UTC date, `YYYY-MM-DD`, instead of today. Echoed in the report's `as_of`. Accepted by the read-only modes of `check`, `fix`, `reverify` and `waive` (and `audit`); refused with `--apply`, where it would write a revision row with a false date, and by commands that compare no dates",
+          "format": "date",
+          "conflicts_with": [
+            "--apply"
+          ]
+        }
+      ],
+      "stdin": null
+    }
+  ]
+}
