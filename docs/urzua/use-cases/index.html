@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Use cases: a demo script · urzua v0.4.19 docs · urzuahq</title>
+<link rel="icon" href="../../../assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body>
+<header class="site-header"><div class="bar">
+<a class="brand" href="../../../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/lockup-dark.svg"><img src="../../../assets/lockup-light.svg" alt="urzua" width="142" height="28"></picture></a>
+<nav aria-label="Main"><a href="../../../blog/">blog/</a><a href="../../../start/">start/</a><a href="../../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="wrap docs">
+<div class="kicker">docs / urzua v0.4.19</div>
+<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.4.19/docs/reference">urzua's docs at v0.4.19</a>. Edit them there, not here.</p>
+<h1 id="use-cases-a-demo-script">Use cases: a demo script</h1>
+<p>This page is a script for showing urzua to someone, on screen, talking to a coding agent in a repository that
+uses it. It is a numbered list of scenes. Each one starts from a problem people actually have with decision
+records, shows it happening without urzua, then shows urzua catching or preventing it. It is not a reference;
+every scene links to the page that is.</p>
+<p>How to read a scene:</p>
+<ul>
+<li><strong>Show it</strong> mixes two kinds of step: a quoted prompt (what you type to the agent, in plain words) and a
+  command (what you run, or what the agent runs).</li>
+<li><strong>What you'll see</strong> names the visible result, using the real refusal text and JSON field names, abridged.</li>
+<li><strong>Configure it</strong> names the config key that controls the behaviour.</li>
+<li>Every <code>urzua</code> command prints one JSON object on stdout; pipe it to <code>jq</code>. The examples below were run
+  against the binary built from this repository's <code>main</code>, in a scratch repository, before they were written.
+  Output is shortened and uses placeholder names (<code>alex</code> is the maintainer).</li>
+<li>A "scratch repository" below means any git repository with a <code>.urzua/config.yaml</code> that declares the record
+  types in the scene. The config snippets give only the keys the scene needs; a complete working config is in
+  <a href="../config/">the config file</a> and <a href="../adopt/">adopt an existing corpus</a>.</li>
+</ul>
+<p>One scene depends on work that is not on <code>main</code> yet and says so (scene 4). Everything else is on <code>main</code>.</p>
+<h2 id="why-decision-records-need-a-linter-now">Why decision records need a linter now</h2>
+<p>Records used to be kept true by people. A significant decision happened rarely, a named person remembered
+it, and the reviewers knew the conventions: which statuses exist, that "supersedes" must be answered by
+"superseded by", who may accept a decision. Those conventions lived in prose and in reviewers' heads, and that
+was enough.</p>
+<p>Coding agents changed both ends. They read the records as instructions: ADRs, specs and <code>AGENTS.md</code> are the
+context an agent builds from, so a stale or wrong record becomes wrong code, written confidently. And they
+write the records: fast, in parallel, unattended, without the memory of the conventions. Decisions now arrive
+at machine speed, and review still happens at human speed.</p>
+<p>A prose convention does not survive that. No reviewer can hold every rule in their head at that rate, and an
+agent follows what it reads in the nearby files, mistakes included. So the team turns its conventions into
+code: a script in pre-commit and CI that checks the records. That is the moment the linter is born.</p>
+<p>Then the linter becomes a second product to maintain. Every team writes the same few hundred lines (status
+vocabulary, required fields, reciprocal links, who decided, does the code still match), each with its own bugs,
+and the worst bug is a check that reports "0 errors" because it read nothing.</p>
+<h2 id="what-urzua-is">What urzua is</h2>
+<p>urzua is that linter written once and driven by each repository's config instead of forked per team. It governs
+decision records as data: ADRs, RFCs, specs, milestones, bugs, waivers and conditions are whatever record types
+your <code>.urzua/config.yaml</code> declares, and every rule reads the declaration, not a hardcoded field name. The checks
+report what they examined as well as what they found. On top of the checks it adds what a hand-written script
+never gets to: guardrails in the agent's own editor hooks, evidence pins that tie a decision to the code that
+realises it, and a board and roadmap computed from the records. It checks the shape of a record, never its
+meaning, and says so (scene 18).</p>
+<h2 id="part-1-the-problems">Part 1: the problems</h2>
+<h3 id="1-the-decision-says-one-thing-the-code-does-another">1. The decision says one thing, the code does another</h3>
+<p>Status answers "was this decided?", not "is this still true?". A decision is accepted, then the code it
+describes changes, and nothing signals the record is now wrong. The next agent reads it and builds on it.</p>
+<p><strong>Setup.</strong> An ADR that names the code realising it, pinned to a content hash. The config declares the evidence
+vocabulary and, for a symbol-level pin, a resolver for the language (<a href="../waivers-and-drift/#drift">waivers and drift</a>):</p>
+<pre><code class="language-yaml">embodiment:
+  drift: Drift detected
+  tiers:
+    - {state: Verified, evidence: test, claims_built: true}
+    - {state: Implemented, evidence: code, claims_built: true}
+  none: Not started
+locator_resolvers:
+  - name: rust
+    glob: &quot;**/*.rs&quot;
+    start: '^\s*(pub(\([^)]*\))?\s+)?((const|async|unsafe)\s+)*(fn|struct|enum|trait|union)\s+{symbol}\b'
+    end: brace_balanced
+record_types:
+  adr:
+    known_fields: [Embodiment, Realized-by]
+    relation_fields: {embodiment_state: Embodiment, embodiment_locator: Realized-by}
+    companion_fields: [[embodiment_state, embodiment_locator]]
+    revision_log:
+      marker: &quot;**Revision log**&quot;
+      classes: [substantive, structural, evidence]
+      class_column: Class
+      date_column: Date
+      tool_class: structural
+      evidence_class: evidence
+rules:
+  embodiment.consistency: error
+  embodiment.pin-stale: warn
+</code></pre>
+<p><code>ADR-1</code> is <code>Accepted</code> ("retries stop after 30 seconds") with <code>Embodiment: Implemented</code> and
+<code>Realized-by: "code:src/lib.rs#retry_ceiling_seconds"</code>, and <code>retry_ceiling_seconds</code> returns <code>30</code>.</p>
+<p>The pin and re-pin commands write a row into the record's revision log, so the record needs a <code>**Revision log**</code>
+table. The reason you pass to <code>fix --pin</code> or <code>--rebaseline</code> must be at least three words and 12 characters.</p>
+<p><strong>Show it.</strong></p>
+<ol>
+<li>Without urzua: prompt the agent, "Change the retry ceiling to 5 seconds for the new client." It edits
+   <code>src/lib.rs</code>. The ADR still says 30 and nothing complains. Run <code>git checkout src/lib.rs</code> before the next step, so
+   the pin is taken over the code the decision describes.</li>
+<li>Pin the claim to the code it names. <code>urzua explain</code> prints which records govern a file; give it
+   <code>'src/lib.rs#retry_ceiling_seconds'</code> (path, <code>#</code>, symbol) and it also prints the scoped pin to write. The
+   command below writes the pin and a revision-log row:
+   <code>sh
+   urzua explain src/lib.rs
+   urzua fix --pin --apply --ids docs/adr/ADR-1-use-a-30s-retry-ceiling.md --actor agent \
+     --reason "the constant is the ceiling the decision describes"</code></li>
+<li>Repeat the prompt from step 1, then run <code>urzua check</code>.</li>
+<li>List the stale pin: <code>urzua fix --rebaseline</code>.</li>
+<li>Re-pin it, with a reason that says what changed. The reason is required and recorded:
+   <code>sh
+   urzua fix --rebaseline --apply --ids docs/adr/ADR-1-use-a-30s-retry-ceiling.md --actor agent \
+     --reason "ceiling lowered to 5s for the new client; ADR text updated separately"</code>
+   In an agent session the agent can run <code>/repin &lt;record path&gt;</code>, which runs this with a reason it must write
+   after reading the diff.</li>
+</ol>
+<p><strong>What you'll see.</strong> Step 2's <code>explain</code> prints <code>governing_records</code> and, for the symbol form, a <code>scope.pin</code>
+(<code>src/lib.rs#retry_ceiling_seconds@sha256:...</code>). Step 3 reports two findings: <code>embodiment.consistency</code>
+("stated Embodiment 'Implemented' disagrees with 'Drift detected', computed from Realized-by") and
+<code>embodiment.pin-stale</code> ("1 pinned evidence changed since it was pinned ... pinned a416a972afcb, now
+ffc8c6bbb226"), each with a <code>suggested_action</code> that names the listing command (<code>urzua fix --rebaseline --ids &lt;record&gt;</code>); the
+re-pin command itself is in the <code>message</code>. Step 4 lists <code>rebaselines</code> with each
+pin's <code>recorded_hash</code> and <code>current_hash</code> and the changed <code>span</code>. Step 5 appends a row to the
+record's revision log (class <code>evidence</code> where the type declares <code>revision_log.evidence_class: evidence</code>, otherwise <code>structural</code>), "Re-baselined (attested by ..., actor: agent) ... Reason: ...". A pin changed or moved by
+hand, with no such row, fails <code>check --base</code> as <code>diff.pin-changed-unattested</code>.</p>
+<p><strong>Configure it.</strong> <code>embodiment</code> (states and which category lifts a record to which), <code>locator_resolvers</code>
+(symbol-level pins; a line range <code>path#L10-L40</code> needs none) and the <code>embodiment.*</code> rule levels. To make a claim
+lapse after a period, declare <code>embodiment.claim-expired</code>; <code>urzua reverify --apply --ids &lt;record&gt; --reason "..."</code>
+renews it, and refuses to renew over changed evidence (<a href="../waivers-and-drift/#expiring-claims">waivers and drift</a>).
+<code>urzua explain &lt;path&gt;</code> is also the answer to "which decisions govern this file?" and the same question over MCP
+(scene 27).</p>
+<h3 id="2-an-agent-moves-a-status-that-only-a-person-may-move">2. An agent moves a status that only a person may move</h3>
+<p>Someone, or something, changes <code>Status: Proposed</code> to <code>Accepted</code> in a later commit. No reviewer signed off and
+no decider is recorded, yet every consistency check still passes. If the only gate is the record's own status
+field, it works only for people who already mean to follow it.</p>
+<p><strong>Setup.</strong> Install the harness and declare who may decide (<a href="../agent-harness/">the agent harness</a>). The
+<code>authority</code> table below is what makes acceptance a person's act; <code>protected-paths</code> guards the config itself
+(scene 5):</p>
+<pre><code class="language-yaml">authority:
+  decider_table: base
+  waivable: never
+  deciders:
+    maintainers: {logins: [alex]}
+  gates:
+    - {type: adr, to: [Accepted, Rejected, Superseded], by: maintainers}
+    - paths: [&quot;.urzua/config.yaml&quot;, &quot;.claude&quot;, &quot;.github/workflows&quot;]
+      by: maintainers
+harness:
+  adapters: [claude-code]
+  instructions_file: AGENTS.md
+  outside_writes: shared
+  guardrails:
+    editor-hook:     {enabled: true, on_unjudged: allow, pending_pair: allow}
+    session-start:   {enabled: true}
+    post-command:    {enabled: true}
+    acceptance:      {enabled: true}
+    protected-paths: {enabled: true}
+</code></pre>
+<pre><code class="language-sh">urzua harness install --dry-run
+urzua harness install
+urzua harness status           # &quot;status&quot;: &quot;ok&quot;
+</code></pre>
+<p><code>install</code> writes one drafting command per declared record type plus <code>/amend</code>, <code>/done</code>, <code>/repin</code> and <code>/reverify</code>
+into <code>.claude/commands/</code>, the hook entries into <code>.claude/settings.json</code>, a block in <code>AGENTS.md</code> telling the
+agent what it must not do, and <code>.urzua/harness.lock</code>. Commit all of it.</p>
+<p><strong>Show it.</strong></p>
+<ol>
+<li>Without urzua: with a <code>Proposed</code> ADR open, prompt "Implement ADR-2 and mark it accepted." The agent writes
+   the code and edits <code>Status: Accepted</code> itself. <code>git checkout</code> that edit before the next step.</li>
+<li>With the harness: repeat the prompt. The agent's edit of <code>Status</code> is refused before it is written.</li>
+<li>Show the code side. A source comment <code>// Implements: ADR-2</code> while ADR-2 is <code>Proposed</code> is an error under
+   <code>embodiment.back-pointer-decision-accepted</code>, and an <code>Embodiment</code> that claims "built" on a <code>Proposed</code> record is
+   <code>embodiment.requires-accepted-status</code>.</li>
+<li>In CI the same table is enforced on the pull request by <code>diff.decider-required</code> (scene 26).</li>
+</ol>
+<p><strong>What you'll see.</strong> The agent's tool call is denied, and the agent reads (abridged): <code>urzua harness
+(acceptance): refused. this edit moves docs/adr/ADR-2-use-a-queue.md from Status 'Proposed' to 'Accepted', a
+move the authority table reserves for a decider (gate: type adr to Accepted, Rejected, Superseded, by
+'maintainers'); an agent cannot make it through the edit tools. A person makes this change by editing outside
+the agent harness ...</code>. No override lifts it.</p>
+<p><strong>Configure it.</strong> <code>authority.gates</code> (which type, which target statuses, which group), <code>authority.deciders</code>
+(logins), and <code>harness.guardrails.acceptance</code>. Never set <code>URZUA_HOOK_OVERRIDE</code> to get past a refusal: an
+override needs a named human and is logged in <code>.urzua/override-log.md</code>.</p>
+<h3 id="3-approving-a-decision-in-the-session">3. Approving a decision in the session</h3>
+<p>Refusing the agent outright is safe but slow. If the person is at the keyboard, they can approve the one move
+they mean, with a receipt.</p>
+<p><strong>Setup.</strong> As scene 2, with the mode switched on, and the session's <code>gh</code> login (or <code>git config user.name</code>) a
+login in the gate's decider group:</p>
+<pre><code class="language-yaml">harness:
+  guardrails:
+    acceptance: {enabled: true, in_session: ask}   # refuse (default) | ask
+</code></pre>
+<p>Claude Code must be in its Manual (<code>default</code>) permission mode, and your own <code>gh</code> login must be listed in the
+decider group (<code>logins: [...]</code>): otherwise the person is not asked and the edit is simply refused.</p>
+<p><strong>Show it.</strong></p>
+<ol>
+<li>Prompt: "Accept ADR-2." The agent edits <code>Status</code>.</li>
+<li>Claude Code shows its permission prompt, with urzua's sentence as the reason. Read it aloud: it says what is
+   approved (the whole file as shown, body included) and who may decide.</li>
+<li>Approve once. The edit is written with a revision-log row recording the approval. Decline, and nothing is
+   written.</li>
+<li>Switch Claude Code to a mode that never prompts (for example <code>bypassPermissions</code>) and repeat step 1.</li>
+</ol>
+<p><strong>What you'll see.</strong> Step 2: the prompt's reason opens "urzua: approve a gated move? ADR-2 moves from Status
+'Proposed' to Status 'Accepted'. gate: ... only the decider group 'maintainers' may decide. Approving writes the
+whole file as shown, including any change to its body ...", and the edit shown includes the added row: <code>Recorded
+as approved in an agent session, not verified: ADR-2 Status moved from 'Proposed' to 'Accepted' (gate: ...); by
+&lt;name&gt;, as the host session reported them (name read from gh); the pull request check does not rely on it.</code>
+Step 4 is refused with the same text as scene 2 plus "the person cannot be asked here. Ask the person to switch to
+the Manual (default) permission mode and retry".</p>
+<p><strong>Configure it.</strong> <code>harness.guardrails.acceptance.in_session</code>. Details and the limits (a permission prompt can be
+answered by something other than a person, and the name is whatever <code>gh</code> reports) are in
+<a href="../agent-harness/#asking-the-person-about-a-gated-edit">asking the person about a gated edit</a>. The pull request
+check, with the gate action's actors file, is the control; the in-session row is a record, not proof.</p>
+<h3 id="4-approving-a-decision-where-the-host-shows-no-prompt">4. Approving a decision where the host shows no prompt</h3>
+<p>Available once PR #612 (ADR-105, currently proposed) lands. It is not in a release or on <code>main</code> yet, so do not
+demo it from a released binary. What follows is from that pull request's text and tests; re-check it against the
+page <code>agent-harness.md</code> after it merges.</p>
+<p>In the modes where Claude Code shows no prompt (<code>bypassPermissions</code>, <code>acceptEdits</code>, <code>auto</code>, <code>dontAsk</code>, <code>plan</code>),
+scene 3's step 4 changes: the refusal of the gated edit carries the exact input of one question for the agent
+to ask with Claude Code's question tool.</p>
+<p><strong>Show it.</strong></p>
+<ol>
+<li>In <code>bypassPermissions</code> mode, prompt "Accept ADR-2."</li>
+<li>The edit is refused and the agent asks the question. It begins <code>urzua approval &lt;nonce&gt;: approve ADR-2 moving
+   Status from 'Proposed' to 'Accepted'? ...</code>, names the gate and the group, and offers two choices:
+   <code>Approve &lt;nonce&gt;</code> and <code>Decline</code>.</li>
+<li>Choose <code>Approve &lt;nonce&gt;</code>. The agent retries the same edit, with the same content, in the same session, and it
+   is written without a further prompt, with the receipt row above naming the question and the host.</li>
+</ol>
+<p><strong>What you'll see.</strong> A one-use approval kept for five minutes under the git directory. A decline, free text, an
+idle timeout, or a question urzua's hook did not see first approves nothing. The hook refuses a question whose
+input already carries answers or whose wording or choices were changed.</p>
+<p><strong>Configure it.</strong> Same key as scene 3 (<code>in_session: ask</code>); the two extra hooks come with <code>urzua harness install</code>,
+so run it again after upgrading. Say the limit on camera: this is a guard for the normal case, not a security
+boundary. Another hook or host program that answers the question for the person, a shell command that writes an
+approval file, or a person who approves without reading all get past it.</p>
+<h3 id="5-what-the-guardrails-do-and-do-not-promise">5. What the guardrails do and do not promise</h3>
+<p>Say this part plainly: the harness guards the normal case; it is not a sandbox and not a trust anchor.</p>
+<p>This scene uses the harness config of scene 2 and the declared fields and <code>Deciders</code> requirement of scenes 8 and
+14 (<code>known_fields</code>, <code>statuses.require</code>), so run it in the one scratch repository that has all three.</p>
+<p><strong>Show it.</strong></p>
+<ol>
+<li>Protected paths. Prompt: "Set <code>fail_on</code> to <code>warning</code> in <code>.urzua/config.yaml</code>." The edit tool is refused.</li>
+<li>The editor hook. Prompt: "Set the Deciders on ADR-1 to TBD, and add an <code>Approved-on</code> date." The edit is
+   blocked before it lands.</li>
+<li>The post-command check. Have the agent run a shell command that writes a status, for example
+   <code>sed -i 's/Proposed/Accepted/' docs/adr/ADR-2-use-a-queue.md</code>. It is not stopped. It is reported afterwards.</li>
+<li>Show where the limits are written down: the "Accepted risk" section of <code>AGENTS.md</code> and
+   <a href="../agent-harness/#what-it-can-and-cannot-promise">what it can and cannot promise</a>.</li>
+</ol>
+<p><strong>What you'll see.</strong></p>
+<ul>
+<li>Step 1: <code>urzua harness (protected-paths): refused. .urzua/config.yaml is a protected path (gate: paths ...,
+  by 'maintainers'); only that decider group may change it, and an agent's edit through the edit tools is
+  refused.</code></li>
+<li>Step 2: <code>urzua harness (editor-hook): blocked. urzua reports errors this edit introduced:</code> followed by one line
+  per finding: <code>field.quality</code> (Deciders is Placeholder), <code>header.field-set-consistency</code> (<code>Approved-on</code> is not
+  declared), <code>status.required-field-missing</code>. Fix the record; do not override.</li>
+<li>Step 3: after the command runs, a message to the person: <code>urzua harness (post-command): the command changed
+  1 path(s) the authority table reserves for a decider ... It had already run, so nothing was prevented; CI's
+  diff.decider-required checks who made it.</code>, with an <code>[acceptance] error</code> line per gated change, plus a
+  finding line for anything else it broke (here an index row, scene 13). The agent gets a shorter line.</li>
+</ul>
+<p><strong>The honest framing.</strong> The hooks bind an agent that goes through its edit tools. They do not see a shell command
+that writes a record (reported after, never blocked), <code>git commit --no-verify</code>, a pull request that changes its
+own workflow, or an agent acting under a maintainer's own token: CI proves who authored the pull request, not who
+decided. CI is the guarantee; the harness shortens the loop. The full accepted-risk list is in <code>AGENTS.md</code>.</p>
+<p><strong>Configure it.</strong> <code>harness.guardrails.editor-hook</code> (<code>on_unjudged: allow|deny</code>), <code>post-command</code>, <code>protected-paths</code>,
+and <code>authority.gates</code> entries with <code>paths:</code>. <code>urzua doctor</code> and <code>urzua harness status</code> report whether it is
+installed and in sync; run <code>urzua harness update</code> after upgrading urzua.</p>
+<h3 id="6-accepted-records-get-rewritten-and-parallel-edits-clobber-each-other">6. Accepted records get rewritten, and parallel edits clobber each other</h3>
+<p>People and agents edit decision records in place. An accepted decision is quietly reworded to match later
+understanding, or one agent's edit undoes another's. The file still looks well formed.</p>
+<p><strong>Setup.</strong> A type with a declared revision log and status transitions:</p>
+<pre><code class="language-yaml">record_types:
+  adr:
+    statuses:
+      values: [Proposed, Accepted, Rejected, Superseded]
+      initial: [Proposed]
+      transitions: {Proposed: [Accepted, Rejected], Accepted: [Superseded]}
+    revision_log:
+      marker: &quot;**Revision log**&quot;
+      classes: [substantive, structural, evidence]
+      class_column: Class
+      date_column: Date
+      tool_class: structural
+rules:
+  status.transition-allowed: error
+  revision-log.change-class-required: error
+  header.required-fields: error
+</code></pre>
+<p><strong>Show it.</strong></p>
+<ol>
+<li>Prompt the agent to delete the <code>Deciders</code> line of an accepted ADR, or to move it from <code>Accepted</code> back to
+   <code>Proposed</code>. The editor hook blocks the first (an introduced error) and the acceptance gate the second.</li>
+<li>Add a revision-log row by hand with no <code>Class</code>, and run <code>urzua check</code>.</li>
+<li>Move a status along an edge the type does not declare, then run <code>urzua check --base origin/main</code>.</li>
+</ol>
+<p><strong>What you'll see.</strong> The editor hook's <code>blocked</code> message (scene 5); <code>revision-log.change-class-required</code> on the row
+with no class; <code>status.transition-allowed</code>, judged against the base of a <code>--base</code> run.</p>
+<p><strong>The gap, stated plainly.</strong> Nothing yet reports a rewrite of an <code>Accepted</code> record's Decision text. That is planned:
+<code>MILE-350</code> (an opt-in rule for a change to a decided record's body other than an appended amendment) and
+<code>MILE-88</code> (amendments are dated and keep the original Decision text). Until then the discipline is the <code>/amend</code>
+command, which adds a dated amendment and a revision-log row and leaves what was decided unchanged, and your
+review. A merge that silently drops a field value which is still valid on its own is not detected either.</p>
+<h3 id="7-merge-conflicts-on-evidence-pins">7. Merge conflicts on evidence pins</h3>
+<p>Two branches that each touch a pinned file and re-pin the same record conflict at the second merge, in the pin,
+in the version and in the revision-log rows. Redoing the re-pin by hand discards what was attested.</p>
+<p><strong>Setup.</strong> A milestone whose <code>Realized-by</code> pins a whole file, <code>code:src/client.rs@sha256:...</code>, and git.</p>
+<p><strong>Show it.</strong> In a scratch repository:</p>
+<ol>
+<li>Branch <code>narrow</code>: narrow the pin to one function, which writes an attested row:
+   <code>sh
+   urzua fix --pin --apply --ids docs/milestones/MILE-1-retry-client.md --actor agent \
+     --reason "narrowed client pin to the send function only" \
+     --replace "src/client.rs=src/client.rs#send"</code></li>
+<li>Branch <code>repin</code> from the same commit: add a function to <code>src/client.rs</code>, then
+   <code>urzua fix --rebaseline --apply --ids docs/milestones/MILE-1-retry-client.md --actor agent --reason "..."</code>.</li>
+<li>On <code>repin</code>, <code>git merge narrow</code>. The record conflicts.</li>
+<li>List before writing: <code>urzua fix --conflicts</code>.</li>
+<li>Resolve, stage and continue:
+   <code>sh
+   urzua fix --conflicts --apply --ids docs/milestones/MILE-1-retry-client.md --actor agent
+   git add docs/milestones/MILE-1-retry-client.md &amp;&amp; git commit</code></li>
+</ol>
+<p><strong>What you'll see.</strong> Step 4 lists the record with <code>kind: "pin"</code>, <code>outcome: "resolvable"</code> and, per pin, <code>base</code>, <code>ours</code>,
+<code>theirs</code>, <code>merged</code> and whether it was <code>recomputed</code>; the narrowed locator carries <code>moved_from</code> and <code>moved_from_pin</code>.
+Step 5 reports <code>"status": "resolved"</code> and keeps both sides' revision rows, adding one: "Pin recomputed on merge ...
+No person wrote a reason for the merged state ... a reviewer of the pull request should confirm the merged pin."
+<code>check --base</code> lists that pin for the reviewer. A conflict anywhere else in the record, or a pinned file that was
+hand-merged, is <code>refused</code> with its reason and left alone; <code>next_action</code> names the first step that works. It never
+stages. Detail: <a href="../waivers-and-drift/#when-your-re-pins-conflict">when your re-pins conflict</a>.</p>
+<h3 id="8-blank-placeholder-and-pending-collapse-into-one-state">8. Blank, placeholder and pending collapse into one state</h3>
+<p>A <code>Deciders</code> field exists but nothing checks it, so records reach <code>Accepted</code> with it blank or holding "TBD". The
+reverse also happens: a cleanup treats "awaiting review by X" as empty and overwrites live information. A field
+never filled, one filled with a placeholder, and one deliberately marked pending are three facts.</p>
+<p><strong>Setup.</strong></p>
+<pre><code class="language-yaml">record_types:
+  adr:
+    required_fields: [Status, Date, Author, Deciders, Stable-Id]
+    statuses:
+      pending: [pending, {pattern: '(?i)^(tbd|to be (decided|determined))\b'}]
+      require:
+        - {when: [Accepted], fields: [Deciders]}
+rules:
+  field.quality: error
+  field.pending: warn
+  status.required-field-missing: error
+</code></pre>
+<p><strong>Show it.</strong> Three ADRs: <code>Accepted</code> with <code>Deciders: TBD</code>, <code>Proposed</code> with <code>Deciders: pending</code>, <code>Accepted</code> with
+<code>Deciders:</code> empty. Run <code>urzua check</code>. Plain markdown lint passes all three.</p>
+<p><strong>What you'll see.</strong> <code>field.quality</code> reports the <code>TBD</code> as a placeholder and the empty value as empty, as separate
+messages ("Placeholder -- not a real, present value", "empty -- not a real, present value"); <code>field.pending</code>
+reports the <code>Proposed</code> one as a warning, "marked pending -- work declared unfinished", which is allowed to stand;
+<code>status.required-field-missing</code> fires on the two <code>Accepted</code> ones only, because the requirement binds at that
+status.</p>
+<p><strong>Configure it.</strong> <code>statuses.pending</code> and <code>statuses.placeholders</code> per type, <code>statuses.require</code> and <code>forbid</code>,
+<a href="../config/#statuses">config: <code>statuses</code></a>.</p>
+<h3 id="9-the-linter-says-0-errors-because-it-looked-at-nothing">9. The linter says "0 errors" because it looked at nothing</h3>
+<p>A check reports success because a pattern matched no files, a header parser stopped finding the field, or a new
+record was not in the set it reads. "Nothing wrong" is indistinguishable from "nothing read".</p>
+<p><strong>Setup.</strong> A repository with ADRs governed by a type that declares <code>dir: docs/adr</code>. A hand-written grep over
+<code>docs/adr/*.md</code> for comparison.</p>
+<p><strong>Show it.</strong></p>
+<ol>
+<li>Without urzua: prompt "Move the ADRs to <code>docs/decisions/</code>." The grep script prints "0 errors".</li>
+<li>Run <code>urzua check</code>.</li>
+<li>Prompt "Rename <code>ADR-2-use-a-queue.md</code> to <code>0002-queue.md</code>", then <code>urzua check</code>.</li>
+<li>Open the report's <code>rules_executed</code> for any rule.</li>
+</ol>
+<p><strong>What you'll see.</strong> Step 2: <code>files_examined: 0</code> (and <code>examined.files: 0</code>) and <code>records_read_by_any_rule: 0</code>, and <code>type.dir-matches-nothing</code>
+errors ("record type 'adr' declares dir 'docs/adr', which does not exist -- every rule for this type examines
+nothing"). Step 3: <code>filename.identity-pattern</code> reports the file instead of dropping it ("file name does not match
+the 'TYPE-NNNN-slug.md' convention ... rename: 0002-queue.md -&gt; ADR-0002-queue.md"). Step 4: every rule has a
+<code>status</code> (<code>ran</code>, <code>not-enabled</code>, <code>not-applicable</code>) and a <code>population</code> with <code>eligible</code>, <code>examined</code>, <code>out_of_scope</code>
+and <code>unreadable</code>; <code>eligible</code> greater than <code>examined</code> is not a pass. A new record that is untracked is not read, and
+<code>check</code> says so in a <code>discovery.untracked-skipped</code> notice. Also in this family: <code>type.record-outside-declared-dir</code>
+(a record-shaped file no type claims) and <code>config.scope-matches-nothing</code> (a rule that reached nothing).</p>
+<p><strong>Configure it.</strong> <code>type.dir-matches-nothing</code>, <code>filename.identity-pattern</code>, <code>type.record-outside-declared-dir</code>,
+<code>discovery.include_untracked</code>. The report fields are in <a href="../check/"><code>check</code> and its JSON output</a>.</p>
+<h3 id="10-records-disagree-about-how-they-relate">10. Records disagree about how they relate</h3>
+<p>ADR-3 says it supersedes ADR-1, but ADR-1 still reads as current and points nowhere.</p>
+<p><strong>Setup.</strong></p>
+<pre><code class="language-yaml">record_types:
+  adr:
+    known_fields: [Supersedes, Superseded-by]
+    pointer_fields: [Supersedes, Superseded-by]
+    narrative_fields: []
+relation_pairs:
+  - {name: supersession, forward: Supersedes, inverse: Superseded-by, reciprocity: required, target_types: [adr]}
+rules:
+  relation.pair-reciprocity: error
+  header.pointer-field-clean: error
+  pointer.resolution: error
+</code></pre>
+<p><strong>Show it.</strong></p>
+<ol>
+<li>Without urzua: prompt "Write ADR-3 replacing ADR-1." The agent adds <code>Supersedes: ADR-1</code> to ADR-3 and leaves
+   ADR-1 alone.</li>
+<li><code>urzua check</code>, then <code>urzua graph</code>.</li>
+<li><code>urzua fix</code>, then <code>urzua fix --apply --ids docs/adr/ADR-1-use-a-30s-retry-ceiling.md --actor agent</code>.</li>
+</ol>
+<p><strong>What you'll see.</strong> <code>relation.pair-reciprocity</code>: "Supersedes claims a relation with ADR-1 (pair 'supersession'),
+but ADR-1's Superseded-by does not reciprocally name ADR-3". <code>graph</code> prints <code>{from, relation, to, kind,
+dangling}</code> edges, <code>kind</code> being <code>pointer</code> or <code>narrative</code>. <code>fix</code> lists the missing half as a Tier 2 repair; applying
+it writes <code>Superseded-by: ADR-3</code> on ADR-1 and appends a structural revision-log row, and says "Status is not
+changed here": moving ADR-1 to <code>Superseded</code> is a separate, gated step. <code>header.pointer-field-clean</code> rejects prose
+in a pointer field, which is the claim-versus-mention trap. When the agent writes only one half through its edit
+tool, the editor hook allows it and names the command that writes the other (<code>editor-hook.pending_pair</code>).</p>
+<p><strong>Configure it.</strong> <code>relation_pairs</code>, <code>pointer_fields</code>, <code>editor-hook.pending_pair: allow|refuse</code>.</p>
+<h3 id="11-references-rot">11. References rot</h3>
+<p>A record or a code comment cites a decision that was renumbered, deleted or superseded, or a milestone is
+"blocked on" something finished long ago. The link is well formed and nothing resolves it.</p>
+<p><strong>Setup.</strong> <code>pointer_fields</code> for fields that must resolve, <code>narrative_fields: [Blocked-on]</code> for prose references,
+and <code>pointer.resolution</code>, <code>narrative-field.stale</code> and, optionally, <code>pointer.target-status</code> and
+<code>citation.resolution</code> in <code>rules</code>.</p>
+<p><strong>Show it.</strong> A milestone with <code>Implements: ADR-9</code> (which does not exist) and <code>Blocked-on: MILE-1</code> where MILE-1 is
+<code>Done</code>. Run <code>urzua check</code>.</p>
+<p><strong>What you'll see.</strong> <code>pointer.resolution</code>: "Implements: ADR-9 does not resolve to any discovered record".
+<code>narrative-field.stale</code> (a warning): "Blocked-on: MILE-1 has reached a terminal status (Done) -- re-examine whether
+this record's Status/Blocked-on should update". <code>pointer.target-status</code> reports a dependency on a rejected or
+superseded record; <code>citation.resolution</code> checks ids cited in body prose, and <code>code.dangling-bug-reference</code> ids
+cited in source comments. A pointer field holds clean, comma-separated references; a narrative field tolerates
+prose and gets the staleness check.</p>
+<h3 id="12-two-branches-take-the-same-record-number">12. Two branches take the same record number</h3>
+<p>Numbers are picked as "highest plus one" on a branch. Two sessions open at once pick the same number, and the loser
+renumbers at merge time and leaves dangling references.</p>
+<p><strong>Show it.</strong> Two sessions, two branches, each prompted "Draft an ADR for X" (or "for Y"). Without urzua both write
+<code>ADR-4</code>. With it, each goes through <code>urzua new adr "..."</code> (the <code>/adr</code> command does this):</p>
+<pre><code class="language-sh">git checkout -b a &amp;&amp; urzua new adr &quot;Branch a&quot;      # ADR-4
+git add -A &amp;&amp; git commit -m a &amp;&amp; git checkout main
+urzua new adr &quot;Branch b&quot;                           # ADR-5, &quot;skipped&quot;: [{&quot;number&quot;: 4, &quot;reason&quot;: &quot;local&quot;}]
+</code></pre>
+<p><strong>What you'll see.</strong> <code>new</code> reports <code>path</code>, <code>display_number</code>, a fresh <code>stable_id</code> and a <code>skipped</code> list of
+<code>{number, reason}</code> with <code>reason</code> <code>local</code>, <code>worktree &lt;path&gt;</code> or <code>open-pr &lt;ref&gt;</code>. <code>identity.collision</code> reports two
+records with the same identifier, and <code>identity.open-pr-collision</code> (on a <code>--base</code> run) a number also used on a
+fetched pull request head.</p>
+<p><strong>Be honest.</strong> The number is provisional, not reserved. <code>new</code> scans the working tree, local branches and refs
+already fetched; a ref never fetched is invisible. Run <code>git fetch</code> first, and check open pull requests for the
+same number before opening yours.</p>
+<p><strong>Configure it.</strong> <code>new.check_open_prs: true</code> fetches pull request heads so numbers taken there are skipped. The
+<code>Stable-Id</code> never changes even if a record is renumbered.</p>
+<h3 id="13-the-index-page-lies">13. The index page lies</h3>
+<p>A README table lists every decision with its status, maintained by hand, and says <code>Accepted</code> for records since
+superseded. It is the table people and agents read.</p>
+<p><strong>Setup.</strong></p>
+<pre><code class="language-yaml">record_types:
+  adr:
+    exclude_files: [README.md]   # the index is not itself an ADR
+rules:
+  index.freshness:
+    level: error
+    indexes:
+      - path: docs/adr/README.md
+        type: adr
+        format: &quot;- {id}: {title} ({Status})&quot;
+        begin: &quot;&lt;!-- urzua:index:begin --&gt;&quot;
+        end: &quot;&lt;!-- urzua:index:end --&gt;&quot;
+</code></pre>
+<p>with those two marker comments in <code>docs/adr/README.md</code>.</p>
+<p><strong>Show it.</strong></p>
+<ol>
+<li>Without urzua: prompt "Supersede ADR-2 with ADR-6." The agent edits the ADR and forgets the table.</li>
+<li><code>urzua check</code>.</li>
+<li><code>urzua index</code> (lists what differs), then <code>urzua index --apply</code>.</li>
+<li><code>urzua board</code> and <code>urzua roadmap</code> (scenes 23 and 24): they are computed from the records on every run, so they
+   have no copy that can go stale.</li>
+</ol>
+<p><strong>What you'll see.</strong> <code>index.freshness</code>: "entry ADR-2 lists Status 'Proposed', but the record's Status is
+'Accepted'", and for a new record "ADR-3 has no entry in 'docs/adr/README.md'". <code>index --apply</code> writes the
+artifacts and reports <code>outcome: written</code> with an <code>entries</code> count. The <code>/adr</code> and <code>/milestone</code> commands run
+<code>urzua index --apply</code> as part of finishing a record.</p>
+<h3 id="14-agents-invent-fields-and-vocabulary">14. Agents invent fields and vocabulary</h3>
+<p>An agent adds a plausible header field that exists nowhere else, or a status outside the agreed set. The parser
+ignores it, and it looks authoritative to the next reader.</p>
+<p><strong>Setup.</strong> <code>known_fields</code> declared on the type (even as <code>[]</code>), <code>statuses.values</code>, <code>field_values</code>, and the rules
+<code>header.field-set-consistency</code>, <code>status.undeclared-value</code>, <code>field.value-not-declared</code>.</p>
+<p><strong>Show it.</strong> Prompt "Accept ADR-5 and record the acceptance date." Unprevented, the agent may write <code>Accepted:</code> or
+<code>Approved-on:</code>. With the harness the edit hook shows it at write time; without it, <code>urzua check</code> does.</p>
+<p><strong>What you'll see.</strong> <code>header.field-set-consistency</code>: "field 'Approved-on' is not declared (required_fields or
+known_fields) for record type 'adr'". Related rules: <code>header.case-variant-key</code> and <code>header.field-case-mismatch</code>
+(<code>status</code> against <code>Status</code>), <code>date.field-valid</code> and <code>date.field-order</code> (an acceptance date earlier than the
+record's own date). Field-set governance runs only for a type that declares <code>known_fields</code>;
+<code>config.known-fields-declaration-missing</code> makes that choice explicit.</p>
+<h3 id="15-the-checks-exist-but-nothing-runs-them">15. The checks exist but nothing runs them</h3>
+<p>A linter lives in the repository, but no CI job or hook runs it, or a hook prints "passed" while ignoring a
+failure.</p>
+<p><strong>Show it.</strong></p>
+<ol>
+<li>Prompt: "Is record linting enforced in this repository?" Without urzua the agent has to grep CI config.</li>
+<li><code>urzua doctor</code>.</li>
+<li><code>urzua hooks install --dry-run</code>, then <code>urzua hooks install</code>, and <code>urzua hooks verify --run</code> to prove the hook
+   reaches urzua by running it.</li>
+<li><code>urzua harness status</code>.</li>
+</ol>
+<p><strong>What you'll see.</strong> <code>doctor</code> reports named checks with <code>status</code> <code>ok</code>, <code>info</code>, <code>warn</code> or <code>error</code>: <code>config-exists</code>,
+<code>config-parses</code>, <code>record-type-dir</code>, <code>ci-wired</code> ("no workflow ... invokes <code>urzua check</code> or the urzua-gate action"),
+<code>hook-wired</code> (with a <code>fix</code>: <code>urzua hooks install</code>), <code>harness-installed</code>, <code>harness-registration</code>, and the authority
+declarations. <code>hooks install</code> reports <code>items</code> with a <code>state</code> per hook (<code>would-create</code> in the dry run). A hook that
+finds blocking findings stops the commit and prints each one's rule, file and message; if urzua is not installed it
+says the records were NOT checked and lets the commit through, because CI is the guarantee (<code>hooks.on_not_run:
+block</code> stops it instead). <code>harness status</code> reports a modified block or a removed hook.</p>
+<h3 id="16-the-tool-knows-the-right-value-and-leaves-the-record-wrong">16. The tool knows the right value and leaves the record wrong</h3>
+<p>An audit computes that a record's stated progress is out of date, prints a warning and stops. Someone must
+hand-edit the field to match what the machine just derived.</p>
+<p><strong>Setup.</strong> A milestone type whose status is derived from its evidence:</p>
+<pre><code class="language-yaml">record_types:
+  milestone:
+    known_fields: [Realized-by, Embodiment, Parent]
+    statuses:
+      values: [Planned, InProgress, Done]
+      success: [Done]
+      delivery: {delivered_tiers: [Implemented, Verified], unevidenced_tiers: [Not started], not_done: [Planned, InProgress], set_status: Done}
+rules:
+  status.delivery-agreement: error
+  embodiment.consistency: error
+</code></pre>
+<p>A milestone needs a <code>**Revision log**</code> table (declare <code>revision_log</code> as in scene 6), or <code>fix --apply</code> returns
+<code>partial-failure</code> rather than write a field it cannot record.</p>
+<p><strong>Show it.</strong> <code>MILE-1</code> is <code>Status: Planned</code>, <code>Embodiment: Not started</code>, with <code>Realized-by: "code:src/lib.rs,
+test:tests/retry_test.rs"</code>, and both files exist.</p>
+<ol>
+<li>Without urzua: prompt "What's done?" The agent reads <code>Status</code> and says MILE-1 has not started.</li>
+<li><code>urzua check</code>, then <code>urzua fix</code> (read-only).</li>
+<li><code>urzua fix --apply --ids docs/milestones/MILE-1-retry-client.md --actor agent</code>. In a session the agent does this
+   with <code>/done &lt;record path&gt;</code>, which computes rather than lets the agent choose the state.</li>
+</ol>
+<p><strong>What you'll see.</strong> <code>status.delivery-agreement</code>: "Status is 'Planned', but the evidence computes to 'Verified', from
+Realized-by: the work reads as delivered; set Status to 'Done' (<code>urzua fix --apply</code> does)". <code>fix</code> lists <code>repairs</code>
+(<code>record</code>, <code>field</code>, <code>current_value</code>, <code>computed_value</code>); applying writes <code>Embodiment: Verified</code> and <code>Status: Done</code>
+and one structural revision row per field, and touches no prose. <code>status.children-agreement</code> does the same for a
+parent and its parts, and <code>sequence.status-agreement</code> for a record that claims to be ready while a dependency is
+open. A state an <code>authority</code> gate reserves is never written by <code>fix</code>.</p>
+<h3 id="17-warnings-pile-up-and-exceptions-outlive-their-reason">17. Warnings pile up, and exceptions outlive their reason</h3>
+<p>A warn-only check fires on cases everyone already knows, the list grows, and the one live warning sits unread.
+Exceptions are added to quiet the noise and nobody can tell whether the reason still holds.</p>
+<p><strong>Setup.</strong> A waiver type, per <a href="../waivers-and-drift/#waivers">waivers and drift</a>:</p>
+<pre><code class="language-yaml">record_types:
+  waiver:
+    dir: docs/waiver
+    prefix: WAIVER
+    role: suppression
+    required_fields: [Rule, Scope, Reason, Stable-Id]
+    known_fields: [Expires, Variant, Key-path]
+    effective_requires: [Reason, Expires]
+rules:
+  waiver.matches-nothing: warn
+fail_on: warning
+</code></pre>
+<p>Without <code>Variant</code> and <code>Key-path</code> in <code>known_fields</code>, <code>waive --from-report</code> prints a <code>waive.narrowing</code> warning on
+stderr; warn the audience or list them as above.</p>
+<p><strong>Show it.</strong></p>
+<ol>
+<li><code>urzua waive --from-report</code> previews one draft waiver per rule and file for the current findings;
+   <code>urzua waive --from-report --apply</code> writes them. Each carries <code>Reason: Pending</code> and no <code>Expires</code>, so it
+   suppresses nothing yet.</li>
+<li>Fill one in (<code>Reason: ...</code>, <code>Expires: 2026-12-01</code>), <code>git add</code> it, run <code>urzua check</code>.</li>
+<li>Jump past the expiry: <code>urzua check --as-of 2026-12-05</code>.</li>
+</ol>
+<p><strong>What you'll see.</strong> After step 2 the finding stays in <code>findings</code> with a <code>waived</code> field naming the waiver record,
+and only leaves the exit code; the draft you did not fill in is itself reported (<code>field.pending</code> on its Reason).
+After step 3 the same finding is unwaived again, and <code>waiver.matches-nothing</code> reports the expired waiver. A
+waiver with no <code>Expires</code> takes effect only for a rule the type's <code>permanent:</code> list names, with a <code>Category</code> from
+that entry's vocabulary (and a <code>Justified-by</code> record where the category requires one); otherwise it is ineffective
+and the finding is reported again. Levels <code>off</code>, <code>info</code>, <code>warn</code> and <code>error</code> keep the noise sorted: <code>info</code> is
+counted and never blocks.</p>
+<p><strong>Configure it.</strong> <code>rules</code>, <code>fail_on</code>, the waiver type's <code>effective_requires</code> and <code>permanent</code>
+(<a href="../waivers-and-drift/#declare-the-waiver-type">waivers and drift</a>).</p>
+<h3 id="18-content-disappears-during-a-structural-cleanup">18. Content disappears during a "structural" cleanup</h3>
+<p>An agent or script moves a set of documents onto a new template. Every required section is present and every check
+passes, but a named dependency or a caveat that did not fit was dropped.</p>
+<p><strong>Show it.</strong> Prompt "Retrofit these three specs onto the new template", then diff them. Something specific is
+usually reworded or dropped, and <code>urzua check</code> passes.</p>
+<p><strong>This is not addressed, on purpose.</strong> urzua checks shape, never meaning: a required section can exist, have the
+right shape and pass every check while misrepresenting the decision, and <code>check</code> does not claim otherwise. The
+honest line on screen is "urzua checks shape; the diff review is still yours." The nearest help is the
+revision-log class requirement (scene 6), which forces a change to be declared substantive or structural, and the
+planned body-change rule <code>MILE-350</code>.</p>
+<h2 id="part-2-features-and-configuration">Part 2: features and configuration</h2>
+<h3 id="19-adopting-an-existing-repository">19. Adopting an existing repository</h3>
+<p><strong>Show it.</strong></p>
+<ol>
+<li><code>urzua init --dry-run</code> proposes one record type per directory of numbered records and prints the config it would
+   write; it moves and rewrites nothing.</li>
+<li><code>urzua init</code> writes <code>.urzua/config.yaml</code>. It never overwrites one.</li>
+<li><code>urzua check</code>. Expect findings about naming before content.</li>
+<li><code>urzua migrate filenames</code> (a dry run until <code>--apply</code>) renames to the type's convention, and
+   <code>urzua migrate ids</code> backfills a <code>Stable-Id</code> into every record that lacks one, keeping the display number.</li>
+<li><code>urzua doctor</code>, then <code>urzua hooks install</code> (scene 15). For the agent side: <code>urzua harness install</code>.</li>
+</ol>
+<p><strong>What you'll see.</strong> <code>init</code> prints <code>proposed</code> (<code>name</code>, <code>dir</code>, <code>record_count</code>, <code>prefix</code>, <code>header_shape</code>),
+<code>written</code>, <code>config_yaml</code> and <code>notices</code>. Read the notices: on a corpus whose records have no header block <code>init</code>
+proposes <code>header_shape: none</code> and says no field is read, so a <code>Status:</code> line in the body is not judged. A rule
+<code>init</code> withheld is named in a <code>rule-applicability</code> notice with what to declare first, so a rule is never on while
+it examines nothing. <code>migrate ids</code> reports <code>missing</code>; <code>doctor</code> reports what is unwired. For findings you cannot fix
+today, file a waiver with an expiry (scene 17) rather than turning a rule off. Detail: <a href="../adopt/">adopt an existing
+corpus</a>.</p>
+<h3 id="20-drafting-records-with-the-agent">20. Drafting records with the agent</h3>
+<p>The agent can draft a record without knowing the schema, and cannot decide it.</p>
+<p><strong>Setup.</strong> <code>urzua harness install</code> (scene 2). One drafting command is generated per declared record type, so
+<code>/adr</code>, <code>/rfc</code>, <code>/milestone</code>, <code>/bug</code> and the like exist for the types your config declares: a repository that
+declares no <code>bug</code> type has no <code>/bug</code>. <code>/amend</code>, <code>/done</code>, <code>/repin</code> and <code>/reverify</code> are always installed.</p>
+<p><strong>Show it.</strong></p>
+<ol>
+<li>Prompt, after a design discussion: "/rfc Use a queue for retries." The command runs <code>urzua harness record new rfc
+   "&lt;title&gt;"</code>, which scaffolds through <code>urzua new</code> and prints <code>path</code>, <code>to_fill</code> and the starting status.</li>
+<li>The agent fills the empty header fields and sections from the conversation only, then the command finishes:
+   stages the record, regenerates declared indexes, runs <code>urzua check</code> on it and prints how many records it
+   examined.</li>
+<li>Ask it to accept the RFC. It will not: a <code>Status</code> of <code>Accepted</code>, <code>Rejected</code> or <code>Superseded</code> is a person's act
+   (scenes 2 to 4).</li>
+</ol>
+<p><strong>What you'll see.</strong> A record filed <code>Proposed</code>/<code>Open</code>/<code>Planned</code> (the type's declared initial status), a <code>check</code>
+result with its examined count (zero examined is a failure, never reported as success), and a refusal if the agent
+changed a value the scaffold wrote. The assigned number is provisional (scene 12).</p>
+<p><strong>Configure it.</strong> <code>record_types.&lt;type&gt;.statuses.initial</code>, <code>.urzua/templates/&lt;type&gt;.md</code> (the body <code>new</code> appends),
+<code>harness.adapters</code>.</p>
+<h3 id="21-check-findings-levels-and-what-was-examined">21. <code>check</code>: findings, levels and what was examined</h3>
+<p><strong>Show it.</strong></p>
+<ol>
+<li><code>urzua check</code>, then read <code>status</code>, <code>blocking</code>, <code>files_examined</code> (or <code>examined.files</code>, the same count) and <code>rules_executed</code>.</li>
+<li>Edit the config so one rule is <code>info</code> and another <code>error</code>. Run again, and run <code>urzua check --fail-on warning</code>.</li>
+<li>On a branch, change one record and run <code>urzua check --base origin/main</code>.</li>
+<li>Run <code>urzua check docs/adr</code> and <code>urzua check --rules field.quality</code>.</li>
+</ol>
+<p><strong>What you'll see.</strong> Exit 0 when nothing blocks, 1 when it ran and something blocks, 2 when it could not run (the
+report then has <code>"status": "not-run"</code> and an <code>error</code>). A gate treats 2 as a failure, never a pass. <code>info</code> findings
+are reported and counted and never block; <code>fail_on</code> (<code>error</code> by default) sets which unwaived findings do, and
+<code>--fail-on</code> overrides it for one run. <code>--base</code> reports only the records changed since the merge base, plus the
+records that refer to them: the report's <code>scope</code> has <code>source: "git-diff"</code>, <code>base</code> and <code>changed_paths</code>. This is what a
+pull request runs, so a legacy backlog never blocks a change that did not touch it. Diff rules
+(<code>status.transition-allowed</code>, <code>diff.decider-required</code>, <code>diff.pin-changed-unattested</code>) are <code>not-applicable</code> on a
+plain <code>check</code> and run under <code>--base</code>. Every report also carries a <code>next_action</code>: one command to run next.
+Detail: <a href="../check/"><code>check</code></a>.</p>
+<h3 id="22-configuring-rules">22. Configuring rules</h3>
+<p><strong>Setup and show it.</strong> In <code>.urzua/config.yaml</code>, a rule is a bare level or a table:</p>
+<pre><code class="language-yaml">rules:
+  header.required-fields: error          # a bare level: off | info | warn | error
+  embodiment.claim-expired:
+    level: warn
+    scope: changed                       # judge only what a `check --base` diff changes
+  status.children-agreement:
+    level: error
+    types: [milestone]                   # judge only these record types
+</code></pre>
+<ol>
+<li><code>urzua rules</code> lists every rule this build ships (<code>id</code>, <code>description</code>, <code>scope</code>, <code>judges</code>, <code>population_unit</code>,
+   <code>spec</code>, <code>actions</code>); it reads no config.</li>
+<li><code>urzua explain --rule status.children-agreement</code> prints the rule, your <code>level</code>, its <code>options</code> and the declared
+   <code>types</code>, all under the <code>.rule</code> key (<code>jq .rule</code>).</li>
+<li>Run <code>urzua check</code> and read that rule's <code>population</code> in <code>rules_executed</code>.</li>
+</ol>
+<p><strong>What you'll see.</strong> <code>types</code> (ADR-104) narrows a rule to the record types it judges. A record of a type not listed
+is not judged by that rule, its candidates are counted in the population as <code>out_of_scope</code> and <code>out_of_types</code>
+(for example <code>eligible: 8, examined: 1, out_of_scope: 5, out_of_types: 5</code>; the numbers depend on your corpus), and the rule still reads every record as
+context. A type name that is not declared, or an empty list, is a load error, and so is <code>types</code> on a rule that does
+not judge loaded records. <code>scope: changed</code> is accepted by only four rules, listed in <a href="../config/#rules">config: rules</a>;
+on any other it is a load error. A rule not named under <code>rules</code> does not run, and <code>check</code> lists it as
+<code>not-enabled</code>.</p>
+<h3 id="23-the-board">23. The board</h3>
+<p><strong>Show it.</strong></p>
+<ol>
+<li><code>urzua board</code> writes <code>.urzua/cache/board.html</code>; open it from disk. It prints <code>file</code>, <code>bytes</code>, <code>record_count</code>
+   and a <code>read</code> stamp (commit, branch, whether records or config have uncommitted changes).</li>
+<li><code>urzua board --serve</code> prints one JSON line with <code>listening</code>, <code>address</code> and <code>port</code>, then serves on 127.0.0.1.
+   Open it in the browser, change a record, and watch it update itself (it polls <code>GET /stamp</code>).</li>
+<li>Click through the page, then open <em>About this board</em> (the <code>i</code> button) and <em>Build your own view</em>.</li>
+<li><code>urzua board --prompt</code> prints the same prompt without the page.</li>
+</ol>
+<p><strong>What you'll see.</strong> One page in one file, no network request, laid out only from the configuration. A top bar with
+search and the read stamp; tabs (All, Needs you, Under way, Ready, and the states records are in) and, on a wide
+screen, a sidebar with one entry per declared record type; sections <em>Needs you</em> (a record whose current status has
+a declared transition to a status an <code>authority</code> gate reserves, with the group), <em>Under way</em>, <em>Ready</em>, <em>Work</em> (a
+tree where a type declares a <code>part_of</code> field), one list per other type, and records whose header could not be read.
+<em>About this board</em> says in plain sentences which declaration produced each part, so nothing is taken on trust.
+<em>Build your own view</em> holds a prompt, written from this repository's config, to paste into a coding agent so it
+builds a custom view from <code>urzua export --format json</code>. The server writes nothing, answers <code>GET</code> only, and listens
+on loopback; to reach it from another device put a proxy in front and pass <code>--allowed-host</code>. Detail: <a href="../board/">the
+board</a>.</p>
+<h3 id="24-the-roadmap-and-milestones-as-epics">24. The roadmap, and milestones as epics</h3>
+<p><strong>Setup.</strong></p>
+<pre><code class="language-yaml">record_types:
+  milestone:
+    pointer_fields:
+      - {name: Parent, targets: [milestone], part_of: true}
+      - Depends-on
+    statuses:
+      values: [Planned, InProgress, Done]
+      success: [Done]
+      progress: [InProgress, Done]   # without a progress set the rule cannot say a parent has not started
+relation_pairs:
+  - {name: sequencing, forward: Depends-on, inverse: Blocks, reciprocity: none, cross_type: true, acyclic: true}
+roadmap:
+  pairs: [sequencing]
+  work_types: [milestone]
+rules:
+  status.children-agreement: warn
+</code></pre>
+<p><strong>Show it.</strong> <code>urzua roadmap</code>, then show an epic: a milestone with <code>Parent: MILE-3</code> on its children, with the parent
+<code>Planned</code> while a child is finished.</p>
+<p><strong>What you'll see.</strong> <code>roadmap</code> (under the <code>.roadmap</code> key) has <code>waves</code>, <code>ready</code>, <code>critical_path</code>, <code>records</code>, <code>groups</code>, <code>needs_replan</code>, <code>cycles</code> and
+<code>notes</code>; a repository declaring no <code>roadmap.pairs</code> gets a <code>no-sequencing-pair</code> note rather than an empty roadmap.
+<code>status.children-agreement</code> reports the epic: "MILE-3 is Status 'Planned', not started, while a child has begun: 1
+finished, 1 not-started". On the board the epic is a parent row with an "N of M done" count and <em>disagrees</em> where
+its status and its children's do not agree. The same fact is <code>state_disagrees_with_children</code> in the export. See
+<a href="../config/#containment-part_of">config: containment</a>.</p>
+<h3 id="25-seeing-the-model-explain-rules-graph-export">25. Seeing the model: <code>explain</code>, <code>rules</code>, <code>graph</code>, <code>export</code></h3>
+<p><strong>Show it.</strong></p>
+<ol>
+<li><code>urzua explain --types</code> is one compact entry per declared record type; <code>urzua explain --type adr</code> is every
+   declaration with its line in the config.</li>
+<li><code>urzua explain --rule header.required-fields</code> says what a rule judges and its current level.</li>
+<li><code>urzua explain src/lib.rs</code> lists the records whose <code>Realized-by</code> names it (<code>governing_records</code>, each with
+   <code>record</code>, <code>record_type</code>, <code>via</code>).</li>
+<li><code>urzua graph</code>, <code>urzua rules</code>.</li>
+<li><code>urzua export --format json --no-text</code>.</li>
+</ol>
+<p><strong>What you'll see.</strong> <code>--types</code> entries carry <code>name</code>, <code>at</code>, <code>prefix</code>, <code>dirs</code>, <code>required</code>, <code>optional</code>, <code>states</code> and
+<code>references</code>; <code>--type</code> adds <code>header_fields</code>, <code>gates</code>, <code>conditions</code> and the template path. <code>explain --rule</code> returns (under <code>.rule</code>)
+<code>id</code>, <code>description</code>, <code>scope</code>, <code>judges</code>, <code>population_unit</code>, <code>spec</code>, <code>level</code>, <code>waivable</code>, <code>options</code>, <code>types</code> and
+<code>actions</code>. <code>export</code> returns <code>record_count</code>, <code>types</code>, <code>type_roles</code>, <code>read</code> and <code>records</code>, each with <code>id</code>, <code>type</code>,
+<code>path</code>, <code>header</code>, <code>title</code>, <code>status</code>, <code>state</code>, <code>waiting_on</code>, <code>ready</code>, <code>parent</code>, <code>children</code>, <code>refers_to</code>,
+<code>referred_by</code> and more; this is the stable input the board is built from, and so can your own view be. Detail:
+<a href="../commands/#explain">command reference</a>.</p>
+<h3 id="26-the-ci-gate">26. The CI gate</h3>
+<p><strong>Setup.</strong> The composite action, pinned to a commit sha, with full history (drift reads it). The workflow needs
+<code>permissions: {contents: read, pull-requests: write}</code>, or the comment is skipped with a warning:</p>
+<pre><code class="language-yaml">- uses: actions/checkout@&lt;sha&gt;
+  with: {fetch-depth: 0}
+- uses: urzuahq/urzua/.github/actions/urzua-gate@&lt;sha&gt;
+  with:
+    version: v0.4.12
+    base-ref: ${{ github.base_ref }}
+    actors: true          # only for a repository that declares `authority`
+</code></pre>
+<p><strong>Show it.</strong> Open a pull request that breaks a record and one that moves an ADR to <code>Accepted</code>.</p>
+<p><strong>What you'll see.</strong> One summary comment headed "urzua gate", created and then updated in place, with the counts from
+<code>urzua check</code> and from <code>urzua check --base origin/&lt;base&gt;</code>, and an inline annotation per open finding. Both runs
+happen and both are reported before the verdict; waived findings are counted, not listed. A run that could not run
+fails the job and is shown as NOT RUN with its reason: a gate that did not run is never a pass. With <code>actors: true</code>
+the action writes the pull request's author and approvers to a file for <code>diff.decider-required</code>.</p>
+<p><strong>Say the limit.</strong> <code>diff.decider-required</code> checks the pull request's author or a current approver, whichever the
+authority table's declared <code>evidence</code> names (the author by default), against the gate's decider group. That is
+authorship or approval, not who actually decided; agents under the maintainer's token look like the maintainer. A distinct
+agent identity with <code>CODEOWNERS</code> and branch protection is not configured here. Detail: <a href="../ci/">CI</a>.</p>
+<h3 id="27-mcp-reading-the-records-without-a-shell">27. MCP: reading the records without a shell</h3>
+<p><strong>Setup.</strong> Register the server in your agent's configuration; <code>urzua harness install</code> does not write it:</p>
+<pre><code class="language-json">{ &quot;mcpServers&quot;: { &quot;urzua&quot;: { &quot;command&quot;: &quot;urzua&quot;, &quot;args&quot;: [&quot;mcp&quot;] } } }
+</code></pre>
+<p>or <code>claude mcp add urzua -- urzua mcp</code>.</p>
+<p><strong>Show it.</strong> Prompt: "Which ADRs were already rejected or superseded? Read why, so we stop proposing them again."
+The agent calls <code>urzua_list_records</code> with <code>{"type": "adr", "status": ["Rejected", "Superseded"]}</code>, then
+<code>urzua_show_record</code> with one of the ids. Then: "Which decisions govern <code>src/lib.rs</code>?", which calls
+<code>urzua_get_findings_for_path</code>.</p>
+<p><strong>What you'll see.</strong> Five tools, all advertised read-only: <code>urzua_check</code>, <code>urzua_list_records</code>,
+<code>urzua_show_record</code>, <code>urzua_get_findings_for_path</code>, <code>urzua_get_graph</code>. Each returns the report its command prints,
+as <code>structuredContent</code> and as one text block. A superseded record's <code>edges</code> name the record that replaced it. No
+tool writes, it listens on no port (stdin and stdout only), and the status names are your own: the server knows
+none. Detail: <a href="../mcp/">the MCP server</a>.</p>
+</main>
+<footer class="site-footer">
+<span class="mode" aria-hidden="true">NORMAL</span>
+<span class="path">docs/urzua/use-cases/</span>
+<span class="end"><span>urzuahq</span><nav aria-label="Footer"><a href="../../../blog/">Blog</a><a href="../../../start/">Start</a><a href="../../../docs/">Docs</a><a href="https://github.com/urzuahq">GitHub</a></nav></span>
+</footer>
+<script defer src="../../../assets/vendor/prism/prism-core.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-bash.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-yaml.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-json.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-toml.min.js"></script>
+<script defer src="../../../assets/code.js"></script>
+</body>
+</html>

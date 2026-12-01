@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urzua user documentation · urzua v0.4.19 docs · urzuahq</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<header class="site-header"><div class="bar">
+<a class="brand" href="../../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/lockup-dark.svg"><img src="../../assets/lockup-light.svg" alt="urzua" width="142" height="28"></picture></a>
+<nav aria-label="Main"><a href="../../blog/">blog/</a><a href="../../start/">start/</a><a href="../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="wrap docs">
+<div class="kicker">docs / urzua v0.4.19</div>
+<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.4.19/docs/reference">urzua's docs at v0.4.19</a>. Edit them there, not here.</p>
+<h1 id="urzua-user-documentation">Urzua user documentation</h1>
+<p>These pages are for people who run <code>urzua</code> on their own repository. They describe the tool as it is
+on the <code>main</code> branch of this repository. Every command, flag, config key and output field named here
+exists in that code; when a page says a feature is not available yet, it is not.</p>
+<p>Read them in this order the first time:</p>
+<table>
+<thead>
+<tr>
+<th>Page</th>
+<th>What it covers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="use-cases/">Use cases: a demo script</a></td>
+<td>Numbered scenes, problem first, that show what urzua does and how it is secured and configured</td>
+</tr>
+<tr>
+<td><a href="install/">Install</a></td>
+<td>Getting a binary, and which release matches these pages</td>
+</tr>
+<tr>
+<td><a href="adopt/">Adopt an existing corpus</a></td>
+<td><code>init</code>, the first <code>check</code>, and the first week of using urzua</td>
+</tr>
+<tr>
+<td><a href="record-model/">The record model</a></td>
+<td>Record types, headers, statuses, relations and evidence</td>
+</tr>
+<tr>
+<td><a href="config/">The config file</a></td>
+<td>Every key of <code>.urzua/config.yaml</code></td>
+</tr>
+<tr>
+<td><a href="checklist/">A checklist whose state is computed</a></td>
+<td>Declaring a type whose acceptance items name their evidence, with a tested configuration and record</td>
+</tr>
+<tr>
+<td><a href="check/"><code>check</code> and its JSON output</a></td>
+<td><code>check</code>, <code>check --base</code>, exit codes and every output field</td>
+</tr>
+<tr>
+<td><a href="commands/">Command reference</a></td>
+<td>Every command and flag</td>
+</tr>
+<tr>
+<td><a href="describe/"><code>describe</code></a></td>
+<td>The commands, arguments, environment and configuration as one JSON object, for an agent</td>
+</tr>
+<tr>
+<td><a href="waivers-and-drift/">Waivers and drift</a></td>
+<td>Reviewed exceptions, evidence pins, <code>fix</code>, <code>reverify</code></td>
+</tr>
+<tr>
+<td><a href="ci/">CI</a></td>
+<td>The gate action and the stale-pin step</td>
+</tr>
+<tr>
+<td><a href="agent-harness/">The agent harness</a></td>
+<td>Hooks that make an AI agent's edits go through urzua</td>
+</tr>
+<tr>
+<td><a href="mcp/">The MCP server</a></td>
+<td><code>urzua mcp</code>: a read-only server that lets an agent read records, findings and relations</td>
+</tr>
+</tbody>
+</table>
+<p>Two things to know before you start:</p>
+<ul>
+<li><strong>Every command prints one JSON object on stdout, and nothing else.</strong> There is no human-readable
+  mode. Prompts, notices and progress go to stderr. Pipe stdout to <code>jq</code> or to your own program.</li>
+<li><strong>Nothing runs unless you declare it.</strong> A rule that is not named under <code>rules</code> in the config does
+  not run, and <code>check</code> lists it as <code>not-enabled</code>. <code>init</code> writes a starter config so you begin with a
+  working set.</li>
+</ul>
+<p>For the design reasoning behind a behaviour, see the decision records in <a href="https://github.com/urzuahq/urzua/tree/v0.4.19/docs/adr/"><code>../adr/</code></a> and the
+build-level specifications in <a href="https://github.com/urzuahq/urzua/tree/v0.4.19/docs/specs/"><code>../specs/</code></a>. Those are written for the people building
+urzua; these pages are written for the people using it. For what changed in each release, see
+<a href="https://github.com/urzuahq/urzua/blob/v0.4.19/CHANGELOG.md"><code>CHANGELOG.md</code></a>.</p>
+</main>
+<footer class="site-footer">
+<span class="mode" aria-hidden="true">NORMAL</span>
+<span class="path">docs/urzua/</span>
+<span class="end"><span>urzuahq</span><nav aria-label="Footer"><a href="../../blog/">Blog</a><a href="../../start/">Start</a><a href="../../docs/">Docs</a><a href="https://github.com/urzuahq">GitHub</a></nav></span>
+</footer>
+<script defer src="../../assets/vendor/prism/prism-core.min.js"></script>
+<script defer src="../../assets/vendor/prism/prism-bash.min.js"></script>
+<script defer src="../../assets/vendor/prism/prism-yaml.min.js"></script>
+<script defer src="../../assets/vendor/prism/prism-json.min.js"></script>
+<script defer src="../../assets/vendor/prism/prism-toml.min.js"></script>
+<script defer src="../../assets/code.js"></script>
+</body>
+</html>

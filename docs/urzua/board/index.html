@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The board · urzua v0.4.19 docs · urzuahq</title>
+<link rel="icon" href="../../../assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body>
+<header class="site-header"><div class="bar">
+<a class="brand" href="../../../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/lockup-dark.svg"><img src="../../../assets/lockup-light.svg" alt="urzua" width="142" height="28"></picture></a>
+<nav aria-label="Main"><a href="../../../blog/">blog/</a><a href="../../../start/">start/</a><a href="../../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="wrap docs">
+<div class="kicker">docs / urzua v0.4.19</div>
+<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.4.19/docs/reference">urzua's docs at v0.4.19</a>. Edit them there, not here.</p>
+<h1 id="the-board">The board</h1>
+<p><code>urzua board</code> shows every record in one page, for a person. Every other command prints JSON for an agent and
+keeps doing so; this one writes a file or answers a request, and its stdout is still JSON.</p>
+<pre><code class="language-sh">urzua board
+urzua board --out board.html
+urzua board --prompt
+</code></pre>
+<p>The first writes <code>.urzua/cache/board.html</code> (derived state, ignored by git); the second the path you name. Either
+prints <code>status</code>, <code>file</code>, <code>bytes</code>, <code>record_count</code>, <code>read</code> and any <code>notices</code> (see <em>About this board</em> below). The file is one complete HTML document: its style and
+script are inline, it makes no network request of any kind, and its <code>Content-Security-Policy</code> allows nothing but
+those two inline blocks, by hash, and the page's own icon as a <code>data:</code> address. Open it from disk. The third prints <code>status</code> and <code>prompt</code> and writes no file; see
+<em>Build your own view</em>.</p>
+<p>The board is the plain default view, laid out only from the configuration: it works with any record types, statuses and workflow, and has no opinion about
+them. Anything richer is built from <a href="../commands/#export"><code>urzua export --format json</code></a>, which is the stable input for a custom view.</p>
+<h2 id="serving-it">Serving it</h2>
+<pre><code class="language-sh">urzua board --serve --port 8787
+</code></pre>
+<p>It prints one JSON line (<code>{"status": "ok", "listening": "http://127.0.0.1:8787/", "address": ..., "port": ...}</code>) when
+it is listening, then runs in the foreground until interrupted. Without <code>--port</code> it takes a free port and says which.</p>
+<ul>
+<li>It listens on 127.0.0.1 only and answers <code>GET</code> only. Any other method gets <code>405</code>, any path but <code>/</code>, <code>/stamp</code>, <code>/check</code> and
+  <code>/record/&lt;id&gt;</code> <code>404</code>, a request line or head that is too long <code>400</code>. It serves no file from disk. Each connection is handled on
+  its own thread, up to 32 at once; past that the answer is <code>503</code> at once, and a client that has not sent its request head
+  in 2 seconds is dropped, so idle clients cannot starve anyone.</li>
+<li>The page and the export behind it are cached against the <code>/stamp</code> digest: an unchanged repository answers <code>/</code> from
+  memory, and a change to a record file or the configuration makes the next request rebuild it. <code>/record/&lt;id&gt;</code> reads that
+  one record's text without building the page. Every response carries <code>Cache-Control: no-store</code>.</li>
+<li><code>/check</code> runs one <code>urzua check</code> at a time. A request that arrives while a run is in flight waits for that run's result, the
+  result is kept until the digest changes, and no <code>/check</code> run delays <code>/</code> or <code>/stamp</code>.</li>
+<li>It does not check the <code>Host</code> header by default, since a proxy presents its own name; every address in the page is relative.
+  With <code>--allowed-host &lt;name&gt;</code> (repeatable) a request whose <code>Host</code> is none of those names, <code>localhost</code> or <code>127.0.0.1</code> (any
+  port) is answered <code>403</code>. Use it whenever the address is reached through a proxy with a known name.</li>
+<li>It writes nothing, and no path changes anything: every one is a read. No <code>Access-Control-Allow-Origin</code> is sent, so an
+  ordinary cross-origin page cannot read its responses. What is left without <code>--allowed-host</code>: while the server runs, a web
+  page the person visits that rebinds its own name to the local address can read the board and every record's text, because
+  the server answers whatever <code>Host</code> it is given. The address is local only: to reach it from another device, put a proxy in
+  front of the port.</li>
+<li>Interrupt it (Ctrl-C) or stop it (<code>SIGTERM</code>) to end it. It holds no state, so there is nothing to flush, and the
+  process ends by the signal's default action rather than by exiting 0 (the standard library installs no handler, and
+  this crate forbids unsafe code). A service manager treats <code>SIGTERM</code> as a clean stop of a service it asked to stop.</li>
+</ul>
+<p>As a user service, in <code>~/.config/systemd/user/urzua-board.service</code>, with the repository as the working directory:</p>
+<pre><code class="language-text">[Service]
+WorkingDirectory=%h/code/your-repository
+ExecStart=/usr/local/bin/urzua board --serve --port 8787
+</code></pre>
+<p>Then <code>systemctl --user enable --now urzua-board</code>.</p>
+<p>A served page updates itself. Every 15 seconds while its tab is visible (and once when it becomes visible again) it asks
+<code>GET /stamp</code>, which answers the commit, the branch and a digest of every record file's and the configuration's path, size and
+modification time without reading a record (about 35 ms on this repository's 729). When the digest differs it fetches <code>/</code> and
+swaps the content in place, keeping the search text, the state filter, the open rows and the scroll position. The top bar shows
+<em>updated N s ago</em> (the exact time in its tooltip) and a <em>Refresh</em> button; if a request fails the page keeps its content and says
+<em>not updating: last read &lt;time&gt;</em> until one succeeds. A static file does not update: it says when it was generated.</p>
+<p>On this repository's 729 records in a release build, <code>/</code> takes 1.7 s the first time and 0.04 s from the cache, <code>/record/&lt;id&gt;</code> 0.18 s cold and 0.04 s warm, and <code>/stamp</code> about 0.035 s; most of the page's build is judging the checklist items. <code>urzua check</code> takes ten times as long, so the served page does not run it:
+it links <code>GET /check</code>, which computes the summary for that request and says when it did and how long it took.
+The file <code>urzua board</code> writes carries the summary, computed when it was written.</p>
+<h2 id="what-the-page-shows">What the page shows</h2>
+<p>A small web application in one file, in a system font stack: no framework, no web font, no external asset.</p>
+<ul>
+<li><strong>Top bar</strong> (stays in view as the page scrolls): the urzua mark and name, a search box over id and title, where the records were read from
+  in monospace (branch, short commit, and that the page shows the working tree, with a note when a record file has uncommitted changes and,
+  separately, when the configuration file has: the configuration changes what the page shows even when no record did; the key is <code>null</code> in the
+  export when the file cannot be placed inside the repository), when, and the actions: <em>Build your own view</em>, <em>About this board</em> (the <em>i</em> button)
+  and a light/dark switch. A served page shows <em>updated N s ago</em> (the exact time in its tooltip) and a <em>Refresh</em> button; a file says when it was
+  generated. Under 460 px the bar is the mark, the search and the actions on one line and the read stamp on the lines below; nothing is dropped.</li>
+<li><strong>Tabs</strong> under the top bar: All, Needs you, Under way, Ready, and the states records are in, each with the number of records it selects, in a row that scrolls sideways
+  on a phone without a scrollbar. From 1000 px a <strong>sidebar</strong> repeats the views and lists one entry for every record type the configuration declares, with its
+  record count, none of them special; choosing one filters the page to it and the current choice is marked. Choosing a view or a type, and the search, narrow
+  the page to the matching rows (a view with no match says <em>No record matches.</em>); <em>All</em> with an empty search shows the sections again.</li>
+<li><strong>Sections</strong> are cards with a title and a count. A section with nothing in it is its title and one muted sentence, not an empty card.</li>
+<li><strong>Keys</strong>: <code>/</code> focuses the search and <code>Esc</code> clears it (and closes an open panel).</li>
+<li><strong>Record details</strong>: on a screen of 1000 px or more a row's <em>details</em> open in a panel on the right and the row stays in view and marked; below that the details open inside the row. The
+  address <code>#r-&lt;id&gt;</code> (the anchor of every in-page link) scrolls to a row, opens the folds above it and, on a wide screen, its panel; <code>GET /record/&lt;id&gt;</code> is unchanged.</li>
+<li><strong>Light and dark</strong> follow the viewer's setting. The switch in the top bar overrides it and remembers the choice in the browser's local storage; where that storage is unavailable
+  the switch still works for the page's life and nothing is remembered.</li>
+<li><strong>Footer</strong>: the version, and links to <em>About this board</em> and <em>Build your own view</em>.</li>
+</ul>
+<p>Under the tabs, one line from <code>urzua check</code> (its status and the unwaived errors, warnings and infos) in the file; a served page links <code>/check</code>
+for it instead.</p>
+<p>The only colour on a row is the dot for its state. The page's one accent is blue: the active tab, the focus ring, links and the primary button. The mark is five squares in a U
+(blue, green, yellow, orange, red); the page uses it as its logo and its icon and nowhere else, and yellow is never text. Text meets WCAG AA contrast in both themes.</p>
+<p>Every record is one row: its id, its title (one line cut with an ellipsis, wrapped to up to three lines at phone width), and at the right small muted
+text: an optional detail, a dot for its state, and its status exactly as written. The dot is the only colour on a row:
+finished green, under way amber, ready blue, dropped red, open or not started a hollow ring; each state is also a word, in the
+dot's tooltip, in the filter labels and in the status beside it. The details, in the order they give way for room, are
+<em>waits on</em> ids (amber, as in-page links), a chip for each field the type gives declared values (<code>field_values</code>),
+the checklist count (<code>2/3</code>), how many records refer to it, and a parent's <em>N of M done</em> (and <em>disagrees</em> where its status
+and its children's do not agree). Below 460 px nothing is dropped: the title wraps to up to three lines and the details, the dot and the status move to a line under it. A parent's row, and its triangle, opens and closes its children only. A record's own detail is a second, separate
+disclosure at the right of the row (the word <em>details</em>, or › on a phone), closed until asked for, for a parent and a leaf
+alike, and it works without script: its reference fields as links, what refers to it, its checklist items, what it
+waits on in full, its text (a link to it on a served page) and, when the configuration declares an <code>export.link_prefix</code>, a link to the record's file (the export's <code>link</code>, opened in a new tab). Nothing on the page shows a record's text until that
+record's own detail is opened.</p>
+<p>In this order:</p>
+<ol>
+<li><strong>Needs you</strong>: records whose current status has a declared transition (<code>statuses.transitions</code>) to a status that an
+   <code>authority.gates</code> entry for their type names, as <em>From → To</em> with the group as a chip. A type with a gate and no
+   declared transitions lists nothing, and a line says its next move cannot be read.</li>
+<li><strong>Under way</strong>, then <strong>Ready</strong>: short lists of links. <em>Needs you</em>, <em>Under way</em> and <em>Ready</em> each show eight rows, then one muted <em>N more</em> row that opens in place. <em>Ready</em> lists leaves only: a parent that has not begun is <code>ready</code> in the export, but the board shows it in Work with its count, and the <em>Ready</em> count in the filter is the same leaves. A record under way is never ready, so no record is in both lists. Each row also says what the record waits on and, where it is not drawn inside its parent's row, what it is part of. A section with no row says so in one sentence. Which types declare
+a <code>statuses.progress</code> is in <em>About this board</em>, not here.</li>
+<li><strong>Work</strong>: the records of the types in <code>roadmap.work_types</code> (every type when it is absent). Where a type declares a
+   <a href="../config/#containment-part_of"><code>part_of</code> field</a> they are a tree: a parent is a raised row with a disclosure triangle,
+   its children are indented 18 px a level, and a parent's children list starts open only when a child is under way, ready or waiting. A
+   parent's finished and dropped children are one muted row that opens in place and names what it hides: <em>N finished, collapsed: ids (+N more past five); N records under them</em>. Records with
+   no parent are a list of their own; a record whose parent is shown elsewhere (finished, dropped, of another kind or
+   unreadable) is another. Finished and dropped work whose parent is not in the tree is a last list. Without containment,
+   work is one list per type.</li>
+<li><strong>One list per other type</strong>, labelled with the type's name as the configuration declares it. A type with more than ten
+   records folds its finished and dropped ones under a count.</li>
+<li><strong>Headers that could not be read</strong>, with their text; their state and links are unknown.</li>
+</ol>
+<p>A containment field and the field a record states its waits through appear once, as <em>part of</em> and <em>waits on</em>, not
+again among the reference fields.</p>
+<p>The state comes only from what the configuration declares. A type that declares no <code>statuses.progress</code> cannot say work
+has begun, so its records that are neither finished nor dropped are <em>open</em>. <em>Not started</em> is used only for a type that declares a progress
+set, for a status outside it. A parent that <em>disagrees</em> is the one <code>check</code> reports, when the repository enables <code>status.children-agreement</code> (<a href="../config/#containment-part_of">config</a>), so the same finding can fail a build instead of waiting to be seen on the page. Nothing is left off the page: its rows number as many as <code>urzua export</code> returns records.</p>
+<h2 id="about-this-board">About this board</h2>
+<p>A panel (the <em>i</em> button, or <em>About this board</em> in the footer) says in plain sentences how each part of the page follows from the configuration, so
+nothing on the board has to be taken on trust: which declaration makes the tree (<code>part_of</code>), what <em>under way</em> is (<code>statuses.progress</code>), what makes a record
+appear under <em>Needs you</em> (<code>statuses.transitions</code> and an <code>authority.gates</code> entry), what <em>ready</em> means (<code>roadmap.pairs</code>, <code>roadmap.work_types</code>), and then, for every
+type, what this repository's configuration does and does not declare: whether it is a work type, whether it declares a progress set, where its tree comes from, what it
+waits through, which gate reserves a move for which group.</p>
+<p>A type that declares statuses beyond its <code>initial</code>, <code>success</code> and <code>failure</code> ones (a type with only those has nothing to declare, and a type that declares no <code>initial</code> is never named:
+without it the board cannot tell a start status from an in-between one, so it does not guess) but no <code>statuses.progress</code> is told so there, with
+those statuses: until a progress set is declared they show as open and a parent's state cannot disagree with its children. The same fact is a <code>notice</code> (<code>board.progress</code>, with the <code>type</code> and its
+<code>statuses</code>) in the JSON <code>urzua board</code> prints when it writes a file.</p>
+<h2 id="build-your-own-view">Build your own view</h2>
+<p>The board is deliberately plain. To see the records another way, the <em>Build your own view</em> button (top bar and footer) opens a panel with a prompt to paste into a coding agent, and a <em>Copy</em> button
+(the clipboard where the browser allows it, otherwise the text selected for copying). <code>urzua board --prompt</code> prints the same text without the page:</p>
+<pre><code class="language-sh">urzua board --prompt
+</code></pre>
+<p>It prints <code>status</code> and <code>prompt</code>, and writes nothing. The prompt is written from this repository's configuration, not fixed: it says to run <code>urzua export --format json</code> and names <code>--no-text</code>,
+<code>--no-raw-text</code> and <code>--no-checklist-items</code>; lists the top-level keys and the keys of each record that the export carries; lists the record types the configuration declares, each with its
+directory, its fields, the values it gives a field and its statuses (<code>initial</code>, <code>success</code>, <code>failure</code>, <code>progress</code>); says that <code>urzua board</code> is the plain default and the export is the stable input;
+and ends with the line <em>Build me a view that ...</em> for the person to finish. A test holds the key lists to a real export, both ways, so they cannot drift from it.</p>
+<p>The search, the tabs, the sidebar, the panels and the theme switch are a small inline script; with script disabled the page reads the same, without them (<em>About this board</em> and <em>Build your own view</em> are then the last two cards on the page).
+It is readable at 360 px wide, with no sideways scroll.</p>
+<h2 id="where-the-page-reads-from">Where the page reads from</h2>
+<p>The page is a template over <a href="../commands/#export"><code>urzua export --format json</code></a>: its states, waits, tree, counts,
+references and read stamp are keys of the export, computed once. It reads the configuration's declarations and no
+name: no type, status or workflow word is in it. A repository that wants a different view builds it from the
+export, and gets the same answers the page shows.</p>
+<h2 id="size">Size</h2>
+<p>Everything from a record that reaches the page is HTML-escaped; a record's text is shown as text, not rendered, and
+the only address a page carries is a record's <code>link</code>, built from the configuration's <code>export.link_prefix</code> and the record's path (percent-encoded), never from a record's content. A repository whose records hold more than 2 MiB of text between them gets
+a page without the text and the checklist items: a served page links each record's text at <code>record/&lt;id&gt;</code> (plain text), and a file says that
+the text is left out. This repository's records (about 730) make a page of about 0.8 megabyte; the page's own frame (style, script, panels) is about 22 KB of that.</p>
+</main>
+<footer class="site-footer">
+<span class="mode" aria-hidden="true">NORMAL</span>
+<span class="path">docs/urzua/board/</span>
+<span class="end"><span>urzuahq</span><nav aria-label="Footer"><a href="../../../blog/">Blog</a><a href="../../../start/">Start</a><a href="../../../docs/">Docs</a><a href="https://github.com/urzuahq">GitHub</a></nav></span>
+</footer>
+<script defer src="../../../assets/vendor/prism/prism-core.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-bash.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-yaml.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-json.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-toml.min.js"></script>
+<script defer src="../../../assets/code.js"></script>
+</body>
+</html>

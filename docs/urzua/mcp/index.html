@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The MCP server · urzua v0.4.19 docs · urzuahq</title>
+<link rel="icon" href="../../../assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body>
+<header class="site-header"><div class="bar">
+<a class="brand" href="../../../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/lockup-dark.svg"><img src="../../../assets/lockup-light.svg" alt="urzua" width="142" height="28"></picture></a>
+<nav aria-label="Main"><a href="../../../blog/">blog/</a><a href="../../../start/">start/</a><a href="../../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="wrap docs">
+<div class="kicker">docs / urzua v0.4.19</div>
+<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.4.19/docs/reference">urzua's docs at v0.4.19</a>. Edit them there, not here.</p>
+<h1 id="the-mcp-server">The MCP server</h1>
+<p><code>urzua mcp</code> is a read-only <a href="https://modelcontextprotocol.io">Model Context Protocol</a> server. It lets an
+AI agent read your records, findings and relations without a shell. It is a transport, not a new
+capability: every tool returns the report that the matching command already prints. It has no tool that
+writes, and nothing in it can change your repository.</p>
+<h2 id="register-it">Register it</h2>
+<p>Registration is your act, in a file you own. <code>urzua harness install</code> does not write MCP configuration.
+For a client that reads a <code>.mcp.json</code> in the project root:</p>
+<pre><code class="language-json">{ &quot;mcpServers&quot;: { &quot;urzua&quot;: { &quot;command&quot;: &quot;urzua&quot;, &quot;args&quot;: [&quot;mcp&quot;] } } }
+</code></pre>
+<p>Or, with Claude Code, <code>claude mcp add urzua -- urzua mcp</code>. Keep the server name <code>urzua</code>: the editor
+hook of <a href="../agent-harness/">the agent harness</a> reads an MCP call by its tool name, <code>mcp__urzua__&lt;tool&gt;</code>,
+and every tool below has a name it leaves alone.</p>
+<p>The server serves the repository that holds the directory it was started in. When your client starts
+servers somewhere else, pass the repository: <code>"args": ["mcp", "--root", "/path/to/repo"]</code>. It exits 2,
+with a JSON could-not-run on stderr and nothing on stdout, when it cannot read <code>.urzua/config.yaml</code>.
+<code>--as-of</code> is refused.</p>
+<h2 id="the-tools">The tools</h2>
+<p>Every tool is advertised read-only and takes only the arguments listed; an argument it does not
+declare is refused, never ignored. A result carries the report as <code>structuredContent</code> and the same JSON
+as one text block. A failure that <code>urzua</code> would report as could-not-run (an unreadable corpus, an unknown
+id, an unknown rule) is a result with <code>isError: true</code> and <code>"status": "not-run"</code>. So is a <code>urzua_check</code> report whose <code>status</code> is <code>not-run</code> because it established nothing (a <code>paths</code> entry that names no record): <code>isError</code> follows <code>status</code>, as the exit code 2 does on the command line. A report with findings is still <code>isError: false</code>; read <code>blocking</code> for whether the repository would fail its gate, which accounts for <code>fail_on</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Arguments</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>urzua_check</code></td>
+<td><code>paths</code>, <code>base</code>, <code>rules</code> (all optional)</td>
+<td>The <code>check</code> report: findings, scope and rules run. <code>paths</code> stay inside the repository. See <a href="../check/"><code>check</code></a>.</td>
+</tr>
+<tr>
+<td><code>urzua_list_records</code></td>
+<td><code>type</code>, <code>status</code> (a list), both optional</td>
+<td>Each matching record's id, type, path and header fields, without its text, with the keys <a href="../commands/#export"><code>export</code></a> derives (<code>title</code>, <code>fields</code>, <code>state</code>, <code>waiting_on</code>, <code>ready</code>, <code>parent</code>, <code>children</code>, <code>refers_to</code>, <code>referred_by</code>), computed over the whole corpus before the filter. A filter that matches nothing is a notice. It carries no <code>roadmap</code> block: that spans the whole corpus whatever the filter, and is <a href="../commands/#roadmap"><code>urzua roadmap</code></a>'s.</td>
+</tr>
+<tr>
+<td><code>urzua_show_record</code></td>
+<td><code>id</code> (required, for example <code>ADR-23</code>)</td>
+<td>One record: header, sections and complete text, the same derived keys, and the relation edges that touch it, supersession included. An unknown id is an error result.</td>
+</tr>
+<tr>
+<td><code>urzua_get_findings_for_path</code></td>
+<td><code>path</code> (required)</td>
+<td>Which records govern a file, directory or glob: the report of <a href="../commands/#explain"><code>urzua explain</code></a>.</td>
+</tr>
+<tr>
+<td><code>urzua_get_graph</code></td>
+<td>none</td>
+<td>Every relation edge between records: the report of <a href="../commands/#graph"><code>urzua graph</code></a>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="what-was-already-rejected-or-superseded">What was already rejected or superseded</h3>
+<p>Ask for the decisions your corpus has turned down, then read why:</p>
+<ol>
+<li><code>urzua_list_records</code> with <code>{"type": "adr", "status": ["Rejected", "Superseded"]}</code>. The status names
+   are your own: the server knows none, so use the ones your config declares.</li>
+<li><code>urzua_show_record</code> with one of the ids. The reasons are the prose of its sections, returned as
+   written, and a superseded record's <code>edges</code> name the record that replaced it.</li>
+</ol>
+<h2 id="what-it-does-not-do">What it does not do</h2>
+<ul>
+<li>It writes nothing: no record, no working file, no git object or ref. There is no tool for <code>new</code>,
+  <code>fix --apply</code>, <code>index --apply</code>, <code>migrate</code>, <code>reverify</code>, <code>waive --apply</code> or the harness. (Reading a
+  repository can make git refresh its own index, and <code>urzua_check</code> with <code>base</code> can take <code>.git/index.lock</code> while it does: git rewrites the index when any tracked file's stat data is stale, not only for one written in the same instant. That is git's cache, not your files.)</li>
+<li>It listens on no port: stdin and stdout only. A request line is read up to 1 MiB.</li>
+<li>It serves tools only: no resources, prompts or sampling.</li>
+</ul>
+<p>The design is <code>ADR-99</code> and the contract is <code>SPEC-26</code>.</p>
+</main>
+<footer class="site-footer">
+<span class="mode" aria-hidden="true">NORMAL</span>
+<span class="path">docs/urzua/mcp/</span>
+<span class="end"><span>urzuahq</span><nav aria-label="Footer"><a href="../../../blog/">Blog</a><a href="../../../start/">Start</a><a href="../../../docs/">Docs</a><a href="https://github.com/urzuahq">GitHub</a></nav></span>
+</footer>
+<script defer src="../../../assets/vendor/prism/prism-core.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-bash.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-yaml.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-json.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-toml.min.js"></script>
+<script defer src="../../../assets/code.js"></script>
+</body>
+</html>

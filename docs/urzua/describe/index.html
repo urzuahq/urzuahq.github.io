@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>urzua describe · urzua v0.4.19 docs · urzuahq</title>
+<link rel="icon" href="../../../assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body>
+<header class="site-header"><div class="bar">
+<a class="brand" href="../../../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/lockup-dark.svg"><img src="../../../assets/lockup-light.svg" alt="urzua" width="142" height="28"></picture></a>
+<nav aria-label="Main"><a href="../../../blog/">blog/</a><a href="../../../start/">start/</a><a href="../../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="wrap docs">
+<div class="kicker">docs / urzua v0.4.19</div>
+<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.4.19/docs/reference">urzua's docs at v0.4.19</a>. Edit them there, not here.</p>
+<h1 id="urzua-describe"><code>urzua describe</code></h1>
+<pre><code class="language-text">urzua describe
+</code></pre>
+<p><code>describe</code> prints one JSON object that says how to call urzua: every command, every argument each
+command takes, the environment variables and the configuration file urzua reads. An agent or a
+consuming gate reads it instead of <code>--help</code>. It follows the <code>describe</code> shape of the published agent
+CLI contract (its RFC-4, section 6) and validates against that contract's <code>describe.schema.json</code>.</p>
+<p>It is not a report: it has no <code>status</code> and no <code>next_action</code> keys, and it exits 0. If it cannot
+describe the command line it prints a <code>not-run</code> report and exits 2, like any other command. It reads
+no configuration and no records, so it answers in any directory.</p>
+<h2 id="top-level">Top level</h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td><code>urzua</code></td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>The binary's version, the same as <code>urzua --version</code> prints after the name.</td>
+</tr>
+<tr>
+<td><code>contract_version</code></td>
+<td>The contract version urzua conforms to: <code>1.0</code>. It moves to <code>1.1</code> once urzua meets every rule of 1.1 (<code>MILE-370</code>); the inputs below are printed already.</td>
+</tr>
+<tr>
+<td><code>system</code></td>
+<td><code>0</code>: urzua's own work is deterministic.</td>
+</tr>
+<tr>
+<td><code>args</code></td>
+<td><code>[]</code>. No option is accepted and honoured by every command, so each is declared on the commands that take it: <code>--as-of</code> on <code>check</code>, <code>audit</code>, <code>fix</code>, <code>reverify</code> and <code>waive</code>, and <code>--config</code> on every command but <code>rules</code>, <code>import</code>, <code>harness adapters</code>, <code>harness hook</code> and <code>harness record</code>, which never read it.</td>
+</tr>
+<tr>
+<td><code>env</code></td>
+<td><code>{name, means}</code> for each environment variable that changes what urzua does. <code>PATH</code> and <code>HOME</code> are not listed: urzua only uses them to find programs and the home directory.</td>
+</tr>
+<tr>
+<td><code>config</code></td>
+<td><code>[{"path": ".urzua/config.yaml", "format": "yaml"}]</code>. No schema is given; the configuration is validated by <code>urzua doctor</code> and on every load.</td>
+</tr>
+<tr>
+<td><code>log</code></td>
+<td><code>null</code>: urzua has no diagnostic log.</td>
+</tr>
+<tr>
+<td><code>commands</code></td>
+<td>One entry per command that runs, below.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="a-command">A command</h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>The full path, words separated by one space: <code>migrate ids</code>, <code>harness run edit</code>. A group such as <code>harness</code> is not listed, only the commands under it, and <code>describe</code> does not list itself.</td>
+</tr>
+<tr>
+<td><code>profile</code></td>
+<td><code>gate</code> for <code>check</code> and <code>audit</code>, whose reports carry <code>blocking</code>, <code>findings</code> and <code>examined</code>; <code>exempt</code> for a command that speaks a host's protocol; <code>base</code> for every other.</td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td><code>records</code>, on <code>check</code> and <code>audit</code>.</td>
+</tr>
+<tr>
+<td><code>safe</code></td>
+<td><code>true</code> only for a command that writes nothing whatever its arguments. A command whose <code>--apply</code> writes is not safe. A safe command that is slow with no arguments has a quick <code>example</code> where one exists; <code>audit</code> has none and runs every declared rule.</td>
+</tr>
+<tr>
+<td><code>scopes</code></td>
+<td><code>paths</code> for a command that takes record paths, <code>base-ref</code> for <code>check --base</code>.</td>
+</tr>
+<tr>
+<td><code>metrics</code></td>
+<td><code>files</code> for <code>check</code> and <code>audit</code>, the count in their <code>examined</code>.</td>
+</tr>
+<tr>
+<td><code>args</code></td>
+<td>Each argument: <code>name</code> (<code>--base</code>, or a positional's name), <code>kind</code> (<code>flag</code>, <code>option</code> or <code>positional</code>), <code>type</code> (<code>string</code>, <code>integer</code> or <code>path</code>; a flag has none), <code>required</code>, <code>repeatable</code>, <code>means</code>, and where they apply <code>values</code>, <code>format</code> (<code>date</code> for <code>YYYY-MM-DD</code>), <code>conflicts_with</code>, <code>requires</code> and <code>after_separator</code>.</td>
+</tr>
+<tr>
+<td><code>stdin</code></td>
+<td><code>null</code>, or <code>{format, means}</code> for a command that reads standard input: <code>check</code> and <code>fix</code> with <code>--stdin-path</code>, <code>init</code> on a terminal, and the exempt commands except <code>hooks run</code>, which reads none and has <code>stdin</code> <code>null</code>.</td>
+</tr>
+<tr>
+<td><code>example</code></td>
+<td>For a safe command that needs arguments to do real work, the arguments of one quick run, where one exists: <code>migrate schema</code> is safe and needs <code>--field</code>, but has none, since any field would name a record field the engine never hardcodes (<a href="https://github.com/urzuahq/urzua/blob/v0.4.19/docs/adr/ADR-108-urzua-describe-states-each-command-s-inputs-from-the-clap-definitions-and-a-per-command-table-at-contract-version-1-0-until-every-1-1-piece-ships.md">ADR-108</a>).</td>
+</tr>
+<tr>
+<td><code>protocol</code></td>
+<td>On an exempt command: <code>mcp</code> (<code>urzua mcp</code>), <code>harness-hook</code> (<code>harness hook</code>), <code>harness-run</code> (each <code>harness run</code> event, a neutral request on stdin and a verdict on stdout) and <code>git-hook</code> (<code>hooks run</code>). A reader that does not know the word does not call the command.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="how-it-is-kept-true">How it is kept true</h2>
+<p>Every argument is read from the same definitions that parse the command line, so a flag cannot be
+added without appearing here. What the parser cannot know, a command's profile, whether it is safe,
+what it reads on stdin and its example, is stated once per command, and a command added without that
+entry makes <code>describe</code> fail its tests (and print <code>not-run</code> if it ever shipped). The tests also fail
+when an argument has no help text to use as its <code>means</code>, and when the source reads an <code>URZUA_</code>
+variable that <code>env</code> does not list.</p>
+<p><code>conflicts_with</code> and <code>requires</code> include the relations a command refuses in its own code, not only
+those declared to the parser: <code>check --stdin-path</code> conflicts with <code>paths</code> and <code>--base</code>, <code>fix --force</code>
+requires <code>--apply</code>, <code>--as-of</code> conflicts with <code>--apply</code>. A test runs each declared pair and expects it
+refused. A rule of the form "needs one of two" (<code>fix --apply</code> needs <code>--ids</code> or <code>--force</code>) or "required
+unless another is given" (<code>explain &lt;path&gt;</code>) has no field in the contract: it is stated in the
+argument's <code>means</code>, and the argument is declared with the weaker reading (<code>required: false</code>, no
+<code>requires</code>).</p>
+</main>
+<footer class="site-footer">
+<span class="mode" aria-hidden="true">NORMAL</span>
+<span class="path">docs/urzua/describe/</span>
+<span class="end"><span>urzuahq</span><nav aria-label="Footer"><a href="../../../blog/">Blog</a><a href="../../../start/">Start</a><a href="../../../docs/">Docs</a><a href="https://github.com/urzuahq">GitHub</a></nav></span>
+</footer>
+<script defer src="../../../assets/vendor/prism/prism-core.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-bash.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-yaml.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-json.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-toml.min.js"></script>
+<script defer src="../../../assets/code.js"></script>
+</body>
+</html>

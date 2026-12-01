@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The record model · urzua v0.4.19 docs · urzuahq</title>
+<link rel="icon" href="../../../assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body>
+<header class="site-header"><div class="bar">
+<a class="brand" href="../../../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/lockup-dark.svg"><img src="../../../assets/lockup-light.svg" alt="urzua" width="142" height="28"></picture></a>
+<nav aria-label="Main"><a href="../../../blog/">blog/</a><a href="../../../start/">start/</a><a href="../../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="wrap docs">
+<div class="kicker">docs / urzua v0.4.19</div>
+<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.4.19/docs/reference">urzua's docs at v0.4.19</a>. Edit them there, not here.</p>
+<h1 id="the-record-model">The record model</h1>
+<p>Urzua has no built-in idea of an ADR, an RFC or an incident review. A repository declares its record
+types in <a href="../config/"><code>.urzua/config.yaml</code></a>, and urzua validates, orders and repairs against that
+declaration. This page describes the parts a declaration is made of.</p>
+<h2 id="a-record">A record</h2>
+<p>A record is one markdown file in the directory its type declares (<code>dir</code>). It has:</p>
+<ul>
+<li><strong>A header</strong>: YAML frontmatter at the top of the file. Its keys are the record's fields.</li>
+<li><strong>A title</strong>: the first <code>#</code> heading.</li>
+<li><strong>Sections</strong>: <code>##</code> headings and the text under them.</li>
+<li><strong>Optionally a revision log</strong>: a table the tool appends to when it rewrites a field. See below.</li>
+</ul>
+<p>A record's directory must hold it directly. Records in nested directories belong to no type;
+<code>type.record-outside-declared-dir</code> reports them rather than ignoring them.</p>
+<h2 id="record-type">Record type</h2>
+<p>A type is a name (<code>adr</code>, <code>milestone</code>, <code>waiver</code>, ...) with a directory and a set of declarations about
+its records. The ones you will use most:</p>
+<table>
+<thead>
+<tr>
+<th>Declaration</th>
+<th>What it says</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dir</code>, <code>prefix</code></td>
+<td>Where records live; the id prefix (<code>ADR</code>) used in file names and when referring to a record (<code>ADR-12</code>).</td>
+</tr>
+<tr>
+<td><code>header_shape</code></td>
+<td><code>yaml-frontmatter</code> (the default) or <code>none</code> for records with no header block.</td>
+</tr>
+<tr>
+<td><code>required_fields</code></td>
+<td>Fields every record must carry with a real value.</td>
+</tr>
+<tr>
+<td><code>known_fields</code></td>
+<td>The complete set of fields a record may carry. A field outside it is reported.</td>
+</tr>
+<tr>
+<td><code>statuses</code></td>
+<td>The status vocabulary and its lifecycle.</td>
+</tr>
+<tr>
+<td><code>pointer_fields</code></td>
+<td>Fields whose value names another record; each is resolved.</td>
+</tr>
+<tr>
+<td><code>sections</code></td>
+<td>Headings every record must have, optionally with a required shape.</td>
+</tr>
+<tr>
+<td><code>revision_log</code></td>
+<td>How the revision log is found and what its columns are called.</td>
+</tr>
+</tbody>
+</table>
+<p>The full list, with every key, is in <a href="../config/">the config file</a>.</p>
+<h2 id="identity">Identity</h2>
+<p>A record is identified three ways, each for a different job:</p>
+<ul>
+<li><strong>The id</strong> is <code>PREFIX-N</code>, read from the file name. <code>ADR-12-use-postgres.md</code> is <code>ADR-12</code>. It is what
+  humans write in prose and in pointer fields. The default file name convention is
+  <code>TYPE-NNNN-slug.md</code>; a type can declare its own pattern with <code>identity</code>.</li>
+<li><strong>The display number</strong> is the number in the id.</li>
+<li><strong>The stable id</strong> is a ULID stored in the <code>Stable-Id</code> header field. It never changes, even if a
+  record is renamed or renumbered. <code>urzua new</code> writes one, and <code>urzua migrate ids</code> backfills them.</li>
+</ul>
+<h2 id="status-and-lifecycle">Status and lifecycle</h2>
+<p>A type may declare a status vocabulary:</p>
+<pre><code class="language-yaml">statuses:
+  values: [Proposed, Accepted, Rejected, Superseded]
+  success: [Accepted]            # statuses that count as a successful outcome
+  failure: [Rejected, Superseded]
+  initial: [Proposed]            # statuses a record may be filed in
+  transitions:
+    Proposed: [Accepted, Rejected]
+    Accepted: [Superseded]
+</code></pre>
+<p>With that declared, <code>status.undeclared-value</code> reports a status outside <code>values</code>,
+<code>status.transition-allowed</code> reports a move the table does not allow (judged against the base of a
+<code>check --base</code> run), and <code>status.unreachable-state</code> reports a declared value nothing can reach.
+<code>urzua new</code> starts a record at the first value of <code>values</code>.</p>
+<p>Statuses can also drive required fields: <code>require</code> and <code>forbid</code> name fields that must (or must not)
+be present once a record is in given statuses, such as a <code>Deciders</code> field required once a decision is
+<code>Accepted</code>.</p>
+<h2 id="relations-between-records">Relations between records</h2>
+<p>A field named in <code>pointer_fields</code> holds record ids, comma separated. <code>pointer.resolution</code> reports an
+id that matches no record. <code>Supersedes</code> and <code>Superseded-by</code> are checked for reciprocity by
+<code>relation.supersession-reciprocity</code> where the type declares them under <code>relation_fields</code>.</p>
+<p>The relationships form a graph. <code>urzua graph</code> prints every edge, each tagged <code>kind</code> (<code>pointer</code> or
+<code>narrative</code>) and <code>dangling</code>. Which fields count as edges is declared, so a different organization can
+point an incident review at a runbook as easily as an ADR at an RFC.</p>
+<p>A second kind of relation, <code>relation_pairs</code>, declares two fields as inverses of each other (for
+example <code>Depends-on</code> and <code>Blocks</code>), and can mark a pair as a sequencing relation, which <code>urzua
+roadmap</code> uses to order work.</p>
+<h2 id="evidence-embodiment-and-realized-by">Evidence: <code>Embodiment</code> and <code>Realized-by</code></h2>
+<p>A record can claim that something was built. Two fields carry the claim:</p>
+<ul>
+<li><strong><code>Realized-by</code></strong> lists what realizes the record, as <code>category:path</code> locators separated by commas:
+  <code>code:src/lib.rs, test:tests/db.rs</code>.</li>
+<li><strong><code>Embodiment</code></strong> states how far the claim goes (for example <code>Specified</code>, <code>Implemented</code>,
+  <code>Verified</code>, <code>Not started</code>).</li>
+</ul>
+<p><code>check</code> computes the state the locators support, by the strongest category present, and reports a
+record whose stated <code>Embodiment</code> disagrees. <code>urzua fix</code> rewrites the field to the computed value.
+A locator can be pinned to a content hash so that a change to the cited file is reported as drift.
+The vocabulary of states and which category lifts a record to which state is yours to declare under
+<code>embodiment</code>. See <a href="../waivers-and-drift/">waivers and drift</a>.</p>
+<h2 id="sections">Sections</h2>
+<p><code>sections</code> declares which headings a record needs (<code>required</code>), with optional aliases, nesting and a
+shape such as a table with a minimum number of rows. <code>section.required</code> and <code>section.shape</code> judge
+them. A section list in a milestone-style record can also carry per-item evidence; the config keys
+for that are under <code>statuses.delivery.items</code> in <a href="../config/">the config file</a>.</p>
+<h2 id="revision-log">Revision log</h2>
+<p>When urzua rewrites a field (<code>fix --apply</code>, <code>fix --rebaseline --apply</code>, <code>reverify --apply</code>) it
+appends a row to the record's revision log saying who, what and why, and classifies it. The log is a
+table found by a marker line (default <code>**Revision log**</code>) or a heading. A type whose log is
+<code>required</code> refuses a write on a record that has none, rather than writing somewhere it cannot be
+audited. A hand-written row needs a <code>Class</code> that is one of the declared classes (default
+<code>substantive</code> or <code>structural</code>); <code>revision-log.change-class-required</code> reports one without.</p>
+<h2 id="suppression-the-waiver-type">Suppression: the waiver type</h2>
+<p>One record type may declare <code>role: suppression</code>. Its records are waivers: reviewed exceptions to a
+rule for a path. See <a href="../waivers-and-drift/">waivers and drift</a>.</p>
+</main>
+<footer class="site-footer">
+<span class="mode" aria-hidden="true">NORMAL</span>
+<span class="path">docs/urzua/record-model/</span>
+<span class="end"><span>urzuahq</span><nav aria-label="Footer"><a href="../../../blog/">Blog</a><a href="../../../start/">Start</a><a href="../../../docs/">Docs</a><a href="https://github.com/urzuahq">GitHub</a></nav></span>
+</footer>
+<script defer src="../../../assets/vendor/prism/prism-core.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-bash.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-yaml.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-json.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-toml.min.js"></script>
+<script defer src="../../../assets/code.js"></script>
+</body>
+</html>
