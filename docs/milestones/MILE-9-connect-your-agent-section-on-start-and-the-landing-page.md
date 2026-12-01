@@ -1,7 +1,8 @@
 ---
 Stable-Id: 01M8RC789147G3T6G258YXXXZ3
-Status: Planned
+Status: Done
 Implements:
+Realized-by: code:start/index.html, code:scripts/check.sh
 ---
 # 9 — Connect your agent section on start/ and the landing page
 
@@ -24,3 +25,5 @@ The maintainer asked for it on 2026-11-29, relayed by central. The marks follow 
 > | Date | Change | Class |
 > |---|---|---|
 > | 2026-12-01 | Initial record. | **structural** |
+> | 2026-12-01 | Realized-by: PR #10 (0992585). Logos byte-identical to both kits and a planted quote fails make ci (PR 10 review). Status computed by `urzua fix --apply`. | **evidence** |
+> | 2026-12-01 | Tool-authored (by beauwilliams, identity: gh-verified, actor: agent): recomputed `Status` from `Realized-by computes to Implemented` -- stated `Planned` disagreed with the computed value `Done`. | **structural** |

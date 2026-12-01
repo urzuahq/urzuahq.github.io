@@ -1,7 +1,8 @@
 ---
 Stable-Id: 01M8MP7BTX17XKF15ZWHWGXQJ9
-Status: Planned
+Status: Done
 Implements:
+Realized-by: code:.garita/config.yaml
 ---
 # 4 — Protect urzua's and the harness's files in garita's config
 
@@ -29,3 +30,5 @@ These paths are guarded only by the default class today. A later broad match rul
 > | Date | Change | Class |
 > |---|---|---|
 > | 2026-11-29 | Initial record. | **structural** |
+> | 2026-12-01 | Realized-by: PR #8 (476a7d4). garita 0.3.0 risk with PR 8 as base: a milestone with AGENTS.md, .urzua/config.yaml or .claude/settings.json is guarded, not routine (PR 8 review). Status computed by `urzua fix --apply`. | **evidence** |
+> | 2026-12-01 | Tool-authored (by beauwilliams, identity: gh-verified, actor: agent): recomputed `Status` from `Realized-by computes to Implemented` -- stated `Planned` disagreed with the computed value `Done`. | **structural** |
