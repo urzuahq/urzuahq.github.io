@@ -1,0 +1,22 @@
+# Mirrors .garita/config.yaml: the maintainer reviews any change to a guarded
+# or protected path. The last matching line wins, so the routine paths carve
+# their owner out of the default, and the protected paths come last.
+*                     @beauwilliams
+
+/index.html
+/404.html
+/blog/
+/assets/
+/README.md
+/docs/milestones/
+
+/.github/             @beauwilliams
+/.garita/             @beauwilliams
+/.urzua/              @beauwilliams
+/.claude/             @beauwilliams
+/scripts/             @beauwilliams
+/Makefile             @beauwilliams
+/CLAUDE.md            @beauwilliams
+/AGENTS.md            @beauwilliams
+/assets/vendor/       @beauwilliams
+/assets/code.js       @beauwilliams
