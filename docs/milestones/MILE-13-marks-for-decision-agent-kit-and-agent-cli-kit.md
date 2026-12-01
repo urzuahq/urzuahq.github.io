@@ -1,8 +1,7 @@
 ---
 Stable-Id: 01M8RD13P7E3HE12B789A1F0FT
-Status: Done
+Status: Planned
 Implements:
-Realized-by: code:assets/decision-agent-kit/mark-light.svg, code:assets/agent-cli-kit/mark.svg, code:index.html
 ---
 # 13 — Marks for decision-agent-kit and agent-cli-kit
 
@@ -25,5 +24,4 @@ In this thread on 2026-12-01 the maintainer said "we should probably make logos 
 > | Date | Change | Class |
 > |---|---|---|
 > | 2026-12-01 | Initial record. | **structural** |
-> | 2026-12-01 | Realized-by: PR #17 (2ee65da), the maintainer's revised design. Status computed by `urzua fix --apply`. | **evidence** |
-> | 2026-12-01 | Tool-authored (by beauwilliams, identity: gh-verified, actor: agent): recomputed `Status` from `Realized-by computes to Implemented` -- stated `Planned` disagreed with the computed value `Done`. | **structural** |
+> | 2026-12-01 | Partly delivered by PR #17 (2ee65da): decision-agent-kit has light and dark marks and both cards show their marks. Remaining: agent-cli-kit has one theme-neutral mark.svg, not the light and dark pair this record asks for; awaiting the maintainer's call on whether one mark meets it. | **evidence** |
