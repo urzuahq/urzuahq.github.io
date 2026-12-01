@@ -1,4 +1,5 @@
-2d195970bccfc9faf0ca5e719fe74096855727006b7ffbf32710b246b117f8bb  assets/agent-cli-kit/mark.svg
+685c787a8990ccc616432c9676f68c748377b3491b88f91c141be0937d7c8c5f  assets/agent-cli-kit/mark-dark.svg
+2a1aa86dc7b71575038470e4cbc48767560afc60bd7a6182c5f9fdec122509c4  assets/agent-cli-kit/mark-light.svg
 1dc9ea93a1f417309b291f210ea0e24eb89abdbf244b69bd03c665354ebd6a30  assets/code.js
 f7366e2348a8a2e144478307ad4c372aab797fc17e2342055b29af56868ba2c0  assets/decision-agent-kit/mark-dark.svg
 302d2eda690900ecc5e6fa3c7141889e244656536310aa4e2671db8bbddc3530  assets/decision-agent-kit/mark-light.svg

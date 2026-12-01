@@ -1,7 +1,8 @@
 ---
 Stable-Id: 01M8RD13P7E3HE12B789A1F0FT
-Status: Planned
+Status: Done
 Implements:
+Realized-by: code:assets/decision-agent-kit/mark-light.svg, code:assets/decision-agent-kit/mark-dark.svg, code:assets/agent-cli-kit/mark-light.svg, code:assets/agent-cli-kit/mark-dark.svg, code:index.html
 ---
 # 13 — Marks for decision-agent-kit and agent-cli-kit
 
@@ -25,3 +26,5 @@ In this thread on 2026-12-01 the maintainer said "we should probably make logos 
 > |---|---|---|
 > | 2026-12-01 | Initial record. | **structural** |
 > | 2026-12-01 | Partly delivered by PR #17 (2ee65da): decision-agent-kit has light and dark marks and both cards show their marks. Remaining: agent-cli-kit has one theme-neutral mark.svg, not the light and dark pair this record asks for; awaiting the maintainer's call on whether one mark meets it. | **evidence** |
+> | 2026-12-01 | Realized-by: the agent-cli-kit light and dark pair, per status page decision 668 ("b: make light and dark"); the maintainer chose in this thread that the cursor cell is the ink cell. With PR #17 this delivers every item. | **evidence** |
+> | 2026-12-01 | Tool-authored (by beauwilliams, identity: gh-verified, actor: agent): recomputed `Status` from `Realized-by computes to Implemented` -- stated `Planned` disagreed with the computed value `Done`. | **structural** |
