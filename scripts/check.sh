@@ -161,6 +161,11 @@ for f in files:
 
 pages = sorted(os.path.normpath(os.path.join(d, f)) for d, ds, fs in os.walk(".") if ".git" not in d.split(os.sep) for f in fs if f.endswith(".html"))
 page_text = {}
+TEXT_BREAKS = {"p", "li", "dt", "dd", "h1", "h2", "h3", "h4", "h5", "h6", "td", "th", "tr", "div", "pre", "br", "blockquote", "section", "article", "figcaption"}
+QUOTES = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"'})
+
+def squash(parts):
+    return " ".join("".join(parts).translate(QUOTES).split())
 raw_csp = tree_csp = parsed = elements = attrs_seen = scripts = embeds = bases = foreign = 0
 internal = external = anchors = 0
 for page in pages:
@@ -173,7 +178,10 @@ for page in pages:
     parser = html5lib.HTMLParser(tree=html5lib.getTreeBuilder("etree"), namespaceHTMLElements=True)
     doc = parser.parse(text)
     parsed += 1
-    page_text[page] = " ".join("".join(doc.itertext()).split())
+    for el in doc.iter():
+        if isinstance(el.tag, str) and split(el.tag)[1] in TEXT_BREAKS:
+            el.tail = " " + (el.tail or "")
+    page_text[page] = squash(doc.itertext())
     problems += [f"{page}: HTML parse error {code} at line {line} col {col}" for (line, col), code, _ in parser.errors if code not in BENIGN_ERRORS]
     head = doc.find(f"{{{XHTML}}}head")
     kids = list(head) if head is not None else []
@@ -253,7 +261,7 @@ PROMPT, PROMPT_PAGE = "start/start.md", "start/index.html"
 prompt_md = re.sub(r"```.*?```", " ", open(PROMPT, encoding="utf-8").read(), flags=re.S)
 prompt_md = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", prompt_md)
 prompt_md = re.sub(r"^\s*(?:#+|[-*]|\d+\.)\s+", "", prompt_md, flags=re.M)
-prompt_md = " ".join(prompt_md.replace("`", "").replace("**", "").split())
+prompt_md = squash(re.sub(r"<(https?://[^>\s]+)>", r"\1", prompt_md).replace("`", "").replace("**", ""))
 quotable = [q for q in re.split(r"(?<=[.!?:])\s+", prompt_md) if len(q) >= 60]
 for page, body in page_text.items():
     if page != PROMPT_PAGE:
