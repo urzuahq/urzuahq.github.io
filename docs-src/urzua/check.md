@@ -1,0 +1,173 @@
+# `check` and its JSON output
+
+`urzua check` validates the records against the rules your config enables and reports what it found.
+It never writes.
+
+```sh
+urzua check                      # every tracked record
+urzua check docs/adr             # only the records below a directory
+urzua check docs/adr/ADR-3-x.md  # one file
+urzua check --base origin/main   # only what changed since the merge base with a ref
+```
+
+## What is examined
+
+By default `check` examines the records git tracks (and staged files) under the declared record
+directories. An untracked file is not examined; instead `check` adds an `info` notice named
+`discovery.untracked-skipped` that lists up to 20 of them. Run `git add` on a new record, or set
+`discovery.include_untracked: true` in the config, to have it examined before it is staged. A file
+you name directly on the command line is always examined.
+
+`check` needs a git repository with the history the config's rules read. Drift detection reads
+history, so a shallow checkout cannot detect drift; the CI gate refuses a shallow checkout for that
+reason (see [CI](ci.md)).
+
+## `check <path>`
+
+A run with a path and no `--base` examines only the records at those paths, and reads only the source
+files its source-reading rules need, so it is faster on a large repository. The three rules that read source comments,
+`embodiment.back-pointer-resolution`, `embodiment.back-pointer-decision-accepted` and
+`code.dangling-bug-reference`, judge the files under the requested paths, plus any other file whose
+`Implements:` or `Verifies:` comment cites a record in scope. The result is a whole-corpus run's
+findings restricted to those paths, plus the findings about the records in scope. A finding in a
+source file outside the paths is not listed under a scoped run.
+
+The files not judged are counted in each rule's `population` as `deferred_by_scope` (present only when
+non-zero), with one `info` notice per rule naming how many were not judged. A run with no path, and a
+`--base` run, read every file as before. Rules that declare `scope: changed` ([config](config.md#rules))
+are likewise counted as `deferred_by_scope` when there is no diff.
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | Ran, and nothing blocks. Findings below the `fail_on` threshold, `info` findings and waived findings do not block. |
+| 1 | Ran, and at least one unwaived finding is at or above the threshold. `"blocking": true`. |
+| 2 | Could not run: no config, an unparseable config, not a git repository, an unknown rule in `--rules`, a bad `--base`. The report has `"status": "not-run"` and an `error`. A run that read the repository and established nothing (a path argument that names no record, a `--rules` selection that no rule can answer) is `not-run` too, with a warning notice that says why in place of an `error`. |
+
+The threshold is `fail_on` in the config (`error` by default; `warning` makes unwaived warnings
+block too), and `--fail-on error|warning` overrides it for one run. The threshold moves the exit code and
+`blocking` with it and nothing else: `blocking` is `true` exactly when the run exits 1, so under
+`fail_on: warning` an unwaived warning gives `"blocking": true`, and the same run under `--fail-on error`
+gives `false` and exit 0.
+
+## `check --base <ref>`
+
+`--base` reports on only the records changed between the merge base of `<ref>` and `HEAD`, including
+staged and unstaged edits. It is what a pull request gate runs, so a legacy backlog never blocks a
+change that did not touch it.
+
+- **Dependents are included.** An unchanged record that refers to a changed or deleted one (names its
+  id, cites its evidence, or shares an evidence locator) is examined too, so deleting a target cannot
+  hide the dangling reference it leaves behind.
+- **References still resolve against the whole tracked corpus**, not just the changed files.
+- **A change to the config examines every record.** `scope.whole_corpus_reason` says so.
+- **An empty diff is `ok`**, with an info notice (subject `scope`) saying nothing was examined, not `not-run`.
+  So is a repository with no record yet whose declared record directories all exist (the state `urzua init`
+  leaves): `ok`, `files_examined: 0`, and an `empty-corpus` info notice.
+- **Diff rules only judge here.** Rules that compare a change with its base, such as
+  `status.transition-allowed`, `diff.source-requires-record` and `diff.decider-required`, are
+  `not-applicable` on a plain `check` and run on `--base`.
+- `--actors <file>` hands `diff.decider-required` the pull request's author and approvers as JSON
+  (`{"schema": 1, "pr_author": LOGIN, "approvers": [LOGIN, ...]}`). The CI gate writes this file;
+  urzua never fetches it. It cannot be combined with `--stdin-path`.
+
+## Other ways to scope a run
+
+- `--rules <id>[,<id>...]` runs only those declared rules. It narrows and never enables: an id the
+  config does not declare is an error (exit 2). The report names the filter in `rules_selected` and
+  omits the others from `rules_executed`.
+- `--stdin-path <path>` reads proposed content for one record from stdin and judges it without
+  writing. The path need not exist yet. It is what an editor hook calls. It cannot be combined with
+  paths or `--base`.
+- `--as-of YYYY-MM-DD` evaluates every date comparison (waiver expiry, claim age) as of that UTC
+  date, echoed in `as_of`.
+
+## The JSON report
+
+```json
+{
+  "status": "findings-present",
+  "as_of": {"date": "2026-11-13", "source": "clock"},
+  "files_examined": 2,
+  "examined": {"files": 2},
+  "records_read_by_any_rule": 2,
+  "rules_executed": [
+    {
+      "rule": "header.required-fields",
+      "population": {"unit": "field", "eligible": 6, "examined": 6, "out_of_scope": 0, "unreadable": 0},
+      "status": "ran"
+    },
+    {"rule": "pointer.resolution", "status": "not-enabled"}
+  ],
+  "rules_selected": null,
+  "scope": {
+    "source": "tracked-sweep",
+    "base": null,
+    "record_types": ["adr"],
+    "include_untracked": false,
+    "untracked_included": 0
+  },
+  "blocking": true,
+  "findings": [
+    {
+      "rule": "header.required-fields",
+      "severity": "error",
+      "file": "docs/adr/ADR-0002-use-queue.md",
+      "line": null,
+      "message": "missing required header field 'Deciders' for record type 'adr'",
+      "suggested_action": {
+        "kind": "edit-field",
+        "op": "set",
+        "target": {"file": "docs/adr/ADR-0002-use-queue.md", "field": "Deciders"}
+      }
+    }
+  ]
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `status` | `ok` (no findings), `findings-present`, or `not-run` (could not run; see `error`, or the warning notice when there is no `error`). Branch on this, and on `blocking`. |
+| `error` | Present when `status` is `not-run` because the run could not start: why. A run that started and established nothing has no `error`; its reason is a warning notice (subject `scope` for a path argument that matched no record, `not-run` for the rest). |
+| `as_of` | The date comparisons were made against: `date`, and `source` (`clock`, or the `--as-of` flag). |
+| `files_examined` | How many record files the run loaded. |
+| `examined` | What the run examined as one count per unit, added beside `files_examined`, which stays (`ADR-106`). `check` counts `files`, and `examined.files` always equals `files_examined`. A `not-run` report that could not start (it carries `error`) has neither key; one that started and selected nothing has both at `0`. |
+| `records_read_by_any_rule` | How many distinct records at least one rule examined. |
+| `rules_executed` | One entry per rule this build ships (a rule that judges a second population, such as `citation.resolution` with `non_reference_field`, has a second entry, so the list can be longer than the rule count), each with its `status`, so a check that found nothing is distinguishable from a check that ran on nothing. |
+| `rules_executed[].status` | `ran`; `not-enabled` (the rule is off or not declared); `not-applicable` (enabled but the run cannot supply what it judges, for example a diff rule without `--base`). |
+| `rules_executed[].population` | For a rule that ran: its `unit` (`record`, `field`, `section`, `record-type`, ...), how many things were `eligible`, how many `examined`, how many were `out_of_scope` and how many `unreadable`. `eligible` greater than `examined` means the rule could not look at some, and the difference is not a pass. `deferred_by_scope`, present only when non-zero, counts candidates left unjudged on purpose by a path-scoped run or a `scope: changed` rule; it is part of the difference, with a notice saying why. |
+| `rules_selected` | The ids from `--rules`, or `null`. |
+| `scope` | What was selected. `source` is `tracked-sweep` (including a tracked record named directly), `argv` (a named file outside the tracked set that git does not list), `git-diff` (`--base`) or `stdin`. `base` is the ref for `git-diff`, else `null`. `record_types`, `include_untracked` and `untracked_included` are always present. A `git-diff` run adds `changed_paths`, `dependents` and `whole_corpus_reason`. |
+| `blocking` | `true` exactly when the run exits 1: an unwaived error, or under `fail_on: warning` (or `--fail-on warning`) an unwaived warning. A client with no exit code, such as the MCP server's, reads this. |
+| `next_action` | One command to run next, as a string quoted for a POSIX shell, or `null` when nothing is better than reading the findings. On every urzua command's JSON, not only `check`'s ([command reference](commands.md)). `check` picks, in order: `git add -- :/<paths>` when records under a declared directory are untracked and so were not examined; `git fetch --unshallow` when the clone is shallow; then, from the unwaived error and warning findings that offer a `run-command`, `urzua fix --apply --ids <records> --actor agent`, the re-pin listing `urzua fix --rebaseline --ids <records>`, the renewal listing `urzua reverify --ids <records>`, `urzua index --apply`, `urzua migrate config`. A command whose `next_action_inputs` is empty runs as printed (it resolves who is applying from `gh` or `git config user.name`; where neither is set it exits 2 asking for `--by`, so append `--by <name>`; a person running it passes `--actor human`). A write that needs a reason is never offered directly: the listing is, and the listing's own `next_action` is the apply form with its placeholder. |
+| `next_action_argv` | The same command as an array of words with no shell quoting (`["urzua", "fix", "--apply", ...]`); `null` exactly when `next_action` is. The string is these words joined and quoted for a POSIX shell, so splitting it as a shell does gives the array. |
+| `next_action_reason` | Why, from counts: `repairs 3 of 5 findings`. `null` exactly when `next_action` is. |
+| `next_action_inputs` | Always an array. Empty when `next_action` runs as printed. Otherwise one entry per word in `next_action` an agent must replace before running it: `placeholder` (the word as printed, always written `<...>`, single-quoted in the command), `index` (its position in `next_action_argv`), `flag` (the option it belongs to, such as `--reason`) and `means` (what to put there). Example: `fix --rebaseline --ids <record>` prints `urzua fix --rebaseline --apply --ids <record> --actor agent --reason '<what changed in the pinned file>'` with one input for `--reason`. Read the pinned file's diff before filling it. |
+| `findings` | The findings, below. |
+| `notices` | Present when the run has something to say that is not a finding (an untracked record skipped, an empty diff, a path argument that matches no record, a section alias in use, ...). Each has `severity`, `subject`, `message` and sometimes `detail`. A notice never changes the exit code. |
+
+### A finding
+
+| Field | Meaning |
+|---|---|
+| `rule` | The rule id. `urzua explain --rule <id>` says what it judges. |
+| `severity` | `error`, `warning` or `info`. `info` is reported and counted and never blocks. |
+| `file` | The record, or the config file, the finding is about. |
+| `line` | The line, or `null`. |
+| `message` | What is wrong, in a sentence. |
+| `waived` | Present only on a finding a [waiver](waivers-and-drift.md) covers: the waiver record's path. A waived finding stays in the report and does not block. |
+| `suggested_action` | Present when the fix is mechanical enough to name: a `kind` (`edit-field`, `edit-config`, `edit-section`, `run-command`, ...), an `op` (`set`, `add`, ...) and a `target` saying which file, field, section or config key. A program can act on it without reading `message`. |
+
+## Reading a report in a script
+
+```sh
+urzua check > report.json; code=$?
+case $code in
+  0) echo "clean" ;;
+  1) jq -r '.findings[] | select(.waived == null and .severity == "error") | "\(.file): \(.message)"' report.json ;;
+  *) jq -r '.error' report.json; exit 2 ;;
+esac
+```
+
+A gate should treat exit 2 as a failure to run, never as a pass.

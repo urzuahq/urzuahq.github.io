@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CI · urzua v0.4.19 docs · urzuahq</title>
+<link rel="icon" href="../../../assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body>
+<header class="site-header"><div class="bar">
+<a class="brand" href="../../../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../../assets/lockup-dark.svg"><img src="../../../assets/lockup-light.svg" alt="urzua" width="142" height="28"></picture></a>
+<nav aria-label="Main"><a href="../../../blog/">blog/</a><a href="../../../start/">start/</a><a href="../../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="wrap docs">
+<div class="kicker">docs / urzua v0.4.19</div>
+<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.4.19/docs/reference">urzua's docs at v0.4.19</a>. Edit them there, not here.</p>
+<h1 id="ci">CI</h1>
+<p>Run urzua in CI so no change merges with a blocking finding. The repository ships a composite GitHub
+Action for this, and one extra step is worth adding if your records pin evidence.</p>
+<h2 id="the-gate-action">The gate action</h2>
+<pre><code class="language-yaml">name: urzua
+on: [pull_request, merge_group]
+permissions: {}
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write   # for the comment; without it the comment is skipped with a warning
+    steps:
+      - uses: actions/checkout@&lt;sha&gt;
+        with:
+          persist-credentials: false
+          fetch-depth: 0   # drift reads history; a shallow checkout fails with that reason
+      - uses: urzuahq/urzua/.github/actions/urzua-gate@&lt;sha&gt;
+        with:
+          version: v0.4.17                     # an exact release tag
+          base-ref: ${{ github.base_ref }}     # empty in a merge queue: the action reads the base from the merge_group event
+</code></pre>
+<p>Pin the action itself to a commit sha, as you would any third-party action. Grant permissions on the
+job, not the workflow, so a job that needs no write access gets none. <code>persist-credentials: false</code>
+keeps the checkout's token out of the repository's git config, where any later step could read it.</p>
+<p><strong>In a merge queue.</strong> With <code>merge_group</code> in <code>on:</code>, the gate also runs on the commit the queue builds.
+<code>github.base_ref</code> is empty there, and the action takes the base branch from the <code>merge_group</code> event
+itself, so the same <code>base-ref</code> line works on both events. That needs the action at <code>v0.4.16</code> or later;
+pinned at an earlier commit, it runs no <code>--base</code> check in a queue. A queue run has no pull request number, so it posts no
+comment and writes no actors file.</p>
+<p><strong>Which version.</strong> <code>version</code> must name a release that ships every rule and config key your config
+uses. A config written from these pages can be ahead of the latest release (see <a href="../install/">Install</a>);
+the run then reports <code>not-run</code> naming the rule or key the release does not know. Until a release has
+it, use the <code>binary</code> input: build urzua in an earlier step and pass its path.</p>
+<pre><code class="language-yaml">      - run: git clone --depth 1 https://github.com/urzuahq/urzua /tmp/urzua &amp;&amp; (cd /tmp/urzua/rust &amp;&amp; cargo build --release -p urzua-cli)
+      - uses: urzuahq/urzua/.github/actions/urzua-gate@&lt;sha&gt;
+        with:
+          binary: /tmp/urzua/rust/target/release/urzua
+          base-ref: ${{ github.base_ref }}
+</code></pre>
+<h3 id="what-it-does">What it does</h3>
+<ol>
+<li>Installs the pinned release. It downloads <code>urzua-&lt;target&gt;.tar.gz</code> from the release, verifies its
+   build provenance attestation (and its sha256 when you pass <code>sha256</code>), unpacks it, and refuses a
+   binary that does not report the pinned version. Published builds are x86_64 Linux and Apple Silicon
+   macOS; Intel Macs build from source with <code>cargo install</code>.</li>
+<li>Checks the checkout has the history drift reads. A shallow checkout fails the job with that
+   reason, because drift detection would otherwise read as clean. With <code>base-ref</code> it also fetches
+   the base branch as <code>origin/&lt;base-ref&gt;</code>.</li>
+<li>Runs <code>urzua check</code>, and when <code>base-ref</code> is set, <code>urzua check --base origin/&lt;base-ref&gt;</code>. Both are
+   always run and both are reported before the verdict.</li>
+<li>Reports. Each open finding becomes an inline annotation (<code>error</code> as an error, <code>warning</code> as a
+   warning, <code>info</code> as a notice), and one summary comment on the pull request is created and then
+   updated in place, never stacked. Waived findings are counted, not listed. The summary is also
+   written to the job summary.</li>
+<li>Gives the verdict. Exit 1 from either run (a blocking finding) fails the job. A run that could not
+   run (exit 2, or no JSON report) also fails the job and is shown as <strong>NOT RUN</strong> with its reason. A
+   gate that did not run is never a pass.</li>
+</ol>
+<p>A comment that cannot be posted (a fork's read-only token, a missing permission) is a warning and
+never changes the verdict. The comment is found by a marker on a bot-authored comment, so use the
+workflow's <code>GITHUB_TOKEN</code> or a GitHub App token; with a personal access token a new comment is
+posted on every run.</p>
+<h3 id="inputs">Inputs</h3>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>version</code></td>
+<td>none</td>
+<td>The exact release tag to install, such as <code>v0.4.7</code>. Not a branch and not <code>latest</code>. Ignored when <code>binary</code> is set.</td>
+</tr>
+<tr>
+<td><code>sha256</code></td>
+<td>none</td>
+<td>Optional sha256 of the release archive for this platform, checked in addition to the attestation.</td>
+</tr>
+<tr>
+<td><code>repository</code></td>
+<td><code>urzuahq/urzua</code></td>
+<td>The repository the release and its attestation come from.</td>
+</tr>
+<tr>
+<td><code>binary</code></td>
+<td>none</td>
+<td>Path to an already-built <code>urzua</code>, used instead of installing a release.</td>
+</tr>
+<tr>
+<td><code>base-ref</code></td>
+<td>none</td>
+<td>The pull request's base branch name. When set, also runs <code>check --base origin/&lt;base-ref&gt;</code>. Empty in a merge queue, where the action reads the base from the <code>merge_group</code> event (<code>v0.4.16</code> and later).</td>
+</tr>
+<tr>
+<td><code>working-directory</code></td>
+<td><code>.</code></td>
+<td>The directory holding the checkout to check.</td>
+</tr>
+<tr>
+<td><code>actors</code></td>
+<td><code>false</code></td>
+<td><code>true</code> writes the pull request's author and current approvers from the GitHub API and passes them to <code>check --base --actors</code>, for the <code>diff.decider-required</code> rule. Only for a repository that declares <code>authority</code>. Needs <code>pr-number</code>.</td>
+</tr>
+<tr>
+<td><code>annotate</code></td>
+<td><code>true</code></td>
+<td>Emit inline annotations.</td>
+</tr>
+<tr>
+<td><code>comment</code></td>
+<td><code>true</code></td>
+<td>Post the summary as a pull request comment. Acts only when <code>pr-number</code> is set.</td>
+</tr>
+<tr>
+<td><code>pr-number</code></td>
+<td>the event's pull request</td>
+<td>The pull request to comment on.</td>
+</tr>
+<tr>
+<td><code>github-token</code></td>
+<td>the workflow token</td>
+<td>Token for the attestation check and the comment.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="fail-on-warnings">Fail on warnings</h2>
+<p>The gate fails the job on whatever your config says blocks. To make warnings block, set
+<code>fail_on: warning</code> in <code>.urzua/config.yaml</code>. Both the whole-repository run and the <code>--base</code> run read
+it. A repository that adopted urzua with a backlog usually starts at <code>error</code>, waives or fixes the
+backlog, and moves to <code>warning</code> when it is clean.</p>
+<h2 id="the-stale-pin-step">The stale-pin step</h2>
+<p>If your records pin evidence with <code>@sha256:</code> locators (see <a href="../waivers-and-drift/">Waivers and
+drift</a>), add a step that fails when any pin is stale. <code>check</code> already reports a
+stale pin on any record, whatever the record states, as the warning <code>embodiment.pin-stale</code>, which is
+on by default (a repository sets another level, or <code>off</code>, under <code>rules:</code>); a record that states an
+<code>Embodiment</code> also shows drift. A warning blocks only under <code>fail_on: warning</code>, so this step is how
+a repository with the default <code>fail_on</code> makes a stale pin fail the job. It names each stale pin and
+the commands to fix it, and fails on a pin that cannot be read at all.</p>
+<p><strong>After upgrading to a build with <code>embodiment.pin-stale</code>:</strong> the rule is on by default at <code>warn</code>, so a
+repository with <code>fail_on: warning</code> sees CI fail on every pin that went stale before the upgrade. Either
+re-pin each record after reading the change (<code>urzua fix --rebaseline</code> lists them, <code>urzua fix
+--rebaseline --apply --ids &lt;record&gt; --by &lt;you&gt; --actor &lt;agent|human&gt; --reason "&lt;why&gt;"</code> clears one), or
+set the rule's level under <code>rules:</code> (<code>embodiment.pin-stale: info</code> reports without failing the job,
+<code>off</code> turns it off).</p>
+<p><strong>A pin changed, added, moved or removed by hand fails <code>check --base</code>:</strong> the rule <code>diff.pin-changed-unattested</code>
+is on by default at <code>error</code>. In a record the base holds, every pin must be unchanged or carry the row a pinning
+tool writes: <code>urzua fix --rebaseline --apply</code> for a stale pin, <code>urzua fix --pin --apply</code> for a first pin,
+<code>urzua fix --pin --apply --replace OLD=NEW</code> for a new scope or a renamed file, <code>urzua fix --pin --apply --remove OLD</code>
+for a dropped locator (each with <code>--ids &lt;record&gt; --actor agent --reason "&lt;...&gt;"</code>). The finding prints the command
+for its case. A pull request that turns the rule off is still judged at the base revision's level; <code>off</code> applies
+from the next change on and adds a warning notice to every <code>check</code>.</p>
+<pre><code class="language-yaml">      - name: no stale evidence pins
+        shell: bash -eo pipefail {0}
+        run: |
+          report=&quot;$(mktemp)&quot;
+          urzua fix --rebaseline &gt; &quot;$report&quot; || true
+          if ! jq -e '.status == &quot;ok&quot;' &quot;$report&quot; &gt; /dev/null; then
+            echo &quot;::error::stale or unreadable evidence pins: re-pin each record with a per-file reason&quot; &gt;&amp;2
+            echo &quot;Stale pins (record  locator):&quot; &gt;&amp;2
+            jq -r '(.rebaselines // [])[] | .record as $r | .pins[] | &quot;\($r)  \(.locator)&quot;' &quot;$report&quot; &gt;&amp;2 || true
+            echo &quot;Pins that cannot be re-pinned (record  locator  reason):&quot; &gt;&amp;2
+            jq -r '(.failed_pins // [])[] | &quot;\(.record)  \(.locator)  \(.reason)&quot;' &quot;$report&quot; &gt;&amp;2 || true
+            echo &quot;Re-pin with: urzua fix --rebaseline --apply --ids &lt;record&gt; --actor agent --reason '&lt;what changed in the pinned code&gt;'&quot; &gt;&amp;2
+            exit 1
+          fi
+          echo &quot;no stale evidence pins&quot;
+</code></pre>
+<p>This step needs a build that has <code>fix --rebaseline</code>: release <code>v0.4.2</code> or later.</p>
+<p><code>fix --rebaseline</code> without <code>--apply</code> only reads. The step passes only when the report says
+<code>"status": "ok"</code>: any other status, a missing key, empty or unparseable output fails it. <code>urzua</code> must
+be on <code>PATH</code> (with the gate's <code>binary</code> input, call it by its path), and <code>jq</code> is preinstalled on
+GitHub-hosted runners. This is the step this repository's own CI runs.</p>
+<h2 id="other-things-worth-a-step">Other things worth a step</h2>
+<ul>
+<li><code>urzua doctor</code> fails (exit 1) on a configuration error, including an unrecognized key. It also
+  warns when no workflow runs <code>urzua check</code>, which a CI job like the above silences.</li>
+<li><code>urzua harness status</code> fails (exit 1) when an installed agent harness has drifted from what
+  <code>urzua harness install</code> generates. See <a href="../agent-harness/">the agent harness</a>.</li>
+<li><code>urzua refs refresh</code> is for a maintainer to run and commit the result; it uses the network, so it
+  does not belong in the gate. (<code>check</code> and <code>check --base</code> make no network call.)</li>
+</ul>
+<h2 id="local-hooks">Local hooks</h2>
+<p>A pre-commit hook that runs <code>urzua check</code> catches findings before they reach CI. One command wires
+both hooks:</p>
+<pre><code class="language-bash">urzua hooks install
+</code></pre>
+<p>It writes where git runs the hooks from: <code>.git/hooks</code>, the directory <code>core.hooksPath</code> names when it is
+inside the repository, or <code>.husky/</code> for husky. The pre-commit hook runs <code>urzua check --base HEAD</code> (the
+records changed since the last commit, staged or not, with the diff rules; about 9 seconds with a release
+build on urzua's own repository of about 670 records) and the pre-push hook runs <code>urzua check</code>;
+<code>hooks:</code> in the config changes either to another <code>check</code>, such as a cheaper one. An existing hook is never
+replaced: urzua adds a marked block at its top, so urzua runs first and the rest of the hook, its behaviour
+and its exit status are unchanged, and <code>urzua hooks uninstall</code> removes only that block, restoring the file. A
+Node or Python hook, a symlinked hook, or a hooks path outside the repository is refused with the line to add.
+<code>urzua doctor</code> reads only urzua's own block as wired: reading a hook cannot prove a line runs. A hook you
+maintain yourself is declared under <code>hooks:</code> (<code>pre-commit: {managed: declared}</code>) and proven with
+<code>urzua hooks verify --run</code>, which runs it once, for real (urzua's check included), and reports whether it
+reached urzua. A repository that commits its hooks in a directory names it under <code>hooks:</code> (<code>path: .git-hooks</code>):
+<code>core.hooksPath</code> is set per clone, so each clone runs <code>urzua hooks install</code> once to point at it, and <code>urzua
+doctor</code> says so until it has. A clean hook run prints nothing; <code>print_success: true</code> prints a line.</p>
+<p>With the <a href="https://pre-commit.com">pre-commit framework</a>, add this under <code>repos:</code> in
+<code>.pre-commit-config.yaml</code> (or run <code>urzua hooks install --write-config</code>), then
+<code>pre-commit install --hook-type pre-commit --hook-type pre-push</code>:</p>
+<pre><code class="language-yaml">  - repo: local
+    hooks:
+      - id: urzua-pre-commit
+        name: urzua (pre-commit)
+        entry: 'sh -c ''b=&quot;${URZUA_BIN:-urzua}&quot;; if command -v &quot;$b&quot; &gt;/dev/null 2&gt;&amp;1; then exec &quot;$b&quot; hooks run pre-commit; fi; echo &quot;pre-commit: urzua did not run (not installed), so the records were NOT checked; install it: https://github.com/urzuahq/urzua/blob/main/docs/reference/install.md -- CI will check them&quot; &gt;&amp;2; exit 0'''
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+      - id: urzua-pre-push
+        name: urzua (pre-push)
+        entry: 'sh -c ''b=&quot;${URZUA_BIN:-urzua}&quot;; if command -v &quot;$b&quot; &gt;/dev/null 2&gt;&amp;1; then exec &quot;$b&quot; hooks run pre-push; fi; echo &quot;pre-push: urzua did not run (not installed), so the records were NOT checked; install it: https://github.com/urzuahq/urzua/blob/main/docs/reference/install.md -- CI will check them&quot; &gt;&amp;2; exit 0'''
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+</code></pre>
+<p>The entry finds urzua as the other hooks do (<code>URZUA_BIN</code>, then <code>PATH</code>) and prints urzua's own message
+when it is missing, not the framework's "executable not found".</p>
+<p>A hook that finds blocking findings prints their count and each one's rule, file and message, and the
+command for the full report, and stops the commit. When urzua is not installed (neither <code>URZUA_BIN</code> nor
+<code>PATH</code> finds it), is a release without <code>hooks run</code>, or the check cannot run, the hook prints one line saying
+urzua did not run, the records were NOT checked, how to install or upgrade it and that CI will check them,
+and lets the commit through: one person's install can be committed with the hooks, and a contributor who
+never installed urzua must still be able to commit. Set <code>hooks.on_not_run: block</code> to stop the commit
+instead (the message then names <code>git commit --no-verify</code>).</p>
+<p><code>urzua doctor</code>, <code>urzua hooks status</code> and the harness session-start check report each hook in any of these
+layouts, and name the command that wires one that is missing. CI remains the guarantee: a hook can be
+skipped.</p>
+</main>
+<footer class="site-footer">
+<span class="mode" aria-hidden="true">NORMAL</span>
+<span class="path">docs/urzua/ci/</span>
+<span class="end"><span>urzuahq</span><nav aria-label="Footer"><a href="../../../blog/">Blog</a><a href="../../../start/">Start</a><a href="../../../docs/">Docs</a><a href="https://github.com/urzuahq">GitHub</a></nav></span>
+</footer>
+<script defer src="../../../assets/vendor/prism/prism-core.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-bash.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-yaml.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-json.min.js"></script>
+<script defer src="../../../assets/vendor/prism/prism-toml.min.js"></script>
+<script defer src="../../../assets/code.js"></script>
+</body>
+</html>

@@ -3,3 +3,4 @@ index.html
 blog
 start
 assets
+docs

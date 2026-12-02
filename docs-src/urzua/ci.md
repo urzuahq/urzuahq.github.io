@@ -1,0 +1,219 @@
+# CI
+
+Run urzua in CI so no change merges with a blocking finding. The repository ships a composite GitHub
+Action for this, and one extra step is worth adding if your records pin evidence.
+
+## The gate action
+
+```yaml
+name: urzua
+on: [pull_request, merge_group]
+permissions: {}
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write   # for the comment; without it the comment is skipped with a warning
+    steps:
+      - uses: actions/checkout@<sha>
+        with:
+          persist-credentials: false
+          fetch-depth: 0   # drift reads history; a shallow checkout fails with that reason
+      - uses: urzuahq/urzua/.github/actions/urzua-gate@<sha>
+        with:
+          version: v0.4.17                     # an exact release tag
+          base-ref: ${{ github.base_ref }}     # empty in a merge queue: the action reads the base from the merge_group event
+```
+
+Pin the action itself to a commit sha, as you would any third-party action. Grant permissions on the
+job, not the workflow, so a job that needs no write access gets none. `persist-credentials: false`
+keeps the checkout's token out of the repository's git config, where any later step could read it.
+
+**In a merge queue.** With `merge_group` in `on:`, the gate also runs on the commit the queue builds.
+`github.base_ref` is empty there, and the action takes the base branch from the `merge_group` event
+itself, so the same `base-ref` line works on both events. That needs the action at `v0.4.16` or later;
+pinned at an earlier commit, it runs no `--base` check in a queue. A queue run has no pull request number, so it posts no
+comment and writes no actors file.
+
+**Which version.** `version` must name a release that ships every rule and config key your config
+uses. A config written from these pages can be ahead of the latest release (see [Install](install.md));
+the run then reports `not-run` naming the rule or key the release does not know. Until a release has
+it, use the `binary` input: build urzua in an earlier step and pass its path.
+
+```yaml
+      - run: git clone --depth 1 https://github.com/urzuahq/urzua /tmp/urzua && (cd /tmp/urzua/rust && cargo build --release -p urzua-cli)
+      - uses: urzuahq/urzua/.github/actions/urzua-gate@<sha>
+        with:
+          binary: /tmp/urzua/rust/target/release/urzua
+          base-ref: ${{ github.base_ref }}
+```
+
+### What it does
+
+1. Installs the pinned release. It downloads `urzua-<target>.tar.gz` from the release, verifies its
+   build provenance attestation (and its sha256 when you pass `sha256`), unpacks it, and refuses a
+   binary that does not report the pinned version. Published builds are x86_64 Linux and Apple Silicon
+   macOS; Intel Macs build from source with `cargo install`.
+2. Checks the checkout has the history drift reads. A shallow checkout fails the job with that
+   reason, because drift detection would otherwise read as clean. With `base-ref` it also fetches
+   the base branch as `origin/<base-ref>`.
+3. Runs `urzua check`, and when `base-ref` is set, `urzua check --base origin/<base-ref>`. Both are
+   always run and both are reported before the verdict.
+4. Reports. Each open finding becomes an inline annotation (`error` as an error, `warning` as a
+   warning, `info` as a notice), and one summary comment on the pull request is created and then
+   updated in place, never stacked. Waived findings are counted, not listed. The summary is also
+   written to the job summary.
+5. Gives the verdict. Exit 1 from either run (a blocking finding) fails the job. A run that could not
+   run (exit 2, or no JSON report) also fails the job and is shown as **NOT RUN** with its reason. A
+   gate that did not run is never a pass.
+
+A comment that cannot be posted (a fork's read-only token, a missing permission) is a warning and
+never changes the verdict. The comment is found by a marker on a bot-authored comment, so use the
+workflow's `GITHUB_TOKEN` or a GitHub App token; with a personal access token a new comment is
+posted on every run.
+
+### Inputs
+
+| Input | Default | Meaning |
+|---|---|---|
+| `version` | none | The exact release tag to install, such as `v0.4.7`. Not a branch and not `latest`. Ignored when `binary` is set. |
+| `sha256` | none | Optional sha256 of the release archive for this platform, checked in addition to the attestation. |
+| `repository` | `urzuahq/urzua` | The repository the release and its attestation come from. |
+| `binary` | none | Path to an already-built `urzua`, used instead of installing a release. |
+| `base-ref` | none | The pull request's base branch name. When set, also runs `check --base origin/<base-ref>`. Empty in a merge queue, where the action reads the base from the `merge_group` event (`v0.4.16` and later). |
+| `working-directory` | `.` | The directory holding the checkout to check. |
+| `actors` | `false` | `true` writes the pull request's author and current approvers from the GitHub API and passes them to `check --base --actors`, for the `diff.decider-required` rule. Only for a repository that declares `authority`. Needs `pr-number`. |
+| `annotate` | `true` | Emit inline annotations. |
+| `comment` | `true` | Post the summary as a pull request comment. Acts only when `pr-number` is set. |
+| `pr-number` | the event's pull request | The pull request to comment on. |
+| `github-token` | the workflow token | Token for the attestation check and the comment. |
+
+## Fail on warnings
+
+The gate fails the job on whatever your config says blocks. To make warnings block, set
+`fail_on: warning` in `.urzua/config.yaml`. Both the whole-repository run and the `--base` run read
+it. A repository that adopted urzua with a backlog usually starts at `error`, waives or fixes the
+backlog, and moves to `warning` when it is clean.
+
+## The stale-pin step
+
+If your records pin evidence with `@sha256:` locators (see [Waivers and
+drift](waivers-and-drift.md)), add a step that fails when any pin is stale. `check` already reports a
+stale pin on any record, whatever the record states, as the warning `embodiment.pin-stale`, which is
+on by default (a repository sets another level, or `off`, under `rules:`); a record that states an
+`Embodiment` also shows drift. A warning blocks only under `fail_on: warning`, so this step is how
+a repository with the default `fail_on` makes a stale pin fail the job. It names each stale pin and
+the commands to fix it, and fails on a pin that cannot be read at all.
+
+**After upgrading to a build with `embodiment.pin-stale`:** the rule is on by default at `warn`, so a
+repository with `fail_on: warning` sees CI fail on every pin that went stale before the upgrade. Either
+re-pin each record after reading the change (`urzua fix --rebaseline` lists them, `urzua fix
+--rebaseline --apply --ids <record> --by <you> --actor <agent|human> --reason "<why>"` clears one), or
+set the rule's level under `rules:` (`embodiment.pin-stale: info` reports without failing the job,
+`off` turns it off).
+
+**A pin changed, added, moved or removed by hand fails `check --base`:** the rule `diff.pin-changed-unattested`
+is on by default at `error`. In a record the base holds, every pin must be unchanged or carry the row a pinning
+tool writes: `urzua fix --rebaseline --apply` for a stale pin, `urzua fix --pin --apply` for a first pin,
+`urzua fix --pin --apply --replace OLD=NEW` for a new scope or a renamed file, `urzua fix --pin --apply --remove OLD`
+for a dropped locator (each with `--ids <record> --actor agent --reason "<...>"`). The finding prints the command
+for its case. A pull request that turns the rule off is still judged at the base revision's level; `off` applies
+from the next change on and adds a warning notice to every `check`.
+
+```yaml
+      - name: no stale evidence pins
+        shell: bash -eo pipefail {0}
+        run: |
+          report="$(mktemp)"
+          urzua fix --rebaseline > "$report" || true
+          if ! jq -e '.status == "ok"' "$report" > /dev/null; then
+            echo "::error::stale or unreadable evidence pins: re-pin each record with a per-file reason" >&2
+            echo "Stale pins (record  locator):" >&2
+            jq -r '(.rebaselines // [])[] | .record as $r | .pins[] | "\($r)  \(.locator)"' "$report" >&2 || true
+            echo "Pins that cannot be re-pinned (record  locator  reason):" >&2
+            jq -r '(.failed_pins // [])[] | "\(.record)  \(.locator)  \(.reason)"' "$report" >&2 || true
+            echo "Re-pin with: urzua fix --rebaseline --apply --ids <record> --actor agent --reason '<what changed in the pinned code>'" >&2
+            exit 1
+          fi
+          echo "no stale evidence pins"
+```
+
+This step needs a build that has `fix --rebaseline`: release `v0.4.2` or later.
+
+`fix --rebaseline` without `--apply` only reads. The step passes only when the report says
+`"status": "ok"`: any other status, a missing key, empty or unparseable output fails it. `urzua` must
+be on `PATH` (with the gate's `binary` input, call it by its path), and `jq` is preinstalled on
+GitHub-hosted runners. This is the step this repository's own CI runs.
+
+## Other things worth a step
+
+- `urzua doctor` fails (exit 1) on a configuration error, including an unrecognized key. It also
+  warns when no workflow runs `urzua check`, which a CI job like the above silences.
+- `urzua harness status` fails (exit 1) when an installed agent harness has drifted from what
+  `urzua harness install` generates. See [the agent harness](agent-harness.md).
+- `urzua refs refresh` is for a maintainer to run and commit the result; it uses the network, so it
+  does not belong in the gate. (`check` and `check --base` make no network call.)
+
+## Local hooks
+
+A pre-commit hook that runs `urzua check` catches findings before they reach CI. One command wires
+both hooks:
+
+```bash
+urzua hooks install
+```
+
+It writes where git runs the hooks from: `.git/hooks`, the directory `core.hooksPath` names when it is
+inside the repository, or `.husky/` for husky. The pre-commit hook runs `urzua check --base HEAD` (the
+records changed since the last commit, staged or not, with the diff rules; about 9 seconds with a release
+build on urzua's own repository of about 670 records) and the pre-push hook runs `urzua check`;
+`hooks:` in the config changes either to another `check`, such as a cheaper one. An existing hook is never
+replaced: urzua adds a marked block at its top, so urzua runs first and the rest of the hook, its behaviour
+and its exit status are unchanged, and `urzua hooks uninstall` removes only that block, restoring the file. A
+Node or Python hook, a symlinked hook, or a hooks path outside the repository is refused with the line to add.
+`urzua doctor` reads only urzua's own block as wired: reading a hook cannot prove a line runs. A hook you
+maintain yourself is declared under `hooks:` (`pre-commit: {managed: declared}`) and proven with
+`urzua hooks verify --run`, which runs it once, for real (urzua's check included), and reports whether it
+reached urzua. A repository that commits its hooks in a directory names it under `hooks:` (`path: .git-hooks`):
+`core.hooksPath` is set per clone, so each clone runs `urzua hooks install` once to point at it, and `urzua
+doctor` says so until it has. A clean hook run prints nothing; `print_success: true` prints a line.
+
+With the [pre-commit framework](https://pre-commit.com), add this under `repos:` in
+`.pre-commit-config.yaml` (or run `urzua hooks install --write-config`), then
+`pre-commit install --hook-type pre-commit --hook-type pre-push`:
+
+```yaml
+  - repo: local
+    hooks:
+      - id: urzua-pre-commit
+        name: urzua (pre-commit)
+        entry: 'sh -c ''b="${URZUA_BIN:-urzua}"; if command -v "$b" >/dev/null 2>&1; then exec "$b" hooks run pre-commit; fi; echo "pre-commit: urzua did not run (not installed), so the records were NOT checked; install it: https://github.com/urzuahq/urzua/blob/main/docs/reference/install.md -- CI will check them" >&2; exit 0'''
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+      - id: urzua-pre-push
+        name: urzua (pre-push)
+        entry: 'sh -c ''b="${URZUA_BIN:-urzua}"; if command -v "$b" >/dev/null 2>&1; then exec "$b" hooks run pre-push; fi; echo "pre-push: urzua did not run (not installed), so the records were NOT checked; install it: https://github.com/urzuahq/urzua/blob/main/docs/reference/install.md -- CI will check them" >&2; exit 0'''
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+```
+
+The entry finds urzua as the other hooks do (`URZUA_BIN`, then `PATH`) and prints urzua's own message
+when it is missing, not the framework's "executable not found".
+
+A hook that finds blocking findings prints their count and each one's rule, file and message, and the
+command for the full report, and stops the commit. When urzua is not installed (neither `URZUA_BIN` nor
+`PATH` finds it), is a release without `hooks run`, or the check cannot run, the hook prints one line saying
+urzua did not run, the records were NOT checked, how to install or upgrade it and that CI will check them,
+and lets the commit through: one person's install can be committed with the hooks, and a contributor who
+never installed urzua must still be able to commit. Set `hooks.on_not_run: block` to stop the commit
+instead (the message then names `git commit --no-verify`).
+
+`urzua doctor`, `urzua hooks status` and the harness session-start check report each hook in any of these
+layouts, and name the command that wires one that is missing. CI remains the guarantee: a hook can be
+skipped.
