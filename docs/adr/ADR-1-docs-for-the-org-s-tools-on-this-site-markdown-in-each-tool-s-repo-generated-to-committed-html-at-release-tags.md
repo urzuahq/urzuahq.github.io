@@ -1,6 +1,6 @@
 ---
 Stable-Id: 01M8MP77JSKRHHGFHPT1N4Z0JD
-Status: Proposed
+Status: Accepted
 Date: 2026-11-29
 Author: brand domain agent, drafted for beauwilliams
 Deciders: beauwilliams
@@ -59,3 +59,4 @@ Bad:
 > | Date | Change | Class |
 > |---|---|---|
 > | 2026-11-29 | Initial record. | **structural** |
+> | 2026-12-02 | Recorded as approved in an agent session, not verified: ADR-1 Status moved from 'Proposed' to 'Accepted' (gate: type adr to Accepted, Rejected, Superseded, by 'maintainers'); by beauwilliams, answering urzua's question b72f6ab26308 in an agent session under the host 't3-code', as the host session reported them (name read from gh); the pull request check does not rely on it. | **structural** |
