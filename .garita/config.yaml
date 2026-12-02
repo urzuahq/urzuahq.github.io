@@ -23,8 +23,9 @@ risk:
     - ".urzua/**"
     - ".claude/**"
     - "AGENTS.md"
+    - ".orch/**"
   match:
-    - { paths: ["index.html", "404.html", "blog/**", "assets/**", "README.md", "docs/milestones/**"], class: routine }
+    - { paths: ["index.html", "404.html", "blog/**", "assets/**", "README.md", "records/milestones/**"], class: routine }
 
 checks:
   scripts:

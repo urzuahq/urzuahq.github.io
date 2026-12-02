@@ -8,7 +8,7 @@
 /blog/
 /assets/
 /README.md
-/docs/milestones/
+/records/milestones/
 
 /.github/             @beauwilliams
 /.garita/             @beauwilliams
@@ -18,5 +18,6 @@
 /Makefile             @beauwilliams
 /CLAUDE.md            @beauwilliams
 /AGENTS.md            @beauwilliams
+/.orch/               @beauwilliams
 /assets/vendor/       @beauwilliams
 /assets/code.js       @beauwilliams
