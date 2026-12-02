@@ -26,7 +26,7 @@ What the primary sources support, read on 2026-12-02:
 
 ## Options considered
 
-The options came from a design council run on 2026-12-02. Three models each wrote a proposal from the same brief and sources. Two fresh agents scored them blind on honesty, intent, copy and voice. One ranked the first option below highest, the other the second, and both ranked the third last.
+The options came from a design council run on 2026-12-02. Three models each wrote a proposal from the same brief and sources. Two fresh agents scored them blind on honesty, intent, copy and voice. One ranked the first option below highest, the other the second, and both ranked the third last. Option A came from Claude Fable, B from Claude Opus and C from Claude Sonnet. All three models are from one provider, because the council did not ask for another. A fourth agent then reviewed the merged record against the sources, and its corrections are in this text.
 
 | Option | Pros | Cons |
 |---|---|---|
