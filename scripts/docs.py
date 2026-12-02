@@ -109,7 +109,7 @@ def page(title, body, depth, path_label, intro):
 
 def index_page(tools):
     items = "\n".join(f'<li><a href="{t}/">{t}</a> <span class="fine">{tag}</span></li>' for t, tag in sorted(tools.items()))
-    body = f"<h1>Docs</h1>\n<p>Docs for the latest release of each tool, generated from the tool's own repository.</p>\n<ul>\n{items}\n</ul>"
+    body = f"<h1>Docs</h1>\n<p>Docs for the latest release of each tool, generated from the tool's own repository.</p>\n<ul>\n{items}\n</ul>\n<h2>Guides</h2>\n<ul>\n<li><a href=\"guardrails/\">How the guardrails work</a></li>\n</ul>"
     return page("Docs", body, 1, "docs/", '<div class="kicker">docs</div>')
 
 

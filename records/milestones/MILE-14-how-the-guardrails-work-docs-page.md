@@ -1,7 +1,8 @@
 ---
 Stable-Id: 01M8STMZFQVBZANSNASY80CS4T
-Status: Planned
+Status: Done
 Implements:
+Realized-by: code:docs/guardrails/index.html, code:scripts/docs.py
 ---
 # 14 — How the guardrails work docs page
 
@@ -24,3 +25,5 @@ The maintainer approved this org plan in central's thread on 2026-12-01: "in ter
 > | Date | Change | Class |
 > |---|---|---|
 > | 2026-12-01 | Initial record. | **structural** |
+> | 2026-12-02 | Realized-by: the guardrails page and its link from the docs index. Each part says what works today and what is planned. | **evidence** |
+> | 2026-12-02 | Tool-authored (by beauwilliams, identity: gh-verified, actor: agent): recomputed `Status` from `Realized-by computes to Implemented` -- stated `Planned` disagreed with the computed value `Done`. | **structural** |
