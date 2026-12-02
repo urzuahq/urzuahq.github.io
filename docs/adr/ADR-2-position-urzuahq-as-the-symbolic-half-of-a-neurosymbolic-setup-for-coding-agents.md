@@ -1,6 +1,6 @@
 ---
 Stable-Id: 01M8TZSV98CM71VBGXKAEY98ZK
-Status: Proposed
+Status: Accepted
 Date: 2026-12-02
 Author: beauwilliams
 Deciders: beauwilliams
@@ -73,3 +73,4 @@ Option A, with two parts of B: the numbering footnote and the "who decides" sect
 > | Date | Change | Class |
 > |---|---|---|
 > | 2026-12-02 | Initial record. | **structural** |
+> | 2026-12-02 | Recorded as approved in an agent session, not verified: ADR-2 Status moved from 'Proposed' to 'Accepted' (gate: type adr to Accepted, Rejected, Superseded, by 'maintainers'); by beauwilliams, answering urzua's question f252ee7906dc in an agent session under the host 't3-code', as the host session reported them (name read from gh); the pull request check does not rely on it. | **structural** |
