@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "bundle_version": "0.4.17",
+  "bundle_version": "0.4.19",
   "adapters": [
     "claude-code"
   ],
   "files": {
-    ".claude/commands/adr.md": "words-sha256:23db7ed9af35129c06f1441ee2a78489946684d0a5fea7d339540d7b03b30c26",
+    ".claude/commands/adr.md": "words-sha256:2040e6ae3730d7c11272c2893d0e757ce7a3100f4cef1944d647ef132663f4d3",
     ".claude/commands/amend.md": "words-sha256:017bf8f6a84941fca4a0961040e92e441b3d24a7e05568155895762abde47f46",
     ".claude/commands/done.md": "words-sha256:da22cecde2102493e2ca4475f10f92a528b2a79846350a0844cb77d55660430f",
-    ".claude/commands/milestone.md": "words-sha256:d35844861b02957a3863f4c7c4d608659bfc4e68d64ada4f9dacf12c21f51e0b",
+    ".claude/commands/milestone.md": "words-sha256:a8889165151cd83d3592586326e288ca312ca864f08a538d19eeb97d151cad40",
     ".claude/commands/repin.md": "words-sha256:b2fcc3662beca9bc0620531d58666b9cfeec0c087601ce50d49d2c1d7f2fe3aa",
     ".claude/commands/reverify.md": "words-sha256:664514d41da06f3b7664c309bb163822da6cd32ae09470c4d9391b185b9c2943"
   },

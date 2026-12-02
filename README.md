@@ -39,6 +39,6 @@ Fails on a `scripts/published.txt` line that is not a plain lowercase top-level 
 
 ## Records
 
-Decision records live in `docs/adr/` and milestones in `docs/milestones/`, checked by urzua against `.urzua/config.yaml` locally and in CI.
+Decision records live in `records/adr/` and milestones in `records/milestones/`, checked by urzua against `.urzua/config.yaml` locally and in CI.
 Create one with `urzua new adr "Title"` or `urzua new milestone "Title"`, never by hand.
 Only the maintainer accepts, rejects or supersedes an ADR; agents draft them.

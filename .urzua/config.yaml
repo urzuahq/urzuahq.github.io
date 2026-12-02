@@ -4,7 +4,7 @@
 schema_version: 2
 record_types:
   adr:
-    dir: docs/adr
+    dir: records/adr
     prefix: ADR
     required_fields:
     - Status
@@ -53,7 +53,7 @@ record_types:
       - {name: Decision}
       - {name: Consequences}
   milestone:
-    dir: docs/milestones
+    dir: records/milestones
     prefix: MILE
     required_fields:
     - Status
