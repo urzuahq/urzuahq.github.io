@@ -74,6 +74,22 @@ the balance. It never refunds an order that has shipped.</code></pre></div>
 <p>This is what the probabilistic systems have been missing. A model that guesses needs something fixed to be held to, and until now that fixed thing has been a person reading the output.</p>
 <p>That sounds modest until you watch it work. In one day on a real project, the deterministic layer caught a task marked done with two of its three acceptance checks unmet, and refused an agent that tried to accept its own design decision. Neither needed a model. Both were mistakes of exactly the kind people stop noticing by the fortieth pull request.</p>
 
+<h2 id="neurosymbolic">This pairing has a name</h2>
+<p>A model that proposes, held to rules that check, is not a new idea. AI research calls the pairing neurosymbolic: a neural model supplies the guesses, and a symbolic engine bound by explicit rules decides what follows. One well-known example is Google DeepMind's AlphaGeometry, which DeepMind describes as <a href="https://deepmind.google/discover/blog/alphageometry-an-olympiad-level-ai-system-for-geometry/">"a neuro-symbolic system made up of a neural language model and a symbolic deduction engine"</a>. Symbolic engines, the same post says, "use clear rules to arrive at conclusions".</p>
+<p>A System 0 model is the symbolic half of that pairing, for software work. The coding agent is the neural half. That is a family resemblance and nothing more: AlphaGeometry proves geometry theorems, and nothing here comes from DeepMind or carries its endorsement.</p>
+<p>DeepMind's post also likens its pair to "thinking, fast and slow", one system for fast, intuitive ideas and one for deliberate decisions. The names System 1 and System 2 come from that same idea of fast and slow thinking. System 0 is ours, numbered by cost and by the order you ask.</p>
+
+<h3 id="ontology">The configuration is an ontology, in one specific sense</h3>
+<p>In knowledge representation, <a href="https://tomgruber.org/writing/ontolingua-kaj-1993/">"an ontology is an explicit specification of a conceptualization"</a>. A System 0 model is one. It states what your records are, which fields each one has, how records point at each other, which statuses exist and which of them count as decided, and what counts as evidence.</p>
+<p>Who decides is part of it. The same file names the group that may accept a decision or change a guarded path, and urzua refuses an agent that tries to do either. An ontology of the work includes the people who decide about it.</p>
+<p>It is not OWL, and it is not <a href="https://www.w3.org/TR/shacl/">SHACL</a>, the W3C language for "validating RDF graphs against a set of conditions". It is YAML, with no RDF and no reasoner. The comparison is about what it does, not how it is written.</p>
+
+<h3>Guardrails for agents</h3>
+<p>Others are reaching the same place from the ontology side. Frank Coyle's talk <a href="https://www.youtube.com/watch?v=438fSpJ-FjE">"Ontologies as Guardrails for Agents"</a> (AI Engineer, 29 November 2026) shows, in its description's words, "how ontologies add logical constraints around probabilistic LLMs", with checks "before and after tool execution". That is where garita is meant to sit: the agent's harness, the commit hook and CI each ask it for one verdict before a change goes further. It is being built; see below.</p>
+
+<h3>What the comparison does not buy</h3>
+<p>In AlphaGeometry the neural model guides a deduction engine to a proof. Here it runs the other way: the agent proposes, and the symbolic half checks what it proposed. urzua deduces nothing about whether code is correct. It checks that a record's evidence exists and is linked, the limit stated further down.</p>
+
 <h2><span class="tag mid">System 1</span>Judgement, in about a second</h2>
 <p>Then there are questions no rule can compute. The test exists, but does it exercise the behaviour the task describes? The evidence is real, but is it evidence of this?</p>
 <p>A new kind of model fits here. A decision model takes a piece of text and a fixed question and returns a probability, not prose. It is small, fast and cheap enough to ask on every change: one record-sized question cost 319 input tokens, which at published prices is about a thousandth of a cent, and came back in around a second. Replaying 58 identical questions twice gave the identical answer all 58 times.</p>
@@ -119,6 +135,9 @@ the balance. It never refunds an order that has shipped.</code></pre></div>
   <li>urzua, the record engine: <a href="https://github.com/urzuahq/urzua">github.com/urzuahq/urzua</a></li>
   <li>decision-agent-kit, where the measurements were taken: <a href="https://github.com/urzuahq/decision-agent-kit">github.com/urzuahq/decision-agent-kit</a></li>
   <li>Decision model documentation, read 17 November 2026: <a href="https://docs.subq.ai">docs.subq.ai</a>, <a href="https://docs.typesafe.ai">docs.typesafe.ai</a>, <a href="https://docs.levanto.ai">docs.levanto.ai</a></li>
+  <li>AlphaGeometry, read 2 December 2026: Trinh et al., <a href="https://www.nature.com/articles/s41586-023-06747-5">"Solving olympiad geometry without human demonstrations"</a>, Nature 625 (2024); <a href="https://deepmind.google/discover/blog/alphageometry-an-olympiad-level-ai-system-for-geometry/">DeepMind's announcement</a></li>
+  <li>Ontology: T. R. Gruber, <a href="https://tomgruber.org/writing/ontolingua-kaj-1993/">"A Translation Approach to Portable Ontology Specifications"</a> (1993). SHACL: <a href="https://www.w3.org/TR/shacl/">W3C Recommendation</a></li>
+  <li>"Ontologies as Guardrails for Agents", Frank Coyle, UC Berkeley, AI Engineer, 29 November 2026: <a href="https://www.youtube.com/watch?v=438fSpJ-FjE">video</a>; quoted from its description only</li>
   <li>Figures: 20 ms is <code>urzua check</code> on decision-agent-kit's 51 records. 319 tokens, the one-second latency and the 58-of-58 replay were measured by that project on SubQ Snap on 17 November 2026; cost uses the published price of $0.04 per million input tokens.</li>
 </ul>
 </main>

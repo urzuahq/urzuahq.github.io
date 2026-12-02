@@ -1,7 +1,8 @@
 ---
 Stable-Id: 01M8TZSW2X06EP617V3AAAEWS0
-Status: Planned
+Status: Done
 Implements: ADR-2
+Realized-by: code:index.html, code:blog/system-0/index.html
 ---
 # 15 — Neurosymbolic pitch on the landing page and in the System 0 post
 
@@ -27,3 +28,5 @@ The maintainer asked on 2026-12-02 to "change the whole pitch to kind of bring n
 > | Date | Change | Class |
 > |---|---|---|
 > | 2026-12-02 | Initial record. | **structural** |
+> | 2026-12-02 | Realized-by: the landing and System 0 post copy. The maintainer in this domain's thread, 2026-12-02: "Yep, I accept, so let's go and push out the updates to the blogs and everything." | **evidence** |
+> | 2026-12-02 | Tool-authored (by beauwilliams, identity: gh-verified, actor: agent): recomputed `Status` from `Realized-by computes to Implemented` -- stated `Planned` disagreed with the computed value `Done`. | **structural** |
