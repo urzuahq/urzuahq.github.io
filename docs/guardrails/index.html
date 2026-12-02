@@ -19,7 +19,7 @@
 <main class="wrap docs">
 <div class="kicker">docs / guides</div>
 <h1>How the guardrails work</h1>
-<p>The design is one gate wherever an agent's change is checked: the agent's harness, the commit hook and CI each ask garita for one verdict. garita runs the checks the change's risk class calls for, any tool through its exit code, urzua included, and GitHub keeps the record of who approved what. Today only the commit hook goes through garita; the sections below say what works and what is planned.</p>
+<p>The design is one gate wherever an agent's change is checked: the agent's harness, the commit hook and CI each ask garita for one verdict. garita runs the checks the change's risk class calls for, any tool through its exit code, urzua included, and GitHub keeps the record of who approved what. Today only the git hooks go through garita; the sections below say what works and what is planned.</p>
 <p class="fine">The target design:</p>
 <pre><code>agent harness ─┐
 git hooks     ─┼─▶ garita ──▶ urzua, linters, type checkers, tests

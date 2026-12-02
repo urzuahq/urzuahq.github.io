@@ -2,3 +2,4 @@
 .garita/receipts/
 .urzua/cache/
 _site/
+__pycache__/

@@ -1,8 +1,7 @@
 ---
 Stable-Id: 01M8STMZFQVBZANSNASY80CS4T
-Status: Done
+Status: InProgress
 Implements:
-Realized-by: code:docs/guardrails/index.html, code:scripts/docs.py
 ---
 # 14 — How the guardrails work docs page
 
@@ -25,5 +24,4 @@ The maintainer approved this org plan in central's thread on 2026-12-01: "in ter
 > | Date | Change | Class |
 > |---|---|---|
 > | 2026-12-01 | Initial record. | **structural** |
-> | 2026-12-02 | Realized-by: the guardrails page and its link from the docs index. Each part says what works today and what is planned. | **evidence** |
-> | 2026-12-02 | Tool-authored (by beauwilliams, identity: gh-verified, actor: agent): recomputed `Status` from `Realized-by computes to Implemented` -- stated `Planned` disagreed with the computed value `Done`. | **structural** |
+> | 2026-12-02 | Partly delivered by urzuahq/urzuahq.github.io#29: docs/guardrails/ exists, is linked from the docs index, names the flow and passes `make ci`. Remaining: today only the git hooks call garita, and urzua does not yet emit the group a change needs, so the page marks both as planned. The milestone stays open until they are true or the maintainer changes its scope. | **structural** |
