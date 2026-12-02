@@ -19,12 +19,12 @@
 <main class="wrap docs">
 <div class="kicker">docs / guides</div>
 <h1>How the guardrails work</h1>
-<p>An agent's change meets the same gate wherever it is checked. The agent's harness, the commit hook and CI each ask garita for one verdict. garita runs the checks the change's risk class calls for, urzua among them, and GitHub keeps the record of who approved what.</p>
+<p>The design is one gate wherever an agent's change is checked: the agent's harness, the commit hook and CI each ask garita for one verdict. garita runs the checks the change's risk class calls for, any tool through its exit code, urzua included, and GitHub keeps the record of who approved what. Today only the commit hook goes through garita; the sections below say what works and what is planned.</p>
+<p class="fine">The target design:</p>
 <pre><code>agent harness ─┐
 git hooks     ─┼─▶ garita ──▶ urzua, linters, type checkers, tests
 CI            ─┘     │
                      └──▶ GitHub: who approved, and the merge</code></pre>
-<p>The rest of this page names each part, what it decides, and how much of it works today.</p>
 
 <h2 id="harness">The agent harness</h2>
 <p>The harness is the set of hooks inside the coding agent's session. Today they are urzua's (<a href="../urzua/agent-harness/">urzua's harness</a>). Before an edit lands, the editor hook checks the record being written and blocks an error the edit introduced. Two guardrails refuse an agent's edit outright: moving a record to a status that only a person may set, such as accepting an ADR, and writing a protected path, such as CI workflows or urzua's own configuration. Where the person can be asked, the acceptance guardrail asks them in the session instead, and records their answer in the record's revision log.</p>
