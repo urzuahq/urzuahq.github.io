@@ -9,7 +9,7 @@ Deciders: beauwilliams
 
 ## Context
 
-MILE-5 asks whether urzua's `diff.decider-required` should fail closed here. In CI the rule checks that the pull request's author, or an approver on the head commit, is in `maintainers` (beauwilliams) for every gated move and every changed gated path. A gated move is an ADR moving to Accepted, Rejected or Superseded. The gated paths are .claude, .git-hooks, .github/workflows, .github/CODEOWNERS, .urzua/config.yaml, .urzua/templates, .garita, .orch, CLAUDE.md and AGENTS.md. The rule reads who authored and approved from an actors file, which the CI gate action writes from the GitHub API.
+MILE-5 asks whether urzua's `diff.decider-required` should fail closed here. In CI the rule checks that the pull request's author is in `maintainers` (beauwilliams) for every gated move and every changed gated path. This repository declares no `evidence` kinds, so urzua's default, `pr-author`, applies and an approval does not count. A gated move is an ADR moving to Accepted, Rejected or Superseded. The gated paths are .claude, .git-hooks, .github/workflows, .github/CODEOWNERS, .urzua/config.yaml, .urzua/templates, .garita, .orch, CLAUDE.md and AGENTS.md. The rule reads who authored and approved from an actors file, which the CI gate action writes from the GitHub API.
 
 With no actors file, a gated change is reported as `info` and the rule passes. That happens in three cases:
 
@@ -21,7 +21,7 @@ With no actors file, a gated change is reported as `info` and the rule passes. T
 
 Agents here act as a separate GitHub App (urzuahq-agents[bot]), so authorship tells an agent from the maintainer. garita and CODEOWNERS also cover the gated paths. An ADR status move in `records/adr/` is not covered by either, because both match paths, not status. So for ADR acceptance this rule is the only CI check of who authored it. Agents may merge non-protected pull requests themselves (decision 1064), and a pull request that only accepts an ADR is not protected. Today, if the actors API call fails on such a pull request, the rule reports `info` and an agent could merge it.
 
-urzua's own repository keeps `require_evidence` off (its maintainer's decision of 2026-11-06). There, agents act under the maintainer's token, so authorship cannot tell them apart either way. That reason does not hold here.
+urzua's own repository keeps `require_evidence` off, by its maintainer's decision of 2026-11-06. That was decided when agents there worked under the maintainer's token. They now author pull requests as the same App, so the question this record answers may apply there too. That is for urzua's own records to settle, not this one.
 
 ## Options considered
 
@@ -40,7 +40,7 @@ Once accepted, the following becomes true.
 - `.urzua/config.yaml` reads `diff.decider-required: {level: error, require_evidence: true}` under `rules`, in place of `diff.decider-required: error`. The maintainer makes this change, because `.urzua/config.yaml` is a protected path.
 - In CI, a gated move or a changed gated path with no actors file is an error and blocks the pull request.
 - The merge queue stays off until a separate record decides how its runs judge gated changes. Turning it on with this setting would fail every merge-queue run that carries a gated change.
-- Local runs are unaffected, because no local urzua check is wired here.
+- Local runs are unaffected, because no wired local run passes `--base`. A manual `urzua check --base` with no actors file would now report an error.
 
 MILE-5's last Done means item asks for the merge-queue behaviour to be shown on a test run, and that cannot be shown while the queue is off. When accepting, the maintainer picks one of two routes:
 
@@ -58,11 +58,11 @@ Bad:
 
 - A GitHub API outage blocks pull requests with gated changes until CI is re-run. How often the actors call fails is not known.
 - Turning on the merge queue needs a decision first.
-- This repository's setting differs from urzua's own, for the identity reason above. Anywhere the two are compared should say why.
+- This repository's setting differs from urzua's own until urzua decides the same question. Anywhere the two are compared should say so.
 
 Where the options came from: a design council on 2026-12-07. Claude Opus, Claude Sonnet and Claude Fable each wrote a proposal from the same brief, and all three recommended B. A fresh agent scored them blind and ranked them Opus, Fable, Sonnet. This record is built on the Opus draft. It takes the choice of routes for the merge-queue item from Fable and the list of three cases with no actors file from Sonnet. All models are from one provider, because no other was asked for.
 
-Before this record was written, the setting was tested on a copy of the repository at 6d9338a with urzua 0.4.19:
+Before this record was written, the setting was tested on a copy of the repository at 6d9338a with urzua 0.4.19. CI pins the urzua gate at v0.4.17; the rule's object form with `require_evidence` dates from earlier (SPEC-2 0.108), but it was not run on v0.4.17.
 
 - `diff.decider-required: {level: error, require_evidence: true}` loads. A planted change to CLAUDE.md, checked with `--base` and no actors file, reports `diff.decider-required` at error and blocks.
 - With `diff.decider-required: error`, the same change is `info` and does not block.
