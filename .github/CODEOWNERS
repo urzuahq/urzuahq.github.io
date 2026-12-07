@@ -1,23 +1,14 @@
-# Mirrors .garita/config.yaml: the maintainer reviews any change to a guarded
-# or protected path. The last matching line wins, so the routine paths carve
-# their owner out of the default, and the protected paths come last.
-*                     @beauwilliams
-
-/index.html
-/404.html
-/blog/
-/assets/
-/README.md
-/records/milestones/
-
+# Mirrors the protected list in .garita/config.yaml (decision 1064): the
+# maintainer reviews a change to these paths. Everything else merges once its
+# checks, garita and an independent review pass.
 /.github/             @beauwilliams
 /.garita/             @beauwilliams
 /.urzua/              @beauwilliams
 /.claude/             @beauwilliams
+/.orch/               @beauwilliams
 /scripts/             @beauwilliams
 /Makefile             @beauwilliams
 /CLAUDE.md            @beauwilliams
 /AGENTS.md            @beauwilliams
-/.orch/               @beauwilliams
 /assets/vendor/       @beauwilliams
 /assets/code.js       @beauwilliams

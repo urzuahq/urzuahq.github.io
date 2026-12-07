@@ -148,7 +148,7 @@ authority:
     maintainers: {logins: [beauwilliams]}
   gates:
   - {type: adr, to: [Accepted, Rejected, Superseded], by: maintainers}
-  - paths: [".claude", ".git-hooks", ".github/workflows", ".urzua/config.yaml", ".urzua/templates", ".garita", "CLAUDE.md", "AGENTS.md"]
+  - paths: [".claude", ".git-hooks", ".github/workflows", ".github/CODEOWNERS", ".urzua/config.yaml", ".urzua/templates", ".garita", ".orch", "CLAUDE.md", "AGENTS.md"]
     by: maintainers
 harness:
   outside_writes: shared
