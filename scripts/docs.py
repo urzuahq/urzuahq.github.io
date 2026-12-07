@@ -111,12 +111,13 @@ def page(title, body, depth, path_label, intro):
 
 
 def search_entry(url, text):
-    main = re.search(r"<main[^>]*>(.*?)</main>", text, re.S).group(1)
+    main = re.sub(r'<div class="docs-search">.*?</div>', "", re.search(r"<main[^>]*>(.*?)</main>", text, re.S).group(1), flags=re.S)
     h1 = re.search(r"<h1[^>]*>(.*?)</h1>", main, re.S)
-    if not h1:
-        raise SystemExit(f"{url}: a docs page needs an <h1> for the search index")
-    title = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", h1.group(1)))).strip()
-    content = main[h1.end():]
+    if h1:
+        title, content = h1.group(1), main[h1.end():]
+    else:
+        title, content = re.search(r"<title>(.*?)</title>", text, re.S).group(1).split(" · ")[0], main
+    title = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", title))).strip()
     heads = [[html.unescape(re.sub(r"<[^>]+>", "", h)).strip(), i] for _, i, h in re.findall(r'<h([23]) id="([^"]+)"[^>]*>(.*?)</h\1>', content, re.S)]
     plain = html.unescape(re.sub(r"<[^>]+>", " ", content))
     return {"t": title, "u": url, "h": heads, "x": re.sub(r"\s+", " ", plain).strip()}

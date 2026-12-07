@@ -15,7 +15,6 @@
   status.setAttribute("role", "status");
   status.setAttribute("aria-live", "polite");
   input.setAttribute("aria-controls", list.id);
-  input.setAttribute("aria-expanded", "false");
   input.parentNode.appendChild(status);
   input.parentNode.appendChild(list);
 
@@ -71,11 +70,9 @@
     if (!query.trim()) {
       list.hidden = true;
       status.textContent = "";
-      input.setAttribute("aria-expanded", "false");
       return;
     }
     status.textContent = hits.length === 0 ? "No results" : hits.length === 1 ? "1 result" : hits.length + " results" + (hits.length > MAX ? ", first " + MAX + " shown" : "");
-    input.setAttribute("aria-expanded", hits.length ? "true" : "false");
     hits.slice(0, MAX).forEach(function (h) {
       var e = h.d.e;
       var li = document.createElement("li");
