@@ -1,7 +1,7 @@
 ---
 Stable-Id: 01M8MP7C7XPS25AJVJET8X0Y21
 Status: Planned
-Implements:
+Implements: ADR-3
 ---
 # 5 — Decide whether diff.decider-required fails closed
 
@@ -24,3 +24,4 @@ Decide whether `diff.decider-required` fails closed, and make the repository's c
 > | Date | Change | Class |
 > |---|---|---|
 > | 2026-11-29 | Initial record. | **structural** |
+> | 2026-12-07 | ADR-3 (Proposed) answers the decision this milestone asks for. Nothing is delivered yet. | **structural** |
