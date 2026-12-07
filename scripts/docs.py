@@ -111,11 +111,14 @@ def page(title, body, depth, path_label, intro):
 
 
 def search_entry(url, text):
-    title = html.unescape(re.sub(r"<[^>]+>", "", re.search(r"<title>(.*?)</title>", text, re.S).group(1)))
-    title = title.removesuffix(" · urzuahq")
-    main = re.search(r"<main[^>]*>(.*?)</main>", text, re.S).group(1).replace(SEARCH_BOX, "")
-    heads = [[html.unescape(re.sub(r"<[^>]+>", "", h)).strip(), i] for _, i, h in re.findall(r'<h([23]) id="([^"]+)"[^>]*>(.*?)</h\1>', main, re.S)]
-    plain = html.unescape(re.sub(r"<[^>]+>", " ", main))
+    main = re.search(r"<main[^>]*>(.*?)</main>", text, re.S).group(1)
+    h1 = re.search(r"<h1[^>]*>(.*?)</h1>", main, re.S)
+    if not h1:
+        raise SystemExit(f"{url}: a docs page needs an <h1> for the search index")
+    title = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", h1.group(1)))).strip()
+    content = main[h1.end():]
+    heads = [[html.unescape(re.sub(r"<[^>]+>", "", h)).strip(), i] for _, i, h in re.findall(r'<h([23]) id="([^"]+)"[^>]*>(.*?)</h\1>', content, re.S)]
+    plain = html.unescape(re.sub(r"<[^>]+>", " ", content))
     return {"t": title, "u": url, "h": heads, "x": re.sub(r"\s+", " ", plain).strip()}
 
 
