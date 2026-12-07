@@ -23,6 +23,8 @@ risk:
     - "CLAUDE.md"
     - "assets/vendor/**"
     - "assets/code.js"
+    - "assets/search.js"
+    - "docs/search-index.js"
     - ".urzua/**"
     - ".claude/**"
     - "AGENTS.md"
