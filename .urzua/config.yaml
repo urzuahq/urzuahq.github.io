@@ -110,7 +110,7 @@ embodiment:
   - {state: Specified, evidence: spec}
   none: Not started
 rules:
-  diff.decider-required: error
+  diff.decider-required: {level: error, require_evidence: true}
   section.required: error
   pointer.resolution: error
   header.pointer-field-clean: error
