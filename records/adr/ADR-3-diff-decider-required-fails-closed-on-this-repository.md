@@ -62,7 +62,7 @@ Bad:
 
 Where the options came from: a design council on 2026-12-07. Claude Opus, Claude Sonnet and Claude Fable each wrote a proposal from the same brief, and all three recommended B. A fresh agent scored them blind and ranked them Opus, Fable, Sonnet. This record is built on the Opus draft. It takes the choice of routes for the merge-queue item from Fable and the list of three cases with no actors file from Sonnet. All models are from one provider, because no other was asked for.
 
-Before this record was written, the setting was tested on a copy of the repository at 6d9338a with urzua 0.4.19. CI pins the urzua gate at v0.4.17; the rule's object form with `require_evidence` dates from earlier (SPEC-2 0.108), but it was not run on v0.4.17.
+Before this record was written, the setting was tested on a copy of the repository at 6d9338a with urzua 0.4.19. CI pins the urzua gate at v0.4.17, and the setting was not run on that version.
 
 - `diff.decider-required: {level: error, require_evidence: true}` loads. A planted change to CLAUDE.md, checked with `--base` and no actors file, reports `diff.decider-required` at error and blocks.
 - With `diff.decider-required: error`, the same change is `info` and does not block.
