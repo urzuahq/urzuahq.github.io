@@ -17,6 +17,7 @@
 <nav aria-label="Main"><a href="../../blog/">blog/</a><a href="../../start/">start/</a><a href="../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
 </div></header>
 <main class="wrap docs">
+<div class="docs-search"><label for="docs-search-input">Search the docs</label><input id="docs-search-input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"></div>
 <div class="kicker">docs / guides</div>
 <h1>How the guardrails work</h1>
 <p>The design is one gate wherever an agent's change is checked: the agent's harness, the commit hook and CI each ask garita for one verdict. garita runs the checks the change's risk class calls for, any tool through its exit code, urzua included, and GitHub keeps the record of who approved what. Today only the git hooks go through garita; the sections below say what works and what is planned.</p>
@@ -60,5 +61,7 @@ CI            ─┘     │
 <script defer src="../../assets/vendor/prism/prism-json.min.js"></script>
 <script defer src="../../assets/vendor/prism/prism-toml.min.js"></script>
 <script defer src="../../assets/code.js"></script>
+<script defer src="../search-index.js"></script>
+<script defer src="../../assets/search.js"></script>
 </body>
 </html>
