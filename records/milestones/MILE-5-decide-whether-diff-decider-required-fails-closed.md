@@ -25,3 +25,4 @@ Decide whether `diff.decider-required` fails closed, and make the repository's c
 > |---|---|---|
 > | 2026-11-29 | Initial record. | **structural** |
 > | 2026-12-07 | ADR-3 (Proposed) answers the decision this milestone asks for. Nothing is delivered yet. | **structural** |
+> | 2026-12-07 | Partly delivered by urzuahq/urzuahq.github.io#37 (971d301): ADR-3 is Accepted (the maintainer, in the brand domain's thread: "I accept ADR3."), and .urzua/config.yaml reads `diff.decider-required: {level: error, require_evidence: true}`. Remaining: the merge-queue behaviour on a test run, which cannot be shown while this repository has no merge queue. It stays Planned until a queue run shows it or the maintainer waives that item. | **structural** |
