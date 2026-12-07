@@ -1,7 +1,8 @@
 ---
 Stable-Id: 01M8MP7AGJK707F8DMWNHGSME0
-Status: Planned
+Status: Done
 Implements: ADR-1
+Realized-by: code:scripts/docs.py, code:scripts/docs-pins.txt, code:scripts/check.sh
 ---
 # 1 — Docs scaffold: generator, pin file, drift and coverage checks
 
@@ -28,3 +29,4 @@ ADR-1 is Proposed. Nothing in it can be used until the generator and its checks 
 > | Date | Change | Class |
 > |---|---|---|
 > | 2026-11-29 | Initial record. | **structural** |
+> | 2026-12-07 | Realized-by: delivered by urzuahq/urzuahq.github.io#28 (records to records/) and #29 (generator, pins, drift and coverage checks, urzua v0.4.19 pages). Planted violations on main at 2aba45f, not committed: an appended line in docs/urzua/check/index.html fails `make ci` with "differs from the generator's output"; a command added to describe.json (pin updated) fails `docs.py --check` with "no section for `urzua planted-cmd`" and reports 41 commands examined. Both pass once restored. | **evidence** |
