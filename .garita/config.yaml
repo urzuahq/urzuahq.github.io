@@ -1,16 +1,19 @@
 schema_version: 1
 
-# Content is static pages checked by the link check, so it needs no person; the
-# deploy workflow, the check script and this config decide what ships and how.
-# start/ is the prompt agents fetch and follow, so it falls to the default.
-# Scripts run on that page, and scripts/manifest.txt pins every published
-# non-html file, so both need a person. urzua's config, the agent harness and
-# AGENTS.md are listed so no routine match rule can lower them. Milestones are
-# routine; ADRs fall to the default, since accepting one is the maintainer's.
+# Decision 1064: a change merges on its own once its checks, garita and an
+# independent review pass, unless it touches a protected path. A protected path
+# gets the highest class, which needs the maintainer. Content is static pages
+# checked by the link check. start/ is the prompt agents fetch and follow, so it
+# falls to the default. The deploy workflow, the check script, the scripts run on
+# the pages, scripts/manifest.txt (which pins every published non-html file),
+# urzua's config, the agent harness, AGENTS.md and the orch config decide what
+# ships and who merges, so they are protected. ADRs fall to the default; urzua's
+# authority gate keeps accepting one with the maintainer.
 risk:
   classes:
     - { name: routine, approvals: 0 }
-    - { name: guarded, approvals: 1, author_counts: true }
+    - { name: guarded, approvals: 0 }
+    - { name: protected, approvals: 1, author_counts: true }
   default: guarded
   protected:
     - ".github/**"
