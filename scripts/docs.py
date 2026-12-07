@@ -19,6 +19,7 @@ REPO = "https://github.com/urzuahq/{tool}"
 RAW = "https://raw.githubusercontent.com/urzuahq/{tool}/{tag}/{path}"
 CSP = "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'"
 SCRIPTS = ["vendor/prism/prism-core.min.js", "vendor/prism/prism-bash.min.js", "vendor/prism/prism-yaml.min.js", "vendor/prism/prism-json.min.js", "vendor/prism/prism-toml.min.js", "code.js"]
+SEARCH_BOX = '<div class="docs-search"><label for="docs-search-input">Search the docs</label><input id="docs-search-input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"></div>'
 PIN_LINE = re.compile(r"([a-z0-9][a-z0-9-]*) (v[0-9][0-9A-Za-z.+-]*) ([A-Za-z0-9._/-]+) ([0-9a-f]{64})", re.ASCII)
 HREF = re.compile(r'href="([^"]*)"')
 
@@ -73,7 +74,8 @@ def rewrite_links(body, tool, tag, src_path, names, page_dir):
 
 def page(title, body, depth, path_label, intro):
     up = "../" * depth
-    scripts = "\n".join(f'<script defer src="{up}assets/{s}"></script>' for s in SCRIPTS)
+    srcs = [f"{up}assets/{s}" for s in SCRIPTS] + [f"{'../' * (depth - 1)}search-index.js", f"{up}assets/search.js"]
+    scripts = "\n".join(f'<script defer src="{src}"></script>' for src in srcs)
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -93,6 +95,7 @@ def page(title, body, depth, path_label, intro):
 <nav aria-label="Main"><a href="{up}blog/">blog/</a><a href="{up}start/">start/</a><a href="{up}docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
 </div></header>
 <main class="wrap docs">
+{SEARCH_BOX}
 {intro}
 {body}
 </main>
@@ -105,6 +108,30 @@ def page(title, body, depth, path_label, intro):
 </body>
 </html>
 """
+
+
+def search_entry(url, text):
+    main = re.sub(r'<div class="docs-search">.*?</div>', "", re.search(r"<main[^>]*>(.*?)</main>", text, re.S).group(1), flags=re.S)
+    h1 = re.search(r"<h1[^>]*>(.*?)</h1>", main, re.S)
+    if h1:
+        title, content = h1.group(1), main[h1.end():]
+    else:
+        title, content = re.search(r"<title>(.*?)</title>", text, re.S).group(1).split(" · ")[0], main
+    title = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", title))).strip()
+    heads = [[html.unescape(re.sub(r"<[^>]+>", "", h)).strip(), i] for _, i, h in re.findall(r'<h([23]) id="([^"]+)"[^>]*>(.*?)</h\1>', content, re.S)]
+    plain = html.unescape(re.sub(r"<[^>]+>", " ", content))
+    return {"t": title, "u": url, "h": heads, "x": re.sub(r"\s+", " ", plain).strip()}
+
+
+def search_index(out):
+    pages = dict(out)
+    guide = f"{OUT}/guardrails/index.html"
+    pages[guide] = open(guide, encoding="utf-8").read()
+    entries = []
+    for dest, text in sorted(pages.items()):
+        url = posixpath.dirname(dest)[len(OUT) + 1:]
+        entries.append(search_entry(url + "/" if url else "./", text))
+    return "window.URZUA_DOCS_INDEX=" + json.dumps(entries, ensure_ascii=True, separators=(",", ":")) + ";\n"
 
 
 def index_page(tools):
@@ -143,6 +170,7 @@ def render(pins):
             intro = f'<div class="kicker">docs / {tool} {tag}</div>\n<p class="fine">Generated from <a href="{REPO.format(tool=tool)}/tree/{tag}/docs/reference">{tool}\'s docs at {tag}</a>. Edit them there, not here.</p>'
             out[dest] = page(f"{title} · {tool} {tag} docs", body, dest.count("/"), page_dir + "/", intro)
     out[f"{OUT}/index.html"] = index_page(tools)
+    out[f"{OUT}/search-index.js"] = search_index(out)
     return out, tools
 
 
