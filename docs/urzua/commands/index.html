@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Command reference · urzua v0.4.19 docs · urzuahq</title>
+<title>Command reference · urzua v0.4.20 docs · urzuahq</title>
 <link rel="icon" href="../../../assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,8 +18,8 @@
 </div></header>
 <main class="wrap docs">
 <div class="docs-search"><label for="docs-search-input">Search the docs</label><input id="docs-search-input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"></div>
-<div class="kicker">docs / urzua v0.4.19</div>
-<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.4.19/docs/reference">urzua's docs at v0.4.19</a>. Edit them there, not here.</p>
+<div class="kicker">docs / urzua v0.4.20</div>
+<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.4.20/docs/reference">urzua's docs at v0.4.20</a>. Edit them there, not here.</p>
 <h1 id="command-reference">Command reference</h1>
 <pre><code class="language-text">urzua [--config &lt;path&gt;] [--as-of &lt;YYYY-MM-DD&gt;] &lt;command&gt; ...
 </code></pre>
@@ -211,12 +211,12 @@ no such key. The starter config sets <code>authority: {decider_table: base, waiv
 ids</code></a>. See <a href="../adopt/">Adopt an existing corpus</a>.</p>
 <h2 id="check">check</h2>
 <pre><code class="language-text">urzua check [PATHS]... [--base &lt;ref&gt;] [--fail-on error|warning] [--rules &lt;id&gt;,...]
-            [--stdin-path &lt;path&gt;] [--actors &lt;file&gt;]
+            [--stdin-path &lt;path&gt; [--at &lt;rev&gt;]] [--actors &lt;file&gt;]
 </code></pre>
 <p>Validates the records. Exits 1 when a finding blocks. Every flag and every output field is described
 in <a href="../check/"><code>check</code> and its JSON output</a>.</p>
 <h2 id="new">new</h2>
-<pre><code class="language-text">urzua new &lt;record-type&gt; [&lt;title&gt;] [--by &lt;name&gt;]
+<pre><code class="language-text">urzua new &lt;record-type&gt; [&lt;title&gt;] [--by &lt;name&gt;] [--in &lt;folder&gt;]
 </code></pre>
 <p>Creates a record of a type declared in the config, with a stable id assigned. It never asks you to
 choose a number: it takes one past the highest in the type's directories, skipping numbers used on
@@ -224,6 +224,9 @@ any local branch or remote-tracking ref (it lists the skipped numbers, with the 
 field of its JSON and writes nothing about them to stderr; run <code>git fetch</code> first, since refs never
 fetched are invisible). With <code>new.check_open_prs: true</code> in the config it also
 fetches pull request head refs so numbers taken by open pull requests are skipped.</p>
+<p>The record is written into the type's <code>dir</code>, or into <code>--in &lt;folder&gt;</code>: one of the type's directories,
+or, for a type declared <code>recursive</code>, a folder beneath one (created if missing). Any other folder is
+refused with exit 2 before anything is written. Numbering reads every folder of a recursive type.</p>
 <p>The header is built from the type's <code>required_fields</code>, with the <code>Stable-Id</code>, the date, the author
 (from <code>--by</code>, <code>gh</code>, or <code>git config user.name</code>) and the type's declared initial status (or its first status when it declares none) filled in; every other
 field is left for you. A field left for you is written empty (<code>Kind:</code>), required or optional, never
