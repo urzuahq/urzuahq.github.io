@@ -4,32 +4,38 @@ schema_version: 1
 # independent review pass, unless it touches a protected path. A protected path
 # gets the highest class, which needs the maintainer. Content is static pages
 # checked by the link check. start/ is the prompt agents fetch and follow, so it
-# falls to the default. The deploy workflow, the check script, the scripts run on
-# the pages, scripts/manifest.txt (which pins every published non-html file),
-# urzua's config, the agent harness, AGENTS.md and the orch config decide what
-# ships and who merges, so they are protected. ADRs fall to the default; urzua's
-# authority gate keeps accepting one with the maintainer.
+# falls to the default. ADRs fall to the default; urzua's authority gate keeps
+# accepting one with the maintainer.
 risk:
   classes:
     - { name: routine, approvals: 0 }
     - { name: guarded, approvals: 0 }
     - { name: protected, approvals: 1, author_counts: true }
   default: guarded
+  # Sized by RFC-56: kept here only what is hard to detect or undo, or would
+  # weaken the gate. CI config and deploy (.github), merge policy (.garita,
+  # .orch, .podio, urzua's config and templates), the agent harness and its
+  # instructions (.claude, CLAUDE.md, AGENTS.md), the gate itself (Makefile,
+  # scripts/check.sh), what deploys (scripts/published.txt) and third-party
+  # code (scripts/requirements.txt, assets/vendor). Site code and generated
+  # files that CI checks and a revert undoes fall to guarded.
   protected:
     - ".github/**"
     - ".garita/**"
-    - "scripts/**"
-    - "Makefile"
-    - "CLAUDE.md"
-    - "assets/vendor/**"
-    - "assets/code.js"
-    - "assets/search.js"
-    - "docs/search-index.js"
-    - ".urzua/**"
-    - ".claude/**"
-    - "AGENTS.md"
     - ".orch/**"
+    - ".podio/**"
+    - ".urzua/config.yaml"
+    - ".urzua/templates/**"
+    - ".claude/**"
+    - "CLAUDE.md"
+    - "AGENTS.md"
+    - "Makefile"
+    - "scripts/check.sh"
+    - "scripts/published.txt"
+    - "scripts/requirements.txt"
+    - "assets/vendor/**"
   match:
+    - { paths: ["assets/code.js", "assets/search.js"], class: guarded }
     - { paths: ["index.html", "404.html", "blog/**", "assets/**", "README.md", "records/milestones/**"], class: routine }
 
 checks:
