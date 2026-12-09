@@ -35,7 +35,7 @@
 <h2>What we hit</h2>
 <p>We gave our agents their own GitHub App identity. We required code-owner review on protected paths. That sounds like enough. It is not, for one reason: an agent that runs as the developer's own user, on the developer's own machine, can still reach the developer's admin token.</p>
 <p>Closing that gap for real would take a GitHub App and a sandbox for every developer. It would also take stricter branch rules, and those would land on human collaborators too, not only on agents. That is a lot of friction aimed at a risk we had not yet seen happen.</p>
-<p>So we made two calls. We kept the organization admin bypass and wrote down that we accept the risk. And we deferred giving agents a separate Unix user. Both are open decisions, not oversights.</p>
+<p>So we made two calls. We kept the organization admin bypass and wrote down that we accept the risk. And we deferred giving agents a separate Unix user. Both are written down as decisions, not left as oversights.</p>
 
 <h2>Agents are not adversaries</h2>
 <p>The realistic failure is a confident mistake, not an attack. An agent marks a task done that is not. It accepts a design decision it was only asked to draft. It edits a file the process says a person owns. It does these things in good faith, quickly and with a plausible explanation.</p>
@@ -44,7 +44,7 @@
 <h2>Three questions for any control</h2>
 <ul>
 <li><b>How much damage could it do?</b> A typo in a draft post and a leaked signing key are not the same size.</li>
-<li><b>How fast is it caught?</b> A check on every pull request catches a bad change in minutes. Nothing at all catches it never.</li>
+<li><b>How fast is it caught?</b> A check on every pull request catches a bad change in minutes. With no check, it may never be caught.</li>
 <li><b>How fast is it undone?</b> A change in git is one revert. A published release or a rotated secret is not.</li>
 </ul>
 <p>If the damage is small, it is caught fast and undone fast, a heavy control is cost without return. If any of the three is bad, the control earns its weight.</p>
@@ -57,11 +57,10 @@
 
 <h2>Where lockdown still pays</h2>
 <p>Some things do not undo. A release goes out to people who install it. A secret, once exposed, stays exposed until it is rotated. Production data changed is not always recoverable. Here the three questions come out the other way, so the control is worth its friction: a person decides, and an agent does not hold the key.</p>
-<p>The rule is not "trust agents" or "distrust agents". It is to spend friction where the cost of a mistake is high and the cost of reversing it is higher.</p>
+<p>The rule is not "trust agents" or "distrust agents". It is to spend friction where a mistake is costly or hard to reverse, and not elsewhere.</p>
 
 <h2>How urzua and garita say it</h2>
 <p>In garita, a repository declares risk classes and which paths fall into each. This site declares three: routine, guarded and protected. Blog posts and the landing page are routine. Anything not listed is guarded. The deploy workflow, the check scripts, the agent harness and the configuration that decides who merges are protected. Only protected needs a person's approval; routine and guarded need none, and rely on the checks and on review.</p>
-<p>Today <code>garita run</code> reports the class, who must approve it and whether its checks passed. Reading the approvals a pull request actually has from GitHub is planned. Until then, branch protection and the reviewers on the pull request hold that line.</p>
 <p>The same idea shows up in how urzua treats a rule it cannot satisfy yet. It does not turn the rule off. A waiver is a record with a reason and an expiry. The finding still shows up in the output, and it stops blocking only until the date. When the date passes, the finding comes back.</p>
 
 <h2>What to take from it</h2>
