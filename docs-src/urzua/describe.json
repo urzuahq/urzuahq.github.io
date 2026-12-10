@@ -1,6 +1,6 @@
 {
   "name": "urzua",
-  "version": "0.4.19",
+  "version": "0.4.20",
   "contract_version": "1.0",
   "system": 0,
   "args": [],
@@ -92,6 +92,14 @@
           "required": false,
           "repeatable": false,
           "means": "The author named in the record; defaults to the git identity"
+        },
+        {
+          "name": "--in",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "The folder to write the record into: one of the type's directories, or a folder beneath one when the type is declared `recursive`. Defaults to the type's `dir`"
         },
         {
           "name": "--config",
@@ -223,6 +231,14 @@
             "--base",
             "--actors"
           ]
+        },
+        {
+          "name": "--at",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": false,
+          "means": "With --stdin-path: judge the proposal against this commit (a branch, tag or commit id). The configuration, the `authority` table, the record's previous version and every record it links to are read from that commit, never from the work tree; `scope.at` names the commit. Cannot be combined with --config"
         },
         {
           "name": "--rules",

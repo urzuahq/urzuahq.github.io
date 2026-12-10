@@ -1,16 +1,8 @@
-# Mirrors the protected list in .garita/config.yaml (decision 1064): the
-# maintainer reviews a change to these paths. Everything else merges once its
-# checks, garita and an independent review pass.
-/.github/             @beauwilliams
-/.garita/             @beauwilliams
-/.urzua/              @beauwilliams
-/.claude/             @beauwilliams
-/.orch/               @beauwilliams
-/scripts/             @beauwilliams
-/Makefile             @beauwilliams
-/CLAUDE.md            @beauwilliams
-/AGENTS.md            @beauwilliams
-/assets/vendor/       @beauwilliams
-/assets/code.js       @beauwilliams
-/assets/search.js     @beauwilliams
-/docs/search-index.js @beauwilliams
+# What the maintainer always reviews (decision 2607): the workflows that gate
+# merges and deploys, the gate CI runs and the list of what the site publishes.
+# Everything else merges once CI is green and a second agent reviewed the head.
+/.github/workflows/       @beauwilliams
+/.github/CODEOWNERS @beauwilliams
+/Makefile                 @beauwilliams
+/scripts/check.sh         @beauwilliams
+/scripts/published.txt    @beauwilliams

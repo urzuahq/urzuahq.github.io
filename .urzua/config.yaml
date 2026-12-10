@@ -62,8 +62,12 @@ record_types:
     known_fields:
     - Implements
     - Realized-by
+    - Depends-on
+    - Blocks
     pointer_fields:
     - Implements
+    - Depends-on
+    - Blocks
     narrative_fields: []
     statuses:
       values:
@@ -102,6 +106,17 @@ record_types:
       - {name: Why}
       - {name: Done means}
       exempt_statuses: [WontDo]
+# The org roadmap reads this repository's planned work and its order from these.
+relation_pairs:
+  - name: sequencing
+    forward: "Depends-on"
+    inverse: "Blocks"
+    reciprocity: none
+    cross_type: true
+    acyclic: true
+roadmap:
+  pairs: ["sequencing"]
+  work_types: [milestone]
 embodiment:
   drift: Drift detected
   tiers:
@@ -148,7 +163,9 @@ authority:
     maintainers: {logins: [beauwilliams]}
   gates:
   - {type: adr, to: [Accepted, Rejected, Superseded], by: maintainers}
-  - paths: [".claude", ".git-hooks", ".github/workflows", ".github/CODEOWNERS", ".urzua/config.yaml", ".urzua/templates", ".garita", ".orch", "CLAUDE.md", "AGENTS.md"]
+  # Decision 2607: the maintainer decides the workflows, the gate CI runs and what
+  # the site publishes; agents merge the rest. Same list as .garita and CODEOWNERS.
+  - paths: [".github/workflows", ".github/CODEOWNERS", "Makefile", "scripts/check.sh", "scripts/published.txt"]
     by: maintainers
 harness:
   outside_writes: shared

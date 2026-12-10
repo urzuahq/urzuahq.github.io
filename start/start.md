@@ -167,7 +167,7 @@ Permissions are set on the job, and `pull-requests: write` only on the gate job,
 
 ## 7. Verify
 
-Everything the guardrails will protect is now written. Add the two guardrails to the `harness` key, as the last edit to `.urzua/config.yaml` and with the person's agreement, since from here an agent cannot change it:
+Everything the guardrails will protect is now written. Add the two guardrails to the `harness` key, as the last edit to `.urzua/config.yaml` and with the person's agreement, because from here the agent's edit tools refuse a change to it (a shell command that changes it is reported, not stopped):
 
 ```yaml
 harness:

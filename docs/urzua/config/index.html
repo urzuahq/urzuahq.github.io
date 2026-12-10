@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The config file · urzua v0.4.19 docs · urzuahq</title>
+<title>The config file · urzua v0.4.20 docs · urzuahq</title>
 <link rel="icon" href="../../../assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,8 +18,8 @@
 </div></header>
 <main class="wrap docs">
 <div class="docs-search"><label for="docs-search-input">Search the docs</label><input id="docs-search-input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"></div>
-<div class="kicker">docs / urzua v0.4.19</div>
-<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.4.19/docs/reference">urzua's docs at v0.4.19</a>. Edit them there, not here.</p>
+<div class="kicker">docs / urzua v0.4.20</div>
+<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.4.20/docs/reference">urzua's docs at v0.4.20</a>. Edit them there, not here.</p>
 <h1 id="the-config-file">The config file</h1>
 <p>Urzua reads one file, <code>.urzua/config.yaml</code>, found by walking up from the current directory. Pass
 <code>--config &lt;path&gt;</code> to any command to use another. The file is YAML.</p>
@@ -28,7 +28,7 @@ naming it. A repository's config is therefore either understood in full or refus
 ignored. A key written twice under <code>rules:</code> or <code>record_types:</code> is refused the same way, naming the key.
 A leading byte order mark is skipped. <code>urzua doctor</code> reports the same problems on demand.</p>
 <p>This page lists every top-level key and every key of a record type. For the full semantics of a key,
-the build-level specification is <a href="https://github.com/urzuahq/urzua/blob/v0.4.19/docs/specs/SPEC-3-configuration.md"><code>SPEC-3</code></a>.</p>
+the build-level specification is <a href="https://github.com/urzuahq/urzua/blob/v0.4.20/docs/specs/SPEC-3-configuration.md"><code>SPEC-3</code></a>.</p>
 <h2 id="a-minimal-config">A minimal config</h2>
 <pre><code class="language-yaml">schema_version: 2
 record_types:
@@ -278,11 +278,15 @@ urzua explain --rule embodiment.consistency
 <tbody>
 <tr>
 <td><code>dir</code></td>
-<td>Required. The directory records sit directly in. Nested directories belong to no type.</td>
+<td>Required. The directory records sit directly in. Nested directories belong to no type unless <code>recursive</code> is set.</td>
 </tr>
 <tr>
 <td><code>extra_dirs</code></td>
 <td>More directories holding records of the same type. They share one id namespace with <code>dir</code>, and <code>new</code> numbers past the highest id in any of them.</td>
+</tr>
+<tr>
+<td><code>recursive</code></td>
+<td><code>true</code> makes <code>dir</code> and each <code>extra_dirs</code> entry hold records in every folder beneath them too, for layouts by year or by team. One id namespace still spans them, so one number in two folders is an <code>identity.collision</code>. <code>new --in &lt;folder&gt;</code> writes into one of those folders. A recursive directory that contains another declared directory is a load error. Omitted means <code>false</code>.</td>
 </tr>
 <tr>
 <td><code>prefix</code></td>
@@ -315,6 +319,10 @@ urzua explain --rule embodiment.consistency
 <tr>
 <td><code>field_values</code></td>
 <td><code>{Field: [value, ...]}</code>: the values a declared field may hold, compared exactly; each element of a comma-separated or list value is checked. Read by <code>field.value-not-declared</code>, on by default at <code>error</code> once any type declares this key. Not for the status field (<code>statuses.values</code>) or a pointer or narrative field.</td>
+</tr>
+<tr>
+<td><code>field_formats</code></td>
+<td><code>{Field: {pattern: &lt;regex&gt;, forbid_pattern: &lt;regex&gt;, max_length: &lt;n&gt;}}</code>, at least one of the three: the shape an open-valued declared field must have. <code>pattern</code> must match and <code>forbid_pattern</code> must not; both are unanchored, so write <code>^</code> and <code>$</code> to match a whole value. <code>max_length</code> counts characters. Each element of a comma-separated or list value is judged. A blank, placeholder or pending value is left to <code>field.quality</code> and <code>field.pending</code>. Read by <code>field.value-format</code>, on by default at <code>error</code> once any type declares this key. An invalid pattern, or a field that is undeclared, the status field, or a pointer or narrative field, is refused at load.</td>
 </tr>
 <tr>
 <td><code>narrative_fields</code></td>
@@ -478,6 +486,21 @@ parent type that declares no <code>statuses.progress</code>, <code>check</code> 
         - {when: [Done], fields: [Parent]}                  # keyed on the status
         - {when_field: {Kind: [bug]}, fields: [Severity]}   # keyed on another field
 </code></pre>
+<p>An open value with a shape: a skill's <code>name</code> is lowercase and hyphenated, at most 64 characters, and its <code>description</code> is at most 1024 characters with no markup tags.</p>
+<pre><code class="language-yaml">record_types:
+  skill:
+    dir: docs/skills
+    required_fields: [Status, name, description]
+    known_fields: []
+    pointer_fields: []
+    narrative_fields: []
+    field_formats:
+      name: {pattern: '^[a-z0-9]+(-[a-z0-9]+)*$', max_length: 64}   # field.value-format reports `name: PDF_Tools`
+      description: {max_length: 1024, forbid_pattern: '&lt;[A-Za-z/]'}
+    statuses:
+      values: [Draft, Active]
+</code></pre>
+<p>A comma splits a value into elements, so a limit on prose that holds a comma applies to each part, not to the whole value.</p>
 <p>The forbid form takes the same keys: <code>forbid: [{when_field: {Kind: [chore]}, fields: [Severity]}]</code> keeps a chore from carrying a severity (absent or blank).</p>
 <h3 id="sections"><code>sections</code></h3>
 <pre><code class="language-yaml">sections:
