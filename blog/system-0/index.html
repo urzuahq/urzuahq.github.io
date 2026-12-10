@@ -20,13 +20,19 @@
 <main class="wrap">
 <div class="kicker">urzua · System 0 for coding agents</div>
 <h1>Before System 1 and System 2, there is System 0.</h1>
-<p class="lead">AI already has names for two kinds of thinking. System 1 is the decision model: a fast score. System 2 is the LLM: slow reasoning. Both are probabilistic. Ask twice and you can get two answers. Checking their work needs something underneath that does not guess at all: a deterministic model of how your work is supposed to go. We call that a System 0 model, and urzua is what you build one with.</p>
+<div class="note-box">
+<p><b>In short.</b> urzua is a layer of checks that sits under the AI models. It settles by rule everything that can be settled, in milliseconds, and passes on only what is left.</p>
+<p><b>If you lead a team:</b> agents can run longer and on more, because fewer of their claims rest on someone reading the output. "Done" becomes something the system works out, not something an agent says. It checks that what an agent points to exists and is linked, not that it is right.</p>
+<p><b>If you run the platform:</b> one open-source binary and one config file in your repository. It runs as fast as a linter, and it is the only layer allowed to block a change on its own. The model layers only advise.</p>
+<p><b>If you follow AI:</b> the idea is to write down, as fixed rules, how your work is supposed to go, and to ask the models only the questions the rules cannot answer.</p>
+</div>
+<p class="lead">AI already has names for two kinds of thinking. System 1 is the decision model (a small model that scores one fixed question): a fast score. System 2 is the LLM (a large language model): slow reasoning. Both are probabilistic: they work in likelihoods, not certainties. Ask twice and you can get two answers. Checking their work needs something underneath that does not guess at all: a deterministic model (same input, same answer, every time) of how your work is supposed to go. We call that a System 0 model, and urzua is what you build one with.</p>
 <p class="byline">A thesis from the urzua project, with numbers from a repository that runs on it.</p>
 
 <div class="tldr">
   <b>TL;DR</b>
   <ul>
-    <li><b class="k">A System 0 model</b> is deterministic and you write it yourself: what your records are, what counts as evidence, who may decide. urzua computes the answer in milliseconds, the same every run.</li>
+    <li><b class="k">A System 0 model</b> is deterministic and you write it yourself: what your records (decisions, tasks and bugs kept as files in your repository) are, what counts as evidence (the tests or files a record points to), who may decide. urzua computes the answer in milliseconds, the same every run.</li>
     <li><b class="k">System 1</b> is probabilistic: a decision model that scores one fixed question in about a second.</li>
     <li><b class="k">System 2</b> is reasoning: an LLM that explains, for the few cases worth the wait.</li>
     <li>Ask in that order. Each system hands the next only what it could not settle.</li>
@@ -86,7 +92,7 @@ the balance. It never refunds an order that has shipped.</code></pre></div>
 <p>DeepMind's post also likens its pair to "thinking, fast and slow", one system for fast, intuitive ideas and one for deliberate decisions. System 1 and System 2 are the familiar names for fast and slow thinking, older than this post and not DeepMind's. System 0 is ours, numbered by cost and by the order you ask.</p>
 
 <h3 id="ontology">The configuration is an ontology, in one specific sense</h3>
-<p>In knowledge representation, <a href="https://tomgruber.org/writing/ontolingua-kaj-1993/">"an ontology is an explicit specification of a conceptualization"</a>. A System 0 model is one. It states what your records are, which fields each one has, how records point at each other, which statuses exist and which of them count as decided, and what counts as evidence.</p>
+<p>In knowledge representation, <a href="https://tomgruber.org/writing/ontolingua-kaj-1993/">"an ontology is an explicit specification of a conceptualization"</a>. A System 0 model is one: a written-down account of what exists in your work and how it fits together. It states what your records are, which fields each one has, how records point at each other, which statuses exist and which of them count as decided, and what counts as evidence.</p>
 <p>Who decides is part of it. The same file names the group that may accept a decision or change a guarded path, and urzua refuses an agent that tries to do either. An ontology of the work includes the people who decide about it.</p>
 <p>It is not OWL, and it is not <a href="https://www.w3.org/TR/shacl/">SHACL</a>, the W3C language for "validating RDF graphs against a set of conditions". It is YAML, with no RDF and no reasoner. The comparison is about what it does, not how it is written.</p>
 
@@ -126,8 +132,8 @@ the balance. It never refunds an order that has shipped.</code></pre></div>
 </figure>
 
 <h2>Where the records sit</h2>
-<p>The records, with urzua as their engine, are the governance plane. People decide there: a record says what was decided, who accepted it and what counts as evidence. People read records and accept them, and checks hold the code to what the records say.</p>
-<p>Holding every change to that is a separate job, the control plane. It runs the checks a change's declared risk calls for and returns one verdict. Systems 0, 1 and 2 are the checks it runs. Risk is its own axis: a repository says ahead of time how risky each kind of change is, and that decides which checks apply. In the urzuahq projects the control plane is <a href="https://github.com/urzuahq/garita">garita</a>, which has a first release and does not yet read the records or risk classes.</p>
+<p>The records, with urzua as their engine, are the governance plane, the layer where decisions are made and written down. People decide there: a record says what was decided, who accepted it and what counts as evidence. People read records and accept them, and checks hold the code to what the records say.</p>
+<p>Holding every change to that is a separate job, the control plane, the layer that enforces the records on each change. It runs the checks a change's declared risk calls for and returns one verdict. Systems 0, 1 and 2 are the checks it runs. Risk is its own axis: a repository says ahead of time how risky each kind of change is, and that decides which checks apply. In the urzuahq projects the control plane is <a href="https://github.com/urzuahq/garita">garita</a>, which has a first release and does not yet read the records or risk classes.</p>
 <figure class="shot">
 <picture>
 <source media="(max-width: 640px)" srcset="planes.mobile.jpg">
