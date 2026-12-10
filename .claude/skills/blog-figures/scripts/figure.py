@@ -13,6 +13,7 @@ Everything is drawn at 2x and scaled down on save.
 """
 
 import json
+import os
 import random
 import sys
 from pathlib import Path
@@ -39,6 +40,64 @@ DEFAULT_PX = {
     "tall": {"title": 76, "body": 48, "mono": 33},
     "phone": {"title": 84, "body": 42, "mono": 33},
 }
+
+
+# Layout rules for text, in publish pixels: any two lines stacked one above the other keep LINE_GAP
+# of clear ink between them, and the source line keeps SOURCE_GAP below everything above it, so it
+# reads as a caption and not as the last line of the figure's own text.
+LINE_GAP = 4
+SOURCE_GAP = 24
+# With FIGURE_DRY_RUN set, save() records each canvas here instead of writing a file (scripts/check_figures.py).
+DRY_RUN = []
+
+
+class _Draw(ImageDraw.ImageDraw):
+    """ImageDraw that remembers every string it draws, so its layout can be checked."""
+
+    def __init__(self, im):
+        super().__init__(im)
+        self.boxes = []
+        self.role = None
+
+    def text(self, xy, text, *args, **kwargs):
+        if str(text).strip():
+            fnt = kwargs.get("font") or (args[1] if len(args) > 1 else None)
+            anchor = kwargs.get("anchor")
+            l, t, r, b = self.textbbox(xy, text, font=fnt, anchor=anchor)
+            x0, x1 = l, r
+            if not anchor or anchor[0] == "l":
+                x0, x1 = xy[0], xy[0] + self.textlength(text, font=fnt)
+            self.boxes.append({"ink": (l / K, t / K, r / K, b / K), "run": (x0 / K, x1 / K),
+                               "role": self.role, "text": str(text)})
+        return super().text(xy, text, *args, **kwargs)
+
+
+def layout_problems(boxes, w, h):
+    """Text that leaves the canvas or collides with other text, as readable sentences.
+
+    Beside each other on one line, two runs of text must not overlap: a line may be drawn in several
+    runs (a bold word, then a coloured one) as long as each starts where the last ended. Above or
+    below each other, they keep LINE_GAP, or SOURCE_GAP from the source line.
+    """
+    out = []
+    for x in boxes:
+        l, t, r, b = x["ink"]
+        if l < 0 or t < 0 or r > w or b > h:
+            out.append(f"'{x['text']}' leaves the {w}x{h} canvas at ({l:.0f}, {t:.0f}, {r:.0f}, {b:.0f})")
+    for i, p in enumerate(boxes):
+        for q in boxes[i + 1:]:
+            (l1, t1, r1, b1), (l2, t2, r2, b2) = p["ink"], q["ink"]
+            gap = max(t2 - b1, t1 - b2)
+            if gap < 0:
+                if max(q["run"][0] - p["run"][1], p["run"][0] - q["run"][1]) < -1:
+                    out.append(f"'{p['text']}' overlaps '{q['text']}'")
+                continue
+            if max(l2 - r1, l1 - r2) >= 0:
+                continue
+            need = SOURCE_GAP if (p["role"] == "source") != (q["role"] == "source") else LINE_GAP
+            if gap < need:
+                out.append(f"'{p['text']}' is {gap:.0f}px above or below '{q['text']}', under the {need}px it needs")
+    return out
 
 
 def rgb(key):
@@ -69,7 +128,7 @@ class C:
         self.px = DEFAULT_PX[shape]
         self.img = Image.new("RGB", (self.w * K, self.h * K), ground or rgb("ground"))
         self._grain()
-        self.d = ImageDraw.Draw(self.img)
+        self.d = _Draw(self.img)
         self.margin = 110 if shape != "phone" else 60
 
     # -- internals -------------------------------------------------------------------------
@@ -181,11 +240,19 @@ class C:
         f = font("mono", self.px["mono"])
         lines = self.wrap(text.upper(), f, self.w - 2 * self.margin)
         y = self.h - 60 - len(lines) * self.px["mono"] * 1.4
+        self.d.role = "source"
         for line in lines:
             self.d.text((self.margin * K, y * K), line, font=f, fill=rgb("muted"))
             y += self.px["mono"] * 1.4
+        self.d.role = None
 
     def save(self, path, quality=85):
+        problems = layout_problems(self.d.boxes, self.w, self.h)
+        if os.environ.get("FIGURE_DRY_RUN"):
+            DRY_RUN.append((Path(path), problems))
+            return Path(path)
+        for p in problems:
+            sys.stderr.write(f"figure: {Path(path).name}: {p}\n")
         out = self.img.resize((self.w, self.h), Image.LANCZOS)
         path = Path(path)
         if path.suffix.lower() in (".jpg", ".jpeg"):
