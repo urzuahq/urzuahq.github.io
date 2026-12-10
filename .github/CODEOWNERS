@@ -1,5 +1,7 @@
 # What the maintainer always reviews (decision 2607): the workflows that gate
-# merges and deploys, and the list of what the site publishes. Everything else
-# merges once CI is green and a second agent has reviewed the exact head.
+# merges and deploys, the gate CI runs and the list of what the site publishes.
+# Everything else merges once CI is green and a second agent reviewed the head.
 /.github/workflows/       @beauwilliams
+/Makefile                 @beauwilliams
+/scripts/check.sh         @beauwilliams
 /scripts/published.txt    @beauwilliams
