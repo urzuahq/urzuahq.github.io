@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>From protected paths to System 1: scaling agent output without losing control · urzuahq</title>
-<meta name="description" content="55 manual approvals of agent config in twelve days across seven repositories, why protecting files by hand stops scaling, and the classifier spike we run next.">
+<title>A week of protected files · urzuahq</title>
+<meta name="description" content="55 manual approvals of agent config in twelve days across seven repositories: what they were, and what they cost the one person who made them.">
 <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,8 +18,8 @@
 <nav aria-label="Main"><a href="../../blog/">blog/</a><a href="../../start/">start/</a><a href="../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
 </div></header>
 <main class="wrap">
-<div class="kicker">urzua · protected files, one week in</div>
-<h1>From protected paths to System 1: scaling agent output without losing control</h1>
+<div class="kicker">urzuahq · protected files, one week in</div>
+<h1>A week of protected files</h1>
 <p class="lead">Across the urzuahq repositories, the files that steer agents are protected. An agent may not change them. It prepares the patch, the maintainer applies it with one click, then approves the pull request. We ran that for twelve days and counted. It works, and it has made one person the bottleneck.</p>
 <p class="byline">Numbers from the orchestration log, 28 November to 10 December 2026.</p>
 
@@ -29,7 +29,7 @@
     <li><b class="k">55</b> Apply cards for protected-path changes across 7 repositories. Each one was a manual step for one person.</li>
     <li>Most were low-risk and repetitive: one policy rolled out to every repository, a feature switched on, a generated file regenerated.</li>
     <li>These files stay sensitive because they steer agents. A change to them can change the gate itself.</li>
-    <li>Next: a spike where a System 1 model scores each protected change, so a low-risk one can go through without the person. Results to follow.</li>
+    <li>What we are doing about it is the next post.</li>
   </ul>
 </div>
 
@@ -57,27 +57,17 @@
 <p><b>Rework and duplicates.</b> At least 3 pairs of cards where the second repeated or redid the first.</p>
 <p>Most of these were low-risk and repetitive. The check was not the slow part. The person was. The cards arrived across seven repositories, and every one waited for the same person.</p>
 
+<h2>What it cost</h2>
+<p>Each card was at least one click to apply, and most also needed the person to approve the pull request that carried the change. Work that was otherwise done waited until they got to it. When they were away, every repository's config changes stopped at the same place.</p>
+<p>The rework made it worse. A card filed before a policy settled had to be filed again after it, and each redo was another manual step for the same person. None of this was hard work. There was just a lot of it, and only one person could do it.</p>
+
 <h2>Why these files stay sensitive</h2>
 <p>They steer agents. A config change can switch a check off, widen who may merge, or change what an agent is told to do. When an agent edits one of these, it is changing the rules it is held to. That is the gate changing itself.</p>
 <p>This is why garita puts <code>.garita</code> and the CI workflow files in the highest risk class by construction, whatever a repository's own rules say. Its <a href="https://github.com/urzuahq/garita/blob/main/docs/rfc/RFC-3-systems-and-risk-classes.md">RFC-3</a> gives the reason: a change to either can change the gate. The week did not weaken that reasoning. It showed what the rule costs when nothing sits between "an agent made a change" and "a person looked at it".</p>
 
-<h2>Others hit the same wall</h2>
-<p>We are not the first. On 8 December 2026 the Claude Code team wrote up how their review kept up while pull requests for Claude Code and the Claude apps doubled roughly every 45 days: <a href="https://claude.dev/blog/our-prs-doubled-every-45-days/">Our PRs doubled every 45 days</a>. Three points line up with ours.</p>
-<ul>
-<li>Instead of saying a file is sensitive, they say what kinds of change a file allows. Classifiers detect specific changes, and an approval policy sits on top.</li>
-<li>Their first attempt, a decision tree over several risk factors, flagged too many safe changes. A simpler classifier, given a description of the system and where its risks are, worked better.</li>
-<li>They tuned the classifiers on outcome data (incidents, public issues, reverts, fix-forwards) with a held-out set, and look at those outcomes every day. Across their web and desktop, mobile and CLI repositories, reverts per 1,000 changes fell from 4.9 in June to 1.6 in October, while the changes merged each month grew more than sevenfold.</li>
-</ul>
-<p>Their numbers come from a far larger codebase than ours, and ours are 55 cards in twelve days. What carries over is the shape of the answer: say what kind of change a path allows, let a model sort the routine ones from the rest, and measure what it lets through.</p>
-
-<h2>The next step</h2>
-<p>The data points one way: relax the policy, and take on a little more risk, cost and complexity.</p>
-<p>garita's RFC-3 names three systems. <a href="../system-0/">System 0</a> is fast deterministic checks: urzua, linters, tests. System 1 is a decision model. System 2 is LLM inference. So far a protected change has gone to a person, whatever its size.</p>
-<p>The idea is that a System 1 model scores each protected diff. A low-risk one goes through without the person. The rest still wait for them. We are spiking that in garita now, to see whether it holds up. We have not published a design, and we are not describing one here.</p>
-<p>The <a href="../../docs/guardrails/">guardrails guide</a> describes the gate as it stands today. The spike would change who looks at a protected change, which is why we are measuring it before turning it on.</p>
-
-<h2>What comes next</h2>
-<p>We will publish the spike's numbers, including what it let through and what it held back. If it lets through something it should have held, that goes in the post too.</p>
+<h2>Next</h2>
+<p>Keeping a person on every protected change does not scale with the number of agents making them. The next post covers what we are doing about it.</p>
+</main>
 </main>
 <footer class="site-footer">
 <span class="mode" aria-hidden="true">NORMAL</span>
