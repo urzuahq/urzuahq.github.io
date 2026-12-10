@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Before System 1 and System 2, there is System 0 · urzuahq</title>
-<meta name="description" content="A thesis from the urzua project: checking agent work needs a deterministic System 0 underneath System 1 and System 2.">
+<title>Check agent work with rules first, people last · urzuahq</title>
+<meta name="description" content="Agents write more changes than people can read. Run the cheap, certain checks first, so people only see what is left.">
 <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,113 +18,67 @@
 <nav aria-label="Main"><a href="../../blog/">blog/</a><a href="../../start/">start/</a><a href="../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
 </div></header>
 <main class="wrap">
-<div class="kicker">urzua · System 0 for coding agents</div>
-<h1>Before System 1 and System 2, there is System 0.</h1>
-<p class="lead">AI already has names for two kinds of thinking. System 1 is the decision model: a fast score. System 2 is the LLM: slow reasoning. Both are probabilistic. Ask twice and you can get two answers. Checking their work needs something underneath that does not guess at all: a deterministic model of how your work is supposed to go. We call that a System 0 model, and urzua is what you build one with.</p>
-<p class="byline">A thesis from the urzua project, with numbers from a repository that runs on it.</p>
+<div class="kicker">urzua · checking agent work</div>
+<h1>Check agent work with rules first, people last</h1>
+<p class="lead">Agents now write more changes than your people can read. A faster reader does not fix that. A foundation does: rules and records that never guess, so the cheap, certain checks run first and people only see what is left.</p>
+<p class="byline">From the urzua project, with numbers from a repository that runs on it.</p>
 
 <div class="tldr">
   <b>TL;DR</b>
   <ul>
-    <li><b class="k">A System 0 model</b> is deterministic and you write it yourself: what your records are, what counts as evidence, who may decide. urzua computes the answer in milliseconds, the same every run.</li>
-    <li><b class="k">System 1</b> is probabilistic: a decision model that scores one fixed question in about a second.</li>
-    <li><b class="k">System 2</b> is reasoning: an LLM that explains, for the few cases worth the wait.</li>
-    <li>Ask in that order. Each system hands the next only what it could not settle.</li>
+    <li><b class="k">Rules first.</b> Does the test exist? Is it linked to the task? A machine answers in milliseconds, the same every time.</li>
+    <li><b class="k">A fast model second.</b> Is it the right test? It scores one fixed question in about a second, and only on what the rules passed.</li>
+    <li><b class="k">A person last.</b> A person, or a slow deep review, looks at the few changes that need one.</li>
   </ul>
 </div>
 
-<h2>One claim, three systems</h2>
-<p>Take the most common sentence an agent writes: "this is done, and here is the test." Here is an illustrative one.</p>
+<h2>One example, three questions</h2>
+<p>The most common sentence an agent writes is "this is done, and here is the test." Here is an illustrative one.</p>
 <div class="claim">TASK-12 "Refund part of an order" is done.<br>Test: tests/refunds.rs::refunds_one_item_of_two</div>
-<p>To believe it you need three answers, and they are not the same kind of answer.</p>
+<p>To believe it you need three answers. They are not the same kind of answer.</p>
 <div class="walk">
-  <div class="step fast"><span class="sys">System 0 · urzua · ~20 ms</span>
+  <div class="step fast"><span class="sys">Rules · about 20 ms</span>
     <div class="ask">Does the test exist, and is it linked properly?</div>
-    <p>The record names a test. The file is there, the test is in it, and it is the same code that was reviewed. No model is asked. The answer is a fact.</p>
+    <p>The task names a test. The file is there, the test is in it, and it is the same code that was reviewed. No model is asked. The answer is a fact.</p>
     <pre><code class="language-json">{"record": "TASK-12", "findings": 0, "result": "pass"}</code></pre></div>
-  <div class="step mid"><span class="sys">System 1 · decision model · ~1 s</span>
-    <div class="ask">Is this the right test? Does it test what the task says?</div>
-    <p>No rule can compute that. A decision model reads the task and the test and returns a score for one fixed question.</p>
+  <div class="step mid"><span class="sys">Fast model · about 1 s</span>
+    <div class="ask">Is this the right test?</div>
+    <p>No rule can compute that. A small model reads the task and the test and returns a score for one fixed question. A score is sometimes wrong, so it flags a change for a person. It never approves one.</p>
     <pre><code class="language-none">"Does this test exercise the behaviour the task describes?"  0.91</code></pre></div>
-  <div class="step slow"><span class="sys">System 2 · LLM · seconds to minutes</span>
+  <div class="step slow"><span class="sys">Person or deep review · minutes</span>
     <div class="ask">What does this test actually do?</div>
-    <p>The open question. A large model reads the code and explains it, including what it leaves out.</p>
+    <p>The open question. A person or a large model reads the code and says what it covers and what it leaves out.</p>
     <pre><code class="language-none">Builds an order with two items, refunds one, and checks
 the balance. It never refunds an order that has shipped.</code></pre></div>
 </div>
-<p>System 0 stops the claim that has no test at all. System 1 stops the test that exists but is about something else. System 2 tells a person what they are about to accept.</p>
+<p>The first check stops a claim with no test at all. The second stops a test that exists but is about something else. The third tells a person what they are about to accept.</p>
 
-<div class="axis" role="img" aria-label="Systems 0, 1 and 2 on a time axis from one millisecond to one minute: a deterministic check near 20 milliseconds, a decision model near one second, an LLM near thirty seconds.">
-  <h3>Time to an answer, log scale</h3>
-  <div class="lane fast"><div><span class="q">System 0: does the test exist and is it linked?</span> <span class="who">· deterministic · urzua</span></div><div class="cells" aria-hidden="true"><span>███████</span><span>░░░░░░░░░░░░░░░░░░░░░</span></div></div>
-  <div class="lane mid"><div><span class="q">System 1: is this the right test?</span> <span class="who">· probability · a decision model</span></div><div class="cells" aria-hidden="true"><span>█████████████████</span><span>░░░░░░░░░░░</span></div></div>
-  <div class="lane slow"><div><span class="q">System 2: what does this test actually do?</span> <span class="who">· reasoning · an LLM</span></div><div class="cells" aria-hidden="true"><span>█████████████████████████</span><span>░░░</span></div></div>
-  <div class="ticks"><span class="t0">1 ms</span><span class="t20">10 ms</span><span class="t40">100 ms</span><span class="t60">1 s</span><span class="t80">10 s</span><span class="t100">100 s</span></div>
-  <p class="note">Measured: 20 ms for urzua to check a 51-record repository; about 1 s per decision-model question. The LLM figure is typical, not measured here.</p>
-</div>
+<h2>Why the order matters</h2>
+<p>A model can answer differently when you ask twice. Rules cannot. That is why rules go first, and why they are the only check allowed to block a change on their own.</p>
+<p>Each step hands on only what it could not settle. Rules clear most of the work. The fast model picks out the few that deserve attention. People see only those. Checking stops being a queue that grows with every agent you add.</p>
+<p>Using a large model for everything, including whether a file exists, is like convening a review board to check a date. It is slow, costs real money, and answers differently each time.</p>
 
-<h2><span class="tag fast">System 0</span>Facts, in milliseconds</h2>
-<p>Some questions have an answer you can compute. Does this record name its evidence? Does that file exist, and is it the same file that was reviewed? Is this status one the record is allowed to move to, and is this author allowed to move it?</p>
-<p><a href="https://github.com/urzuahq/urzua">urzua</a> answers those. It is a record engine: a repository declares what its records look like, what counts as evidence, and who may decide what, and urzua holds every change to that. It has no opinion about your process. You describe it once in a config file and the engine enforces it the same way every time, in the time it takes to run a linter.</p>
-<p>urzua is not the only System 0 tool. Linters, type checkers and build tools are System 0 too: fast, deterministic, the same answer on every run. urzua is the one that covers the records.</p>
-<p>System 1 and System 2 both produce answers that can differ from one run to the next. System 0 cannot. That is why it goes first and why it is the only one allowed to block a change on its own.</p>
-<h2>A System 0 model is something you build</h2>
-<p>The word model is deliberate. A language model is a model of text, learned from data. A System 0 model is a model of your work, written down by you: these are our record types, this is what counts as evidence for each, these statuses exist and this is who may move a record between them.</p>
-<p>Nobody trains it. It has no weights and no temperature. It lives in one configuration file in your repository, it is reviewed like code, and urzua evaluates every change against it. The engine itself holds no opinion about your process. Two teams with different ways of working build two different System 0 models on the same engine.</p>
-<p>This is what the probabilistic systems have been missing. A model that guesses needs something fixed to be held to, and until now that fixed thing has been a person reading the output.</p>
-<p>That sounds modest until you watch it work. In one day on a real project, the deterministic layer caught a task marked done with two of its three acceptance checks unmet, and refused an agent that tried to accept its own design decision. Neither needed a model. Both were mistakes of exactly the kind people stop noticing by the fortieth pull request.</p>
+<h2>The rules are yours, and they are files</h2>
+<p>A record is a decision, a spec or a task kept as a file in your repository. <a href="https://github.com/urzuahq/urzua">urzua</a> holds them to rules you write once in a config file: what your records are, what counts as evidence, and who may decide what. Nobody trains it. It has no weights and no temperature, and two teams with different ways of working use the same program with different rules.</p>
+<p>In one day on a real project, the rules caught a task marked done with two of its three acceptance checks unmet, and refused an agent that tried to accept its own design decision. Neither needed a model. Both are mistakes people stop noticing by the fortieth pull request.</p>
+<p>Linters, type checkers and build tools are rules of this kind too. urzua is the one that covers your records.</p>
 
-<h2 id="neurosymbolic">This pairing has a name</h2>
-<p>A model that proposes, held to rules that check, is not a new idea. AI research calls the pairing neurosymbolic: a neural model supplies the guesses, and a symbolic engine bound by explicit rules decides what follows. One well-known example is Google DeepMind's AlphaGeometry, which DeepMind describes as <a href="https://deepmind.google/discover/blog/alphageometry-an-olympiad-level-ai-system-for-geometry/">"a neuro-symbolic system made up of a neural language model and a symbolic deduction engine"</a>. Symbolic engines, the same post says, "use clear rules to arrive at conclusions".</p>
-<p>A System 0 model is the symbolic half of that pairing, for software work. The coding agent is the neural half. That is a family resemblance and nothing more: AlphaGeometry proves geometry theorems, and nothing here comes from DeepMind or carries its endorsement.</p>
-<p>DeepMind's post also likens its pair to "thinking, fast and slow", one system for fast, intuitive ideas and one for deliberate decisions. System 1 and System 2 are the familiar names for fast and slow thinking, older than this post and not DeepMind's. System 0 is ours, numbered by cost and by the order you ask.</p>
-
-<h3 id="ontology">The configuration is an ontology, in one specific sense</h3>
-<p>In knowledge representation, <a href="https://tomgruber.org/writing/ontolingua-kaj-1993/">"an ontology is an explicit specification of a conceptualization"</a>. A System 0 model is one. It states what your records are, which fields each one has, how records point at each other, which statuses exist and which of them count as decided, and what counts as evidence.</p>
-<p>Who decides is part of it. The same file names the group that may accept a decision or change a guarded path, and urzua refuses an agent that tries to do either. An ontology of the work includes the people who decide about it.</p>
-<p>It is not OWL, and it is not <a href="https://www.w3.org/TR/shacl/">SHACL</a>, the W3C language for "validating RDF graphs against a set of conditions". It is YAML, with no RDF and no reasoner. The comparison is about what it does, not how it is written.</p>
-
-<h3>Guardrails for agents</h3>
-<p>Others are reaching the same place from the ontology side. Frank Coyle's talk <a href="https://www.youtube.com/watch?v=438fSpJ-FjE">"Ontologies as Guardrails for Agents"</a> (AI Engineer, 29 November 2026) shows, in its description's words, "how ontologies add logical constraints around probabilistic LLMs", with checks "before and after tool execution". That is where garita is meant to sit: the agent's harness, the commit hook and CI each ask it for one verdict before a change goes further. It is being built; see below.</p>
-
-<h3>What the comparison does not buy</h3>
-<p>In AlphaGeometry the neural model guides a deduction engine to a proof. Here it runs the other way: the agent proposes, and the symbolic half checks what it proposed. urzua deduces nothing about whether code is correct. It checks that a record's evidence exists and is linked, the limit stated further down.</p>
-
-<h2><span class="tag mid">System 1</span>Judgement, in about a second</h2>
-<p>Then there are questions no rule can compute. The test exists, but does it exercise the behaviour the task describes? The evidence is real, but is it evidence of this?</p>
-<p>A new kind of model fits here. A decision model takes a piece of text and a fixed question and returns a probability, not prose. It is small, fast and cheap enough to ask on every change: one record-sized question cost 319 input tokens, which at published prices is about a thousandth of a cent, and came back in around a second. Replaying 58 identical questions twice gave the identical answer all 58 times.</p>
-<p>It is a score, and scores are sometimes wrong. In the same replay one question separated cleanly and another missed five cases in twelve. So this layer advises. It flags the record a person should look at, and it never gets to say "approved".</p>
-
-<h2><span class="tag slow">System 2</span>Reasoning, when it is worth the wait</h2>
-<p>The last question is the open one: explain how this works and tell me what is missing. That takes a large model, real time and real money, and it is the right tool for it. The mistake is using it for everything. Asking a frontier model whether a file exists is like convening a review board to check a date.</p>
-
-<h2>Ask in order, and escalate</h2>
-<div class="tbl"><table>
-  <tr><th>System</th><th>Answers</th><th>Speed</th><th>What it gives you</th></tr>
-  <tr><td>0 · urzua</td><td data-label="Answers">Does the test exist and is it linked?</td><td data-label="Speed" class="n">~20 ms</td><td data-label="What it gives you">A fact, the same every run</td></tr>
-  <tr><td>1 · decision model</td><td data-label="Answers">Is this the right test?</td><td data-label="Speed" class="n">~1 s</td><td data-label="What it gives you">A probability, measured per question</td></tr>
-  <tr><td>2 · LLM</td><td data-label="Answers">What does this test actually do?</td><td data-label="Speed" class="n">10 s and up</td><td data-label="What it gives you">An explanation, for the few that need one</td></tr>
-</table></div>
-<p>Each system runs on what the one before it could not settle. System 0 clears most of the work. System 1 looks at what remains and picks out the handful that deserve attention. Reasoning, and a person, see only those. Checking stops being a queue that grows with every agent you add.</p>
-
-<h2>Where the records sit</h2>
-<p>The records, with urzua as their engine, are the governance plane. People decide there: a record says what was decided, who accepted it and what counts as evidence. People read records and accept them, and checks hold the code to what the records say.</p>
-<p>Holding every change to that is a separate job, the control plane. It runs the checks a change's declared risk calls for and returns one verdict. Systems 0, 1 and 2 are the checks it runs. Risk is its own axis: a repository says ahead of time how risky each kind of change is, and that decides which checks apply. In the urzuahq projects the control plane is <a href="https://github.com/urzuahq/garita">garita</a>, which has a first release and does not yet read the records or risk classes.</p>
-<p>One limit, stated plainly: urzua checks today that the evidence a record names exists and is linked. It does not check that it is the right evidence. That is a System 1 question.</p>
-
-<h2>Where this stands today</h2>
+<h2>What exists today, and what does not</h2>
 <div class="state">
-  <div class="now"><b>Shipping</b>urzua 0.4.15. The governance engine for coding agents: decisions, who accepted them and their evidence are records in your repository, checked against the rules you declared, with the same answer for the same records. It checks that a change's evidence exists and is linked, not that the code is right. In this release: declared record types, evidence that goes stale when the code changes, checklists that compute "done", and gates on who may accept a decision. Open source, one binary.</div>
-  <div class="kit"><b>Running in a real repository</b><a href="https://github.com/urzuahq/decision-agent-kit">decision-agent-kit</a> puts a decision model inside a coding agent's session and keeps its own plan in urzua records. Its numbers are the ones quoted above. SubQ Snap, Jev and Levanto Sage speak the same request format, so one integration covers all three.</div>
-  <div class="next"><b>Being built</b><a href="https://github.com/urzuahq/garita">garita</a>, the control plane: one gate that runs the checks a change must pass and returns one verdict to agents, git hooks and CI. It has a first release, 0.1.1, and draft designs. Its risk classes are designed, not built.</div>
+  <div class="now"><b>Works today</b>urzua checks that a record has the shape you declared and that the evidence it names exists and is linked, the same answer for the same files. It does not check that the evidence is the right evidence. It ran in 20 ms on a 51-record repository.</div>
+  <div class="kit"><b>Also works today</b><a href="https://github.com/urzuahq/garita">garita</a> v0.5.0 puts each change in a risk class from the paths it touches, and reports who must approve it. Your forge's required reviews enforce that. A person still looks at every risky change.</div>
+  <div class="next"><b>Being tested</b>A risk score that lets routine changes through with no person. It is not built. Until its misses are measured and published, do not rely on it.</div>
 </div>
+
+<h2 id="names">The names, if you want them</h2>
+<p>Engineers have labels for these three steps. System 0 is the rules, written down and checked by a machine. System 1 is the fast model, named for fast thinking and not for its bias. System 2 is the slow, deliberate review, by a person or a large model. The numbers go by cost and by the order you ask.</p>
+<p>One aside for readers who know the research. A model that guesses, held to rules that check, is called neurosymbolic. DeepMind describes <a href="https://deepmind.google/discover/blog/alphageometry-an-olympiad-level-ai-system-for-geometry/">AlphaGeometry</a> as "a neuro-symbolic system made up of a neural language model and a symbolic deduction engine". That is a family resemblance and nothing more: nothing here comes from DeepMind or carries its endorsement, and urzua deduces nothing about whether code is correct.</p>
 
 <h2>What it unlocks</h2>
-<p>Today an agent's reach is set by how much of its work someone is willing to read. Give that work a System 0 underneath the two everyone already talks about and the ceiling moves. Agents can run longer, on more, with a record of what was verified and how. People stop proofreading and start deciding, often from a prompt on a phone. And "done" becomes a state the system computed, with the evidence attached.</p>
-<p>That is the next era for agents: the ones you can leave running are the ones whose work checks itself.</p>
+<p>Today an agent's reach is set by how much of its work someone will read. Put rules underneath and that ceiling moves. Agents run longer, with a record of what was checked and how. People stop proofreading and start deciding. And "done" becomes something the system computed, with the evidence attached.</p>
 
 <div class="cta">
-  <p>Start with System 0. It takes a config file and one command.</p>
+  <p>Start with the rules. It takes a config file and one command.</p>
   <p><code>tag=$(gh release view --repo urzuahq/urzua --json tagName --jq .tagName)</code></p>
   <p><code>curl -fsSL --proto '=https' --tlsv1.2 -o urzua-install.sh "https://raw.githubusercontent.com/urzuahq/urzua/$tag/scripts/install.sh" &amp;&amp; sh urzua-install.sh --version "$tag"</code></p>
   <p><a href="https://github.com/urzuahq/urzua">github.com/urzuahq/urzua</a></p>
@@ -132,13 +86,10 @@ the balance. It never refunds an order that has shipped.</code></pre></div>
 
 <h2>Sources</h2>
 <ul class="sources">
-  <li>urzua, the record engine: <a href="https://github.com/urzuahq/urzua">github.com/urzuahq/urzua</a></li>
-  <li>decision-agent-kit, where the measurements were taken: <a href="https://github.com/urzuahq/decision-agent-kit">github.com/urzuahq/decision-agent-kit</a></li>
-  <li>Decision model documentation, read 17 November 2026: <a href="https://docs.subq.ai">docs.subq.ai</a>, <a href="https://docs.typesafe.ai">docs.typesafe.ai</a>, <a href="https://docs.levanto.ai">docs.levanto.ai</a></li>
+  <li>urzua: <a href="https://github.com/urzuahq/urzua">github.com/urzuahq/urzua</a>. garita: <a href="https://github.com/urzuahq/garita">github.com/urzuahq/garita</a></li>
+  <li>decision-agent-kit, the real repository behind the example and the day described above: <a href="https://github.com/urzuahq/decision-agent-kit">github.com/urzuahq/decision-agent-kit</a></li>
   <li>AlphaGeometry, read 2 December 2026: Trinh et al., <a href="https://www.nature.com/articles/s41586-023-06747-5">"Solving olympiad geometry without human demonstrations"</a>, Nature 625 (2024); <a href="https://deepmind.google/discover/blog/alphageometry-an-olympiad-level-ai-system-for-geometry/">DeepMind's announcement</a></li>
-  <li>Ontology: T. R. Gruber, <a href="https://tomgruber.org/writing/ontolingua-kaj-1993/">"A Translation Approach to Portable Ontology Specifications"</a> (1993). SHACL: <a href="https://www.w3.org/TR/shacl/">W3C Recommendation</a></li>
-  <li>"Ontologies as Guardrails for Agents", Frank Coyle, UC Berkeley, AI Engineer, 29 November 2026: <a href="https://www.youtube.com/watch?v=438fSpJ-FjE">video</a>; quoted from its description only</li>
-  <li>Figures: 20 ms is <code>urzua check</code> on decision-agent-kit's 51 records. 319 tokens, the one-second latency and the 58-of-58 replay were measured by that project on SubQ Snap on 17 November 2026; cost uses the published price of $0.04 per million input tokens.</li>
+  <li>Figure: 20 ms is <code>urzua check</code> on decision-agent-kit's 51 records. The one-second figure for the fast model was measured by that project on 17 November 2026. The time for a person or deep review is typical, not measured here.</li>
 </ul>
 </main>
 <footer class="site-footer">
