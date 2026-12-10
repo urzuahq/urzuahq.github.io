@@ -40,11 +40,24 @@ The one-sentence version, for any page that uses the terms: "System 0 is the rul
 
 Words to drop from leads and taglines: "neurosymbolic", "governance plane", "control plane", "records" without saying what they are (decisions written down as files in the repository).
 
-## Roles: which tool answers which problem
+## The ecosystem in one picture
 
-From the second reader test: only garita cuts review volume, so garita is the answer to the review bottleneck. urzua keeps every change traceable to a decision and its evidence. Lead with garita for the bottleneck, and with urzua for traceability. Categories, in the readers' words: garita is agent change triage; urzua is a decision-record policy gate.
+- **podio** runs your agents and puts every decision that needs you on one page.
+- **garita** decides how much review each change needs, so people only review what is risky. It is the answer to the review bottleneck.
+- **urzua** keeps your decisions and their evidence as files in the repository, and fails a change that lacks what your rules require.
 
-How they fit: garita decides what review a change needs and runs its checks; urzua can be one of those checks, beside your linters and tests. garita sits on top of CODEOWNERS and branch protection: it decides what review a change needs, and GitHub still enforces it.
+```
+  agents (run by podio)
+        │  open a pull request
+        ▼
+  garita: how much review does this change need?
+        │  runs the checks: urzua, linters, tests
+        ├── routine ──▶ merges on green checks
+        └── risky ────▶ a person approves, on podio's page
+                         (GitHub's branch protection and CODEOWNERS still enforce it)
+```
+
+garita is the product for the bottleneck. Lead with it, and with what it does today: it sorts every change into a risk class by the paths it touches, routine changes merge on green checks, and risky ones wait for a person. A model-scored risk class is next, and comes last in any copy, as "being tested".
 
 ## One-liners
 
@@ -59,13 +72,15 @@ Tested on five reader agents (a CTO and four platform engineers): all five descr
 
 The CTO's tagline, for the org or the site headline if the maintainer prefers the bottleneck first: "Routine agent changes pass; risky ones get people."
 
-## Words to define near first use
+## Plain definitions, near first use
 
 - **Accepted:** a decision whose status was set by the person your configuration names as its decider.
-- **Evidence:** the test, file or link a record names to show the work is done; urzua checks it exists and is linked, not that it is right.
-- **Routine:** the class your garita policy gives to low-risk paths, which merge on green checks.
-- **Policy:** the classes and paths in garita's configuration, and who must approve each.
-- **Control layer:** garita's place between a pull request and the merge: it decides the review, GitHub enforces it.
+- **Evidence:** the test, file or link a record names to show the work is done. urzua checks it exists and is linked, not that it is right.
+- **Risk class:** a level of risk you declare for parts of the repository, with how much review a change there needs.
+- **Routine:** the lowest risk class: a change there merges on green checks, with no person.
+- **Protected path:** a file or folder that always falls in the highest risk class, such as garita's own policy and your CI config, because a change there can change the checks themselves.
+- **Policy:** the risk classes and paths in garita's configuration, and who must approve each.
+- **Control layer:** where garita sits, between a pull request and the merge. It decides the review; GitHub enforces it.
 
 ## What each README still needs (for its domain)
 
