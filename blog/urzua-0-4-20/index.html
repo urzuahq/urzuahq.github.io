@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>What’s new in urzua v0.4.20 · urzuahq</title>
-<meta name="description" content="urzua v0.4.20: record folders by year or team, field value formats, and judging a proposed record against a commit.">
+<title>urzua v0.4.20: what changes for your team · urzuahq</title>
+<meta name="description" content="urzua v0.4.20 lets a team keep its decision records in folders, reject badly formed field values in CI, and check a proposed record against any commit.">
 <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,28 +19,28 @@
 </div></header>
 <main class="wrap">
 <div class="kicker">urzua · release notes</div>
-<h1>What’s new in urzua v0.4.20</h1>
-<p class="lead">Three features and two fixes. Record types can keep their records in nested folders. A record type can declare the shape a field’s value must have. And <code>check --stdin-path</code> can judge a proposed record against any commit, not just the work tree.</p>
-<p class="byline">Released 2026-12-07. <a href="https://github.com/urzuahq/urzua/releases/tag/v0.4.20">Release notes on GitHub</a>. Every example below was run against the v0.4.20 binary in a throwaway git repository; long JSON is trimmed, and the cuts are marked with “…”.</p>
+<h1>urzua v0.4.20: what changes for your team</h1>
+<p class="lead">urzua keeps your team’s decisions, specs and other records as files in your repository, and fails a pull request that lacks a decision or evidence your rules require. This release lets you sort those files into folders, reject badly formed field values in CI, and check a proposed record against any commit.</p>
+<p class="byline">Released 2026-12-07. <a href="https://github.com/urzuahq/urzua/releases/tag/v0.4.20">Release notes on GitHub</a>. Every example below was run against the v0.4.20 binary in a throwaway git repository. Long output is trimmed, and each cut is marked “…”.</p>
 
 <div class="tldr">
   <b>TL;DR</b>
   <ul>
-    <li><b class="k">Nested folders.</b> <code>recursive: true</code> on a record type lets its records live in folders beneath its <code>dir</code>. One id namespace still spans them.</li>
-    <li><b class="k">Field formats.</b> <code>field_formats</code> gives a field a <code>pattern</code>, a <code>forbid_pattern</code> and a <code>max_length</code>. The rule <code>field.value-format</code> reports a value that breaks one.</li>
-    <li><b class="k">Judge against a commit.</b> <code>urzua check --stdin-path &lt;path&gt; --at &lt;rev&gt;</code> reads the config and the linked records from that commit.</li>
+    <li><b class="k">Folders.</b> A team with many records can sort them by year or team. Numbering and links keep working across the folders. Set <code>recursive: true</code>.</li>
+    <li><b class="k">Field values.</b> A pull request with a malformed value, such as a name in the wrong format or a description that is too long, fails CI. Declare it under <code>field_formats</code>.</li>
+    <li><b class="k">Check against a commit.</b> A reviewer or CI job can ask whether a proposed record passes as of any commit, whatever is on disk. Use <code>--at &lt;rev&gt;</code>.</li>
   </ul>
 </div>
 
-<h2>Records in folders by year or team</h2>
-<p>Until now a record type held the records directly in its <code>dir</code>. A type can now declare <code>recursive: true</code>, and its records may sit in any folder beneath <code>dir</code> (and beneath each <code>extra_dirs</code> entry). You do not list the folders. Here is the <code>adr</code> type from a small example repository, with one new line:</p>
+<h2>Sort records into folders</h2>
+<p>A team that keeps hundreds of decisions can now group them by year or team, instead of one flat folder. Set <code>recursive: true</code> on a record type (a kind of record you declare in config, such as <code>adr</code>) and its records may sit in any folder under the type’s <code>dir</code>. You do not list the folders.</p>
 <pre><code class="language-yaml">record_types:
   adr:
     dir: docs/adr
     recursive: true
     prefix: ADR
     # …</code></pre>
-<p><code>urzua new</code> takes a new flag, <code>--in &lt;folder&gt;</code>. It writes the record into that folder, creating it if needed. The number it picks is one past the highest in every folder of the type, so the folders do not each count from 1.</p>
+<p><code>urzua new</code> takes a new flag, <code>--in &lt;folder&gt;</code>, which writes the record into that folder and creates it if needed. All the folders share one numbering. A new record gets one more than the highest number in any of them, so each folder does not count from 1.</p>
 <pre><code class="language-bash">urzua new adr "Use one id space" --in docs/adr/2025
 urzua new adr "Second record" --in docs/adr/2026</code></pre>
 <pre><code class="language-json">{
@@ -51,29 +51,16 @@ urzua new adr "Second record" --in docs/adr/2026</code></pre>
   "path": "docs/adr/2026/ADR-2-second-record.md",
   "display_number": 2
 }</code></pre>
-<p>A folder the type does not own is refused before anything is written, with exit code 2:</p>
-<pre><code class="language-bash">urzua new adr "Elsewhere" --in docs/other</code></pre>
-<pre><code class="language-json">{
-  "status": "not-run",
-  "error": "--in docs/other: record type 'adr' holds records in 'docs/adr' and the folders beneath them; name one of those"
-}</code></pre>
-<p>All the folders share one id namespace. If a record in <code>docs/adr/2026/</code> is also numbered 1, <code>check</code> reports an <code>identity.collision</code> finding on both files (shown here with its other keys cut):</p>
-<pre><code class="language-json">{
-  "rule": "identity.collision",
-  "severity": "warning",
-  "file": "docs/adr/2025/ADR-1-use-one-id-space.md",
-  "message": "identifier ADR-1 is claimed by 2 records (docs/adr/2025/ADR-1-use-one-id-space.md, docs/adr/2026/ADR-1-same-number.md) -- a reference to it resolves to only one of them"
-}</code></pre>
-<p>The severity is <code>warning</code> here because the example’s config, written by <code>urzua init</code>, sets that rule to <code>warn</code>. A recursive directory that contains another declared directory is a configuration load error. A type that does not declare <code>recursive</code> behaves as before. See <a href="../../docs/urzua/config/">config</a> and <a href="../../docs/urzua/commands/">commands</a>.</p>
+<p>If two records still end up with the same number, <code>check</code> reports an <code>identity.collision</code> finding on both files, because a link to that number can reach only one of them. A folder outside the type is refused before anything is written, with exit code 2. A type that does not set <code>recursive</code> behaves as before. See <a href="../../docs/urzua/config/">config</a> and <a href="../../docs/urzua/commands/">commands</a>.</p>
 
-<h2>A shape for a field’s value</h2>
-<p>A record type can declare <code>field_formats</code>. For each declared field you can give any of three limits:</p>
+<h2>Fail a pull request that breaks a field’s format</h2>
+<p>A pull request that puts a malformed value in a record now fails CI, with a message naming the field, the value and the rule it broke. Declare the format under <code>field_formats</code>. For each field you can set any of three limits:</p>
 <ul>
-<li><code>pattern</code>: the value must match it.</li>
+<li><code>pattern</code>: the value must match this regular expression.</li>
 <li><code>forbid_pattern</code>: the value must not match it.</li>
 <li><code>max_length</code>: a length limit, counted in characters.</li>
 </ul>
-<p>Patterns are unanchored, so write <code>^</code> and <code>$</code> to match a whole value. Here is a <code>skill</code> type whose <code>name</code> is lowercase and hyphenated, at most 64 characters, and whose <code>description</code> is at most 1024 characters with no markup tags:</p>
+<p>Patterns are unanchored, so write <code>^</code> and <code>$</code> to match a whole value. Here a <code>skill</code> type requires a lowercase, hyphenated <code>name</code> of at most 64 characters, and a <code>description</code> of at most 1024 characters with no markup tags:</p>
 <pre><code class="language-yaml">  skill:
     dir: docs/skills
     prefix: SKILL
@@ -87,7 +74,7 @@ urzua new adr "Second record" --in docs/adr/2026</code></pre>
       description: {max_length: 1024, forbid_pattern: '&lt;[A-Za-z/]'}
     statuses:
       values: [Draft, Active]</code></pre>
-<p>With a record whose <code>name</code> is <code>PDF_Tools</code> and whose <code>description</code> is <code>Fill forms, &lt;b&gt;merge&lt;/b&gt; files</code>, <code>urzua check docs/skills</code> reports two findings from the new rule <code>field.value-format</code>. Each names the field, the value and the declaration it broke:</p>
+<p>A record whose <code>name</code> is <code>PDF_Tools</code> and whose <code>description</code> is <code>Fill forms, &lt;b&gt;merge&lt;/b&gt; files</code> now gets two findings from the new rule <code>field.value-format</code>:</p>
 <pre><code class="language-json">{
   "rule": "field.value-format",
   "severity": "error",
@@ -100,11 +87,11 @@ urzua new adr "Second record" --in docs/adr/2026</code></pre>
   "file": "docs/skills/SKILL-1-pdf-tools.md",
   "message": "field 'name' holds 'PDF_Tools', which does not match `pattern` '^[a-z0-9]+(-[a-z0-9]+)*$' declared in `field_formats.name` for type 'skill'"
 }</code></pre>
-<p>Look at what the first message quotes: <code>&lt;b&gt;merge&lt;/b&gt; files</code>, not the whole description. A comma splits a value into elements, and each element of a comma-separated or list value is judged on its own. So a length limit on prose that holds a comma applies to each part, not to the whole value.</p>
-<p>The rule is on at <code>error</code> wherever a type declares <code>field_formats</code> and reports <code>not-enabled</code> elsewhere, so a config without the key reports as before. A blank, placeholder or pending value is left to <code>field.quality</code> and <code>field.pending</code>. An invalid pattern, or a field the type does not declare, is a load error that names it. The rule checks that a value has the shape you declared. It says nothing about whether the value is right. See <a href="../../docs/urzua/config/">config</a> and <a href="../../docs/urzua/check/">check</a>.</p>
+<p>One catch: the first message quotes <code>&lt;b&gt;merge&lt;/b&gt; files</code>, not the whole description. A comma splits a value into parts, and each part is judged on its own. So a length limit on prose that holds a comma applies to each part, not to the whole value.</p>
+<p>The rule is on at <code>error</code> wherever a type declares <code>field_formats</code>, and reports <code>not-enabled</code> elsewhere, so a config without the key behaves as before. A blank, placeholder or pending value is left to <code>field.quality</code> and <code>field.pending</code>. An invalid pattern, or a field the type does not declare, stops config loading with a message that names it. The rule checks that a value has the shape you declared. It does not check that the value is right. See <a href="../../docs/urzua/config/">config</a> and <a href="../../docs/urzua/check/">check</a>.</p>
 
-<h2>Judge a proposal against a commit</h2>
-<p><code>urzua check --stdin-path &lt;path&gt;</code> reads one proposed record from stdin and judges it without writing. Until now it judged that proposal against the work tree. With <code>--at &lt;rev&gt;</code> it reads the configuration, the <code>authority</code> table, the record’s committed copy and every record it links to from the commit <code>&lt;rev&gt;</code> names. A caller that judges a pull request can run it once at the merge base and once at the tip and get each commit’s answer, whatever the work tree holds.</p>
+<h2>Check a proposed record as of any commit</h2>
+<p>A reviewer or CI job can now ask whether a proposed record passes as of a given commit, whatever is on disk. <code>urzua check --stdin-path &lt;path&gt;</code> reads one proposed record from stdin and judges it without writing anything. Before, it judged against the files on disk. With <code>--at &lt;rev&gt;</code> it reads the configuration, the <code>authority</code> table (who may accept or reject which records), the record’s committed copy and every record it links to from the commit <code>&lt;rev&gt;</code> names. A job that judges a pull request can run it once at the merge base and once at the tip, and get each commit’s answer.</p>
 <p>Here the committed skill record is valid, and the proposal changes its <code>name</code> to <code>PDF_Tools</code>:</p>
 <pre><code class="language-bash">sed 's/^name:.*/name: PDF_Tools/' docs/skills/SKILL-1-pdf-tools.md \
   | urzua check --stdin-path docs/skills/SKILL-1-pdf-tools.md --at HEAD</code></pre>
@@ -124,11 +111,11 @@ urzua new adr "Second record" --in docs/adr/2026</code></pre>
     }
   ]
 }</code></pre>
-<p><code>scope.at</code> names the full commit id the proposal was judged against. Feeding the committed file back in unchanged gives <code>"blocking": false</code> and no findings. A path missing from that commit is reported as not in it. <code>--at</code> needs <code>--stdin-path</code> and cannot be combined with <code>--config</code>. Without it, <code>--stdin-path</code> behaves as before. See <a href="../../docs/urzua/check/">check</a>.</p>
+<p><code>scope.at</code> names the full commit id the proposal was judged against. Feeding the committed file back in unchanged gives <code>"blocking": false</code> and no findings. A path missing from that commit is reported as not in it. <code>--at</code> needs <code>--stdin-path</code> and cannot be combined with <code>--config</code>. Without <code>--at</code>, <code>--stdin-path</code> behaves as before. See <a href="../../docs/urzua/check/">check</a>.</p>
 
-<h2>Fixes</h2>
+<h2>Also fixed</h2>
 <ul>
-<li><b>Faster <code>--stdin-path</code>.</b> On urzua’s own corpus, one record is judged in about 0.75 s instead of 1.95 s (0.86 s instead of 2.05 s with <code>--at</code>). The resolved symbol scopes are cached under the repository’s git directory and keyed on a hash of each file’s text, so an edited file is always resolved again. A missing or corrupt cache means a full resolution and an <code>info</code> notice, <code>cache.scope-index</code>.</li>
+<li><b>Faster single-record checks.</b> On urzua’s own records, <code>--stdin-path</code> now takes about 0.75 s instead of 1.95 s (0.86 s instead of 2.05 s with <code>--at</code>). The speed-up comes from a cache kept under the repository’s git directory and keyed on a hash of each file’s text, so an edited file is always resolved again. A missing or corrupt cache means a full run and an <code>info</code> notice, <code>cache.scope-index</code>.</li>
 <li><b>Dependency updates.</b> <code>serde_json</code> is now 1.0.157, for its published stack-overflow advisory on deeply nested input. The yanked <code>pin-project-lite</code> 0.2.17 is now 0.2.19.</li>
 </ul>
 
