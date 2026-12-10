@@ -35,7 +35,7 @@
 
 <h2>The rule</h2>
 <p>These files are protected in every repository: urzua's config, garita's config, CODEOWNERS, the orchestration config, and the agent files generated from them. An agent that needs to change one does not write it. It prepares the patch and stops. The maintainer applies the patch from an Apply card in the orchestration tool, then approves the pull request that carries it.</p>
-<p>The point is simple. The agent cannot widen its own permissions, and a person looks at every such change.</p>
+<p>The point is simple. An agent should not widen its own permissions unseen, so a person looks at every such change.</p>
 
 <h2>What 12 days looked like</h2>
 <p>The log shows 55 Apply cards for protected-path changes, across 7 repositories. A card can touch more than one file, so the counts below add up to more than 55.</p>
@@ -65,7 +65,7 @@
 <p>The data points one way: relax the policy, and take on a little more risk, cost and complexity.</p>
 <p>garita's RFC-3 names three systems. <a href="../system-0/">System 0</a> is fast deterministic checks: urzua, linters, tests. System 1 is a decision model. System 2 is LLM inference. So far a protected change has gone to a person, whatever its size.</p>
 <p>The idea is that a System 1 model scores each protected diff. A low-risk one goes through without the person. The rest still wait for them. We are spiking that in garita now, to see whether it holds up. We have not published a design, and we are not describing one here.</p>
-<p>The <a href="../../docs/guardrails/">guardrails guide</a> describes the gate as it stands today. This spike changes who looks at a protected change, so it is a bigger step than the others.</p>
+<p>The <a href="../../docs/guardrails/">guardrails guide</a> describes the gate as it stands today. The spike would change who looks at a protected change, which is why we are measuring it before turning it on.</p>
 
 <h2>What comes next</h2>
 <p>We will publish the spike's numbers, including what it let through and what it held back. If it lets through something it should have held, that goes in the post too.</p>
