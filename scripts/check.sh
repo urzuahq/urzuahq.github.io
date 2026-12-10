@@ -1,5 +1,5 @@
 #!/bin/sh
-# With --write-manifest, rewrites scripts/manifest.txt from the published files and checks nothing. With --list-published, validates scripts/published.txt and prints every file it deploys, one per line, for pages.yml to compare with _site. Otherwise fails on a scripts/published.txt line that is not a plain lowercase top-level name, a symlink anywhere in the working tree, a published path that is not all lowercase, a published file that is neither an .html page nor listed with its sha256 in scripts/manifest.txt, a listed file that is missing or differs, html outside scripts/published.txt, an html page that does not open with the canonical doctype and Content-Security-Policy meta (checked on the raw text and on the html5lib tree), any other http-equiv, a short comment, a noscript, a script that is inline, external, in SVG or not on the allowed list, an event-handler attribute, a duplicated attribute or other HTML parse error, a javascript: URL, a base other than the one in 404.html, an iframe, frame, frameset, object, embed or portal, SVG or MathML foreignObject or animation of href, a manifest entry whose type is not css, js, svg, md or an extensionless license or version, an SVG file with a doctype, entities, an xml-stylesheet or the XSL namespace, script, handlers, foreignObject, javascript: or off-site href, a root-absolute URL, a broken internal link, a missing asset or a link to a file that is not deployed, a page other than start/index.html that quotes a sentence of start/start.md, and (through scripts/docs.py --check) a docs source whose sha256 differs from scripts/docs-pins.txt, a generated docs page that differs from the generator's output or a command with no docs section, and reports what it examined.
+# With --write-manifest, rewrites scripts/manifest.txt from the published files and checks nothing. With --list-published, validates scripts/published.txt and prints every file it deploys, one per line, for pages.yml to compare with _site. Otherwise fails on a scripts/published.txt line that is not a plain lowercase top-level name, a symlink anywhere in the working tree, a published path that is not all lowercase, a published file that is neither an .html page nor listed with its sha256 in scripts/manifest.txt, a listed file that is missing or differs, html outside scripts/published.txt, an html page that does not open with the canonical doctype and Content-Security-Policy meta (checked on the raw text and on the html5lib tree), any other http-equiv, a short comment, a noscript, a script that is inline, external, in SVG or not on the allowed list, an event-handler attribute, a duplicated attribute or other HTML parse error, a javascript: URL, a base other than the one in 404.html, an iframe, frame, frameset, object, embed or portal, SVG or MathML foreignObject or animation of href, a manifest entry whose type is not css, js, svg, md, jpg, png or an extensionless license or version, a .jpg or .png whose bytes do not start with that format's signature, an SVG file with a doctype, entities, an xml-stylesheet or the XSL namespace, script, handlers, foreignObject, javascript: or off-site href, a root-absolute URL, a broken internal link, a missing asset or a link to a file that is not deployed, a page other than start/index.html that quotes a sentence of start/start.md, and (through scripts/docs.py --check) a docs source whose sha256 differs from scripts/docs-pins.txt, a generated docs page that differs from the generator's output or a command with no docs section, and reports what it examined.
 set -eu
 cd "$(dirname "$0")/.."
 if [ "${1:-}" = "--write-manifest" ]; then
@@ -116,13 +116,16 @@ for n, line in enumerate(open("scripts/manifest.txt"), 1):
     manifest[path] = digest
 if list(manifest) != sorted(manifest):
     problems.append("scripts/manifest.txt: entries are not sorted by path; run make manifest")
-MANIFEST_EXTENSIONS = {".css", ".js", ".svg", ".md"}
+MANIFEST_EXTENSIONS = {".css", ".js", ".svg", ".md", ".jpg", ".png"}
+RASTER_MAGIC = {".jpg": b"\xff\xd8\xff", ".png": b"\x89PNG\r\n\x1a\n"}
 MANIFEST_BARE_NAMES = {"license", "version"}
 for path in manifest:
     base = os.path.basename(path)
     ext = os.path.splitext(base)[1]
     if ext not in MANIFEST_EXTENSIONS and not (ext == "" and base in MANIFEST_BARE_NAMES):
         problems.append(f"{path}: manifest entry type is not one of {', '.join(sorted(MANIFEST_EXTENSIONS))} or an extensionless license/version")
+    elif ext in RASTER_MAGIC and os.path.isfile(path) and not open(path, "rb").read(8).startswith(RASTER_MAGIC[ext]):
+        problems.append(f"{path}: content is not a {ext[1:].upper()} image")
 verified = 0
 for path, digest in manifest.items():
     if path not in files or not os.path.isfile(path) or os.path.islink(path):
