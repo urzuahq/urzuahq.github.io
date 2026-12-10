@@ -28,7 +28,7 @@ Fill in once per site (the adopting repo keeps these in `scripts/theme.json` and
 | `<FONTS_DIR>` | `.claude/skills/blog-figures/fonts/`: JetBrains Mono (SIL OFL, `OFL.txt` beside it), the site's only face, used for every role |
 | `<THEME>` | `.claude/skills/blog-figures/scripts/theme.json`: the light palette from `assets/site.css`, accent `--bilberry` |
 | `<POST_DIR>` | `blog/<slug>/index.html`, hand-written HTML |
-| `<TEST_COMMAND>` | `make ci`, with html5lib on `PATH` (see `README.md`); it fails on a missing image path or a root-absolute URL |
+| `<TEST_COMMAND>` | `make ci`, with html5lib on `PATH` (see `README.md`); it fails on a missing image path, a root-absolute URL or an image `make manifest` has not listed, and (once #57 merges) a `.jpg` or `.png` whose bytes are not that format. Use `.jpg`, not `.jpeg` |
 | `<PREVIEW>` | `python3 -m http.server 8000` from the repo root, then open `http://localhost:8000/blog/<slug>/` at desktop and at 390px wide |
 
 JetBrains Mono is wider than a proportional sans, so cards need about 15% more width or fewer words than the examples; treat every "text overflows its box" warning as a failure.
