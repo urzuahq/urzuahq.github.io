@@ -45,7 +45,7 @@ def rgb(key):
 
 
 def font(role, px):
-    path = Path(T["fonts_dir"]) / T["fonts"][role]
+    path = (THEME_PATH.parent / T["fonts_dir"]) / T["fonts"][role]
     try:
         return ImageFont.truetype(str(path), int(px * K))
     except OSError:

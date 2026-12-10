@@ -20,6 +20,34 @@ Fill in once per site (the adopting repo keeps these in `scripts/theme.json` and
 | `<TEST_COMMAND>` | The narrowest check that a post and its images resolve |
 | `<PREVIEW>` | How to run the site locally and expose it for review |
 
+### This site (urzuahq.github.io)
+
+| Placeholder | Here |
+| --- | --- |
+| `<FIGURE_DIR>` | `blog/<slug>/`, next to the post's `index.html` |
+| `<FONTS_DIR>` | `.claude/skills/blog-figures/fonts/`: JetBrains Mono (SIL OFL, `OFL.txt` beside it), the site's only face, used for every role |
+| `<THEME>` | `.claude/skills/blog-figures/scripts/theme.json`: the light palette from `assets/site.css`, accent `--bilberry` |
+| `<POST_DIR>` | `blog/<slug>/index.html`, hand-written HTML |
+| `<TEST_COMMAND>` | `make ci`, with html5lib on `PATH` (see `README.md`); it fails on a missing image path or a root-absolute URL |
+| `<PREVIEW>` | `python3 -m http.server 8000` from the repo root, then open `http://localhost:8000/blog/<slug>/` at desktop and at 390px wide |
+
+JetBrains Mono is wider than a proportional sans, so cards need about 15% more width or fewer words than the examples; treat every "text overflows its box" warning as a failure.
+
+Pillow is not in the site's pinned requirements: run the scripts from a throwaway virtual environment outside the repo.
+
+The site forbids root-absolute URLs, inline styles and short HTML comments, so a figure in a post is written with relative paths and the site's `figure.shot` class:
+
+```html
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="<name>.mobile.jpg">
+<img src="<name>.jpg" width="1600" height="1000" alt="..." loading="lazy" decoding="async">
+</picture>
+</figure>
+```
+
+Keep each post's drawing functions in `brand/figures/<slug>.py` (`blog/` is published whole, `brand/` is not), importing `figure.py` from the skill, and write the images into `blog/<slug>/`.
+
 ## 1. Decide which figures the post needs
 
 Read the finished draft first; pictures follow the argument, not the other way round.
