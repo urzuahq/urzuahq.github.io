@@ -1,0 +1,19 @@
+{
+  "_comment": "urzuahq.github.io: colours from assets/site.css (light palette), JetBrains Mono for every role, as on the site. fonts_dir is relative to this file.",
+  "fonts_dir": "../fonts",
+  "fonts": {
+    "display": "JetBrainsMono-Bold.ttf",
+    "display_italic": "JetBrainsMono-Italic.ttf",
+    "sans": "JetBrainsMono-Regular.ttf",
+    "sans_bold": "JetBrainsMono-SemiBold.ttf",
+    "mono": "JetBrainsMono-Regular.ttf"
+  },
+  "ground": [243, 244, 246],
+  "ink": [20, 24, 31],
+  "muted": [90, 99, 114],
+  "rule": [218, 222, 229],
+  "box": [255, 255, 255],
+  "accent": [15, 91, 240],
+  "hero_ground": [20, 24, 31],
+  "grain": 0
+}
