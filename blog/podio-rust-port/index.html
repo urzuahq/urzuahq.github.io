@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moving our agents' engine to Rust: one afternoon of ports, a week before the switch · urzuahq</title>
+<meta name="description" content="podio runs our team of agents. On 10 December its last commands were ported from Python to Rust in one afternoon. The switch waits for a week of running both engines side by side, with a way back that has been tested.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="urzuahq">
+<meta property="og:title" content="Moving our agents&#x27; engine to Rust: one afternoon of ports, a week before the switch">
+<meta property="og:description" content="podio runs our team of agents. On 10 December its last commands were ported from Python to Rust in one afternoon. The switch waits for a week of running both engines side by side, with a way back that has been tested.">
+<meta property="og:url" content="https://urzuahq.github.io/blog/podio-rust-port/">
+<meta property="og:image" content="https://urzuahq.github.io/assets/og/podio-rust-port.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Moving our agents&#x27; engine to Rust: one afternoon of ports, a week before the switch">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Moving our agents&#x27; engine to Rust: one afternoon of ports, a week before the switch">
+<meta name="twitter:description" content="podio runs our team of agents. On 10 December its last commands were ported from Python to Rust in one afternoon. The switch waits for a week of running both engines side by side, with a way back that has been tested.">
+<meta name="twitter:image" content="https://urzuahq.github.io/assets/og/podio-rust-port.jpg">
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<header class="site-header"><div class="bar">
+<a class="brand" href="../../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/lockup-dark.svg"><img src="../../assets/lockup-light.svg" alt="urzua" width="142" height="28"></picture></a>
+<nav aria-label="Main"><a href="../../blog/">blog/</a><a href="../../start/">start/</a><a href="../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="wrap">
+<div class="kicker">urzuahq · podio · engineering</div>
+<h1>Moving our agents' engine to Rust: one afternoon of ports, a week before the switch</h1>
+<p class="lead">podio is the engine our agents run on: agents do the work, and a person decides, on one page, with a receipt for every check. The engine that does this has been about 5,000 lines of Python. On 10 December its last commands were ported to Rust, in 24 pull requests merged over one afternoon. The Python engine still runs. It stops at the switch, planned for 17 December, after a week in which both engines answer the same calls and the answers are compared.</p>
+<p class="byline">Numbers from <a href="https://github.com/urzuahq/podio">podio</a> on GitHub: pull requests, their merge times, the decision records and the cutover runbook, read 10 December 2026.</p>
+
+<div class="tldr">
+  <b>TL;DR</b>
+  <ul>
+    <li><b class="k">The ports took one afternoon:</b> 24 pull requests merged on 10 December between 13:35 and 18:04 UTC. The groundwork started on 7 December.</li>
+    <li>Every command now has a Rust version except the status page server and its passkey sign-in, which wait on one open pull request, <a href="https://github.com/urzuahq/podio/pull/54">#54</a>.</li>
+    <li><b class="k">The Python engine has not stopped.</b> The switch is planned for 17 December, after a week of shadow running.</li>
+    <li>In a first preview, 20 of 26 read commands gave the same answer on both engines. 4 differ because the old build lacks the command, and 2 are real differences to fix before the switch.</li>
+    <li>The way back was tested: the rollback ran end to end in a scratch copy, and on our own machines the relay and the hooks were switched back to Python and forward again.</li>
+  </ul>
+</div>
+<p><b class="k">In this post</b></p>
+<ul>
+  <li><a href="#why">Why Rust</a></li>
+  <li><a href="#layers">Ported in layers, against the same store</a></li>
+  <li><a href="#day">The afternoon</a></li>
+  <li><a href="#shadow">A week of both engines</a></li>
+  <li><a href="#back">A tested way back</a></li>
+  <li><a href="#limits">What this does not show</a></li>
+  <li><a href="#next">What comes next</a></li>
+</ul>
+
+<h2 id="why">Why Rust</h2>
+<p>podio is called constantly. Every agent's tool call passes through its hooks, and its core job is checking receipts: proof that a command ran against an exact version of the code. The decision record, <a href="https://github.com/urzuahq/podio/blob/main/docs/adr/ADR-2-the-engine-is-written-in-rust-and-ported-in-layers-against-the-conformance-examples.md">ADR-2</a>, weighed three options. Python already existed but needs a runtime and is hard to ship as one file. Rust gives one binary that starts at once, and strict types for the part that checks proofs. The person chose Rust on 7 December.</p>
+
+<h2 id="layers">Ported in layers, against the same store</h2>
+<p>The port did not start from a blank page and switch over at the end. It went in layers, and each layer was checked against the engine already running.</p>
+<ul>
+<li><b>One store.</b> Both engines read and write the same database, with its format written down as a spec. A command ported to Rust works on the records the Python engine wrote, and the other way round.</li>
+<li><b>A hand-off.</b> When the Rust binary meets a command it does not know yet, it hands the call to the Python engine (<a href="https://github.com/urzuahq/podio/pull/26">#26</a>). So commands could move one at a time, and nothing broke while half were ported.</li>
+<li><b>The same answers.</b> Each port was run beside the old engine on the same steps. The gates port, for example, matched exit codes, output and the resulting store on all 21 of its steps (<a href="https://github.com/urzuahq/podio/pull/51">#51</a>). The receipts port matched exit codes on all 30 of its steps (<a href="https://github.com/urzuahq/podio/pull/39">#39</a>).</li>
+<li><b>Real calls, replayed.</b> podio can record what it does on real traffic and replay each call against both engines (<a href="https://github.com/urzuahq/podio/pull/38">#38</a>).</li>
+</ul>
+<p>The groundwork came first: the written contracts on 7 December, then on 9 December the store, the record commands and the relay that carries commands between machines.</p>
+
+<h2 id="day">The afternoon</h2>
+<p>On 10 December, 24 pull requests merged between 13:35 and 18:04 UTC. Most were ports. Some were the tests and the records that planned them.</p>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="hours.mobile.jpg" width="1080" height="1350">
+<img src="hours.jpg" width="1600" height="1400" alt="Bars of pull requests merged on 10 December, by hour in UTC: 1 at 13:00, 7 at 14:00, 4 at 15:00, 10 at 16:00, 1 at 17:00 and 1 at 18:00. The first merged at 13:35 and the last at 18:04. The title says 24 pull requests merged in four and a half hours." loading="lazy" decoding="async">
+</picture>
+</figure>
+<p>What moved, in plain terms:</p>
+<ul>
+<li><b>Settling and receipts.</b> A task agent ends with one result, and podio checks each receipt it cites at the exact head of its pull request (<a href="https://github.com/urzuahq/podio/pull/39">#39</a>, <a href="https://github.com/urzuahq/podio/pull/44">#44</a>).</li>
+<li><b>Gates.</b> The review and check steps a repository asks for before a change can merge (<a href="https://github.com/urzuahq/podio/pull/51">#51</a>).</li>
+<li><b>Hooks.</b> The checks that run before an agent's tool call, and the prompt brought back after a session is compacted (<a href="https://github.com/urzuahq/podio/pull/53">#53</a>).</li>
+<li><b>Launch and status.</b> Starting an agent thread with its prompt, and the service that serves the status page (<a href="https://github.com/urzuahq/podio/pull/56">#56</a>).</li>
+<li><b>The rest of the commands</b>, from building the page's data to the cards for applying a patch (<a href="https://github.com/urzuahq/podio/pull/50">#50</a>, <a href="https://github.com/urzuahq/podio/pull/55">#55</a>, <a href="https://github.com/urzuahq/podio/pull/57">#57</a>, <a href="https://github.com/urzuahq/podio/pull/58">#58</a>).</li>
+<li><b>Tasks.</b> Handing work to another agent, including one found through a market (<a href="https://github.com/urzuahq/podio/pull/52">#52</a>). A separate post covers that.</li>
+</ul>
+<p>By evening, the list of commands the Rust binary hands to Python was down to two: the status page server and its passkey sign-in. Both are in <a href="https://github.com/urzuahq/podio/pull/54">#54</a>, which is open. It changes how the person signs in to the page, so it waits for the person's review.</p>
+<p>Agents wrote these pull requests. The person merged every one.</p>
+
+<h2 id="shadow">A week of both engines</h2>
+<p>A ported command that passes its tests is not yet a command that behaves the same on a week of real work. So before the switch, both engines run side by side (<a href="https://github.com/urzuahq/podio/pull/59">#59</a>).</p>
+<ul>
+<li>The Python engine still answers every call, exactly as before.</li>
+<li>For a command that only reads, the Rust engine runs afterwards on the same call, against the store opened read-only, and the two answers are compared.</li>
+<li>Commands that write can't run twice on the live store. They are recorded, and each night the day's calls are replayed through both engines on a copy of the store from the night before.</li>
+</ul>
+<p>A first preview, on a copy of our store, asked 26 read commands of both engines.</p>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="shadow.mobile.jpg" width="1080" height="1350">
+<img src="shadow.jpg" width="1600" height="1400" alt="26 squares, one per read command asked of both engines. 20 green: the same answer. 4 yellow: the old build lacks the command. 2 red: a real difference to fix before the switch." loading="lazy" decoding="async">
+</picture>
+</figure>
+<p>20 gave the same answer. 4 differ because the pinned old build doesn't have those commands, which stops mattering at the switch. 2 are real: two commands that list unanswered messages show different messages. The runbook says to explain or fix them before the switch.</p>
+
+<h2 id="back">A tested way back</h2>
+<p>The switch leaves the store as it is. Both engines use the same database, so going back means restoring the old command and the old config path, not undoing data.</p>
+<p>That was rehearsed on 10 December, in two ways (<a href="https://github.com/urzuahq/podio/pull/59">#59</a>, <a href="https://github.com/urzuahq/podio/pull/60">#60</a>):</p>
+<ul>
+<li><b>End to end, in a scratch copy.</b> A script seeds a store, runs shadow mode, switches to Rust and writes through it, then rolls back. It checks that the old engine reads every row, including the ones Rust wrote, that the store passes its integrity check, and that the old engine can still write. Every step passed.</li>
+<li><b>On our own machines.</b> The relay and the hooks there already call podio. The relay was switched back to the Python service and forward again, with commands answering each way. The hooks were restored from their backup and then forward again.</li>
+</ul>
+
+<h2 id="limits">What this does not show</h2>
+<ul>
+<li><b>The Python engine still runs.</b> "Ported" means every command but two has a Rust version that passed its tests and its comparison. The switch, and a week with no hand-off to Python, are still ahead.</li>
+<li><b>The status page server is not merged.</b> <a href="https://github.com/urzuahq/podio/pull/54">#54</a> is open. Its passkey sign-in was tested in code, but not yet with a real passkey on a phone.</li>
+<li><b>Two real differences.</b> The preview found two commands that disagree. They are open until explained or fixed.</li>
+<li><b>One preview, not a week.</b> 26 calls on a copy of the store is a first look. The shadow week is what counts.</li>
+<li><b>Speed is not quality.</b> An afternoon of merges says how fast the work went, not how good it is. The comparisons above are the evidence for that, and they cover the steps they list.</li>
+</ul>
+
+<h2 id="next">What comes next</h2>
+<p>The shadow week runs from now. When it is clean, the person tags a release, every machine gets the Rust binary with no hand-off to Python, and the Python command comes off the path. That is planned for 17 December. Then each repository moves its config to the new path, and the work counts as done after a week with no hand-off to Python.</p>
+<p class="fine">More on podio: <a href="https://github.com/urzuahq/podio">its repository</a>, and the <a href="https://github.com/urzuahq/podio/blob/main/docs/cutover.md">cutover runbook</a>.</p>
+</main>
+<footer class="site-footer">
+<span class="mode" aria-hidden="true">NORMAL</span>
+<span class="path">blog/podio-rust-port/</span>
+<span class="end"><span>urzuahq</span><nav aria-label="Footer"><a href="../../blog/">Blog</a><a href="../../start/">Start</a><a href="../../docs/">Docs</a><a href="https://github.com/urzuahq">GitHub</a></nav></span>
+</footer>
+</body>
+</html>
