@@ -1,10 +1,12 @@
 """Link-preview cards and Open Graph tags.
 
-Writes a 1200x630 card for every hand-written page, one shared by the generated docs pages (scripts/docs.py links it), and a fallback (assets/og/site.jpg) for any other page, to assets/og/<name>.jpg and puts the
-og:/twitter: tags after the page's description meta. Run from the repository root:
+Writes a 1200x630 card to assets/og/<name>.jpg for every blog post and the home, blog and
+start pages, one card shared by the generated docs pages (scripts/docs.py links it), and a
+fallback (site.jpg) for any other page. Puts the og: and twitter: tags after each page's
+description meta. Run from the repository root:
 uv run --with pillow python brand/og.py   (then make manifest)
 """
-import html, re, sys
+import html, re
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
@@ -49,6 +51,8 @@ def card(title, kicker, out):
         lines = wrap(d, title, fnt, W - 160)
         if len(lines) <= most:
             break
+    else:
+        raise SystemExit(f"og: title too long for a card: {title!r}")
     lh = px * 1.22
     top = 150 + (370 - len(lines) * lh) / 2
     for i, line in enumerate(lines):
@@ -71,9 +75,10 @@ def tags(title, desc, url, image, alt):
     return "".join(f'<meta {k}="{n}" content="{html.escape(v, quote=True)}">\n' for k, n, v in t if v)
 
 Path("assets/og").mkdir(parents=True, exist_ok=True)
-card("Docs for the urzuahq tools", "urzuahq · docs", "assets/og/docs.jpg")
-card("Agent changes, held to decisions your team wrote down.", "urzuahq", "assets/og/site.jpg")
-generated = {"docs/index.html"} | {str(p) for p in Path("docs/urzua").rglob("*.html")}  # scripts/docs.py writes their tags
+SHARED = {"docs": "Docs for the urzuahq tools", "site": "Agent changes, held to decisions your team wrote down."}
+card(SHARED["docs"], "urzuahq · docs", "assets/og/docs.jpg")
+card(SHARED["site"], "urzuahq", "assets/og/site.jpg")
+generated = {"docs/index.html"} | {str(p) for d in Path("docs").iterdir() if d.is_dir() and d.name != "guardrails" for p in d.rglob("*.html")}  # scripts/docs.py writes their tags
 published = [l.strip() for l in open("scripts/published.txt") if l.strip()]
 for root in published:
     for p in sorted(Path(root).rglob("*.html")) if Path(root).is_dir() else [Path(root)] if root.endswith(".html") else []:
@@ -91,7 +96,7 @@ for page, (name, kicker) in PAGES.items():
     img = f"assets/og/{name}.jpg"
     if kicker:
         card(title, kicker, img)
-    block = tags(title, desc, url, SITE + img, f"{title}, urzuahq")
+    block = tags(title, desc, url, SITE + img, title if kicker else SHARED[name])
     anchor = m.end() if m else s.index("</title>\n") + len("</title>\n")
     Path(page).write_text(s[:anchor] + block + s[anchor:], encoding="utf-8")
     print(page, "->", img)
