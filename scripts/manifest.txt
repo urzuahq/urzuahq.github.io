@@ -21,5 +21,11 @@ e2624d4f66cc5f171cd460896b106630f7666a1e638b42dd9ddefd0ca7758683  assets/vendor/
 bc71428fec2670d59cda5ad3359615c91892f914f526cf6bfe316fc2ad55aff2  assets/vendor/prism/prism-toml.min.js
 719c8e8b8c344dc9de510c729f65ba840b1502a0a8e7e25e2ad19ee715f65c02  assets/vendor/prism/prism-yaml.min.js
 f5672024908bb2b2dc6f8896c56603d604d005aab34fe16cd90b87fc7497f767  assets/vendor/prism/version
+df9aa7dca66138ca88594e599101f23fe7f5af8b7fd97cabc79a1c99ea1382c5  blog/urzua-0-4-20/check-at-commit.jpg
+ca484d4193de68b24841e2f8e04e9d6ceb8c9aa6cdaee10751ec35c763d63366  blog/urzua-0-4-20/check-at-commit.mobile.jpg
+9a33ef8da1254bd5df5577f2e3011590bbc15d4424ca7a4c3e6ac01b2f18cef5  blog/urzua-0-4-20/field-formats.jpg
+c67312c88185c1edb6a06a90c8b6840468292b61174d6fff7c94d22b41956289  blog/urzua-0-4-20/field-formats.mobile.jpg
+5bec8d265d33890b056f4862bd1fc785e59e354af9812c9ba538f237fa428279  blog/urzua-0-4-20/folders.jpg
+aef25b15d16ef10a3df4ed3328e9e7b4ce5bd27a797fb83bbaa2d0f1aa420a4e  blog/urzua-0-4-20/folders.mobile.jpg
 5245ad644723a571d0fb300c2e91aab319ac010f43dd553b3cb5e7e3c7bd53d4  docs/search-index.js
 a4fc39137351e12cdad7d28f8ec43f1ede0b8cdcde44aa338e117734bca8f268  start/start.md
