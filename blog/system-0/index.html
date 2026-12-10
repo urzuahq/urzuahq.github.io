@@ -61,7 +61,7 @@ the balance. It never refunds an order that has shipped.</code></pre></div>
 <p>System 0 stops the claim that has no test at all. System 1 stops the test that exists but is about something else. System 2 tells a person what they are about to accept.</p>
 <figure class="shot">
 <picture>
-<source media="(max-width: 640px)" srcset="flow.mobile.jpg">
+<source media="(max-width: 640px)" srcset="flow.mobile.jpg" width="1080" height="1350">
 <img src="flow.jpg" width="1600" height="1400" alt="The claim that TASK-12, Refund part of an order, is done, with test refunds_one_item_of_two, goes through three steps. System 0 gives a fact: the test exists and is linked, which stops a claim with no test at all. System 1 gives a score of 0.91 for whether it is the right test, which stops a test that is about something else. System 2 gives an explanation of what the test does, which tells a person what they are about to accept." loading="lazy" decoding="async">
 </picture>
 </figure>
@@ -107,7 +107,7 @@ the balance. It never refunds an order that has shipped.</code></pre></div>
 <p>A new kind of model fits here. A decision model takes a piece of text and a fixed question and returns a probability, not prose. It is small, fast and cheap enough to ask on every change: one record-sized question cost 319 input tokens, which at published prices is about a thousandth of a cent, and came back in around a second. Replaying 58 identical questions twice gave the identical answer all 58 times.</p>
 <figure class="shot">
 <picture>
-<source media="(max-width: 640px)" srcset="numbers.mobile.jpg">
+<source media="(max-width: 640px)" srcset="numbers.mobile.jpg" width="1080" height="1350">
 <img src="numbers.jpg" width="1600" height="1400" alt="Four numbers. urzua checks a 51-record repository in 20 ms. A decision-model question takes about 1 second. One record-sized question is 319 input tokens. Replaying 58 questions twice gave identical answers 58 of 58 times." loading="lazy" decoding="async">
 </picture>
 </figure>
@@ -126,7 +126,7 @@ the balance. It never refunds an order that has shipped.</code></pre></div>
 <p>Each system runs on what the one before it could not settle. System 0 clears most of the work. System 1 looks at what remains and picks out the handful that deserve attention. Reasoning, and a person, see only those. Checking stops being a queue that grows with every agent you add.</p>
 <figure class="shot">
 <picture>
-<source media="(max-width: 640px)" srcset="ladder.mobile.jpg">
+<source media="(max-width: 640px)" srcset="ladder.mobile.jpg" width="1080" height="1350">
 <img src="ladder.jpg" width="1600" height="1400" alt="Three rungs, each handing on only what it could not settle. System 0, urzua, asks whether the test exists and is linked, gives a fact, and takes about 20 ms. System 1, a decision model, asks whether this is the right test, gives a score, and takes about 1 s. System 2, an LLM, asks what the test actually does, gives an explanation, and takes 10 s and up." loading="lazy" decoding="async">
 </picture>
 </figure>
@@ -136,7 +136,7 @@ the balance. It never refunds an order that has shipped.</code></pre></div>
 <p>Holding every change to that is a separate job, the control plane, the layer that enforces the records on each change. It runs the checks a change's declared risk calls for and returns one verdict. Systems 0, 1 and 2 are the checks it runs. Risk is its own axis: a repository says ahead of time how risky each kind of change is, and that decides which checks apply. In the urzuahq projects the control plane is <a href="https://github.com/urzuahq/garita">garita</a>, which has a first release and does not yet read the records or risk classes.</p>
 <figure class="shot">
 <picture>
-<source media="(max-width: 640px)" srcset="planes.mobile.jpg">
+<source media="(max-width: 640px)" srcset="planes.mobile.jpg" width="1080" height="1350">
 <img src="planes.jpg" width="1600" height="1400" alt="Two planes. The governance plane is the records with urzua as their engine, where people decide. The control plane is garita, which runs the checks a change's declared risk calls for, Systems 0, 1 and 2, and returns one verdict. garita has a first release and does not yet read the records or risk classes." loading="lazy" decoding="async">
 </picture>
 </figure>
