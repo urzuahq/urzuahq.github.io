@@ -50,6 +50,18 @@ PLANES = {
     "source": "Illustrative.",
 }
 
+THREE = {
+    "title": "Three steps, fastest first,",
+    "accent": "slowest last",
+    "steps": [
+        ("System 0", "urzua", "Does the test exist, and is it linked?", "A fact", "~20 ms"),
+        ("System 1", "decision model", "Is this the right test?", "A score", "~1 s"),
+        ("System 2", "LLM", "What does this test actually do?", "An explanation", "10 s and up"),
+    ],
+    "handoff": "Each hands the next only what it could not settle.",
+    "source": "Illustrative.",
+}
+
 NUMBERS = {
     "title": "Cheap enough to ask on",
     "accent": "every change",
@@ -239,7 +251,54 @@ def numbers_mobile(path):
     c.save(OUT / "numbers.mobile.jpg")
 
 
-ALL = [ladder, ladder_mobile, flow, flow_mobile, planes, planes_mobile, numbers, numbers_mobile]
+def three(path):
+    c = C("tall")
+    top = c.title(THREE["title"], accent=THREE["accent"]) + 24
+    w, gap, h = 420, 60, 800
+    for i, (sysn, kind, ask, ans, t) in enumerate(THREE["steps"]):
+        x = 110 + i * (w + gap)
+        c.box(x, top, w, h)
+        c.label(x + 30, top + 26, sysn)
+        e = put(c, x + 30, top + 80, kind, "display", 52, width=w - 60, lh=1.2)
+        c.d.line([(x + 30) * K, (e + 12) * K, (x + w - 30) * K, (e + 12) * K], fill=rgb("rule"), width=3 * K)
+        c.label(x + 30, e + 34, "Asks")
+        e = put(c, x + 30, e + 80, ask, "sans", 48, width=w - 60, lh=1.2)
+        c.label(x + 30, top + 500, "Gives")
+        e2 = put(c, x + 30, top + 545, ans, "display", 48, width=w - 60, lh=1.15)
+        c.label(x + 30, top + 680, "Takes")
+        put(c, x + 30, top + 725, t, "display", 52, fill=rgb("accent"), width=w - 60, lh=1.2)
+        need(c, ask, e, top + 490)
+        need(c, ans, e2, top + 672)
+        if i < 2:
+            c.arrow([(x + w + 6, top + h / 2), (x + w + gap - 6, top + h / 2)], head=14)
+    put(c, 110, top + h + 36, THREE["handoff"], "sans", 48, width=1380, lh=1.2)
+    c.source(THREE["source"])
+    c.save(OUT / "three.jpg")
+
+
+def three_mobile(path):
+    c = C("phone")
+    top = c.title(THREE["title"], accent=THREE["accent"], px=72) + 26
+    x, w, gap = 60, 960, 30
+    y = top
+    for i, (sysn, kind, ask, ans, t) in enumerate(THREE["steps"]):
+        h = 282 if i == 0 else 226
+        c.box(x, y, w, h)
+        c.label(x + 30, y + 24, f"{sysn} · {kind}")
+        e = put(c, x + 30, y + 76, ask, "sans", 40, width=w - 60, lh=1.3)
+        c.text(x + 30, e + 10, ans, role="display", px=46)
+        off = c.d.textlength(ans, font=font("display", 46)) / K + 36
+        c.text(x + 30 + off, e + 10, t, role="display", px=46, fill=rgb("accent"))
+        need(c, ask, e + 56, y + h - 8)
+        if i < 2:
+            c.arrow([(540, y + h + 3), (540, y + h + gap - 3)], head=12)
+        y += h + gap
+    put(c, 60, y + 6, THREE["handoff"], "sans", 40, width=960, lh=1.3)
+    c.source(THREE["source"])
+    c.save(OUT / "three.mobile.jpg")
+
+
+ALL = [three, three_mobile, ladder, ladder_mobile, flow, flow_mobile, planes, planes_mobile, numbers, numbers_mobile]
 
 if __name__ == "__main__":
     for fn in (ALL if sys.argv[1] == "all" else [globals()[sys.argv[1]]]):
