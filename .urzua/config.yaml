@@ -150,7 +150,7 @@ authority:
   - {type: adr, to: [Accepted, Rejected, Superseded], by: maintainers}
   # Decision 2607: the maintainer decides the workflows, the gate CI runs and what
   # the site publishes; agents merge the rest. Same list as .garita and CODEOWNERS.
-  - paths: [".github/workflows", "Makefile", "scripts/check.sh", "scripts/published.txt"]
+  - paths: [".github/workflows", ".github/CODEOWNERS", "Makefile", "scripts/check.sh", "scripts/published.txt"]
     by: maintainers
 harness:
   outside_writes: shared

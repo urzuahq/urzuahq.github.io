@@ -16,6 +16,7 @@ risk:
   # scripts/check.sh) and what deploys need a person; agents merge the rest.
   protected:
     - ".github/workflows/**"
+    - ".github/CODEOWNERS"
     - "Makefile"
     - "scripts/check.sh"
     - "scripts/published.txt"
