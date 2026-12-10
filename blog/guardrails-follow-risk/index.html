@@ -19,9 +19,8 @@
 </div></header>
 <main class="wrap">
 <div class="kicker">urzuahq · guardrails</div>
-<h1>Guardrails follow risk, not capability.</h1>
-<p class="lead">The usual question about a control on an agent is whether it can be done. Can the agent be stopped from touching this file? Can its token be locked away? The better question is whether it is actually a risk, and how much it would cost if it went wrong.</p>
-<p class="byline">Notes from setting up the guardrails on this site and on urzua.</p>
+<h1>Guardrails follow risk, not capability</h1>
+<p class="lead">We gave our agents their own identity and put a person on every change to the files that steer them. An agent running as the developer's own user can still reach the developer's admin token, and closing that for real would put friction on every human collaborator too. So the question we ended up asking was not whether the gap can be closed, but how much it is worth guarding.</p>
 
 <div class="tldr">
   <b>TL;DR</b>
@@ -33,7 +32,7 @@
 </div>
 
 <h2>What we hit</h2>
-<p>We gave our agents their own GitHub App identity. We required code-owner review on protected paths. That sounds like enough. It is not, for one reason: an agent that runs as the developer's own user, on the developer's own machine, can still reach the developer's admin token.</p>
+<p>We gave our agents their own GitHub App identity. We required code-owner review on protected paths. It still leaves one gap: an agent that runs as the developer's own user, on their machine, can reach their admin token.</p>
 <p>Closing that gap for real would take a GitHub App and a sandbox for every developer. It would also take stricter branch rules, and those would land on human collaborators too, not only on agents. That is a lot of friction aimed at a risk we had not yet seen happen.</p>
 <p>So we made two calls. We kept the organization admin bypass and wrote down that we accept the risk. And we deferred giving agents a separate Unix user. Both are written down as decisions, not left as oversights.</p>
 
@@ -47,25 +46,30 @@
 <li><b>How fast is it caught?</b> A check on every pull request catches a bad change in minutes. With no check, it may never be caught.</li>
 <li><b>How fast is it undone?</b> A change in git is one revert. A published release or a rotated secret is not.</li>
 </ul>
-<p>If the damage is small, it is caught fast and undone fast, a heavy control is cost without return. If any of the three is bad, the control earns its weight.</p>
+<p>If a mistake is small, caught fast and undone fast, a heavy control is cost without return. If any of the three is bad, the control earns its weight.</p>
 
 <h2>Guard, detect, undo</h2>
-<p>For the normal case we guard. The agent harness refuses an agent's edit that accepts a record or writes a protected path, such as CI workflows or urzua's own configuration. The agent gets a refusal and fixes its work.</p>
-<p>For everything else we detect. CI checks every pull request. A shell command that changes a status or a protected path is reported after it runs. It is not stopped. We say so in the open, and our guardrails page says what they do not do: they are a guard for the normal case, not a security boundary, and where an agent works under the maintainer's own token, GitHub cannot tell the agent from the maintainer.</p>
+<p>For the normal case we guard. The agent harness, installed by urzua (the tool that checks our decision records), refuses an agent's edit that accepts a record or writes a protected path, such as CI workflows or urzua's own configuration. The agent gets a refusal and fixes its work.</p>
+<p>For everything else we detect. CI checks every pull request. A shell command that changes a status or a protected path is reported after it runs. It is not stopped. <a href="../../docs/guardrails/">Our guardrails page</a> says what they do not do. They guard the normal case; they are not a security boundary. And where an agent works under the maintainer's token, GitHub cannot tell the two apart.</p>
 <p>And we undo cheaply. Records and configuration live in git. A bad change is a revert.</p>
 <p>None of this makes a change correct. A passing check says the records have the declared shape and that the evidence they name exists and is linked. It does not say the evidence is the right evidence.</p>
 
 <h2>Where lockdown still pays</h2>
 <p>Some things do not undo. A release goes out to people who install it. A secret, once exposed, stays exposed until it is rotated. Production data changed is not always recoverable. Here the three questions come out the other way, so the control is worth its friction: a person decides, and an agent does not hold the key.</p>
-<p>The rule is not "trust agents" or "distrust agents". It is to spend friction where a mistake is costly or hard to reverse, and not elsewhere.</p>
+<p>Spend friction where a mistake is costly or hard to reverse, and nowhere else.</p>
 
 <h2>How urzua and garita say it</h2>
-<p>In garita, a repository declares risk classes and which paths fall into each. This site declares three: routine, guarded and protected. Blog posts and the landing page are routine. Anything not listed is guarded. The deploy workflow, the check scripts, the agent harness and the configuration that decides who merges are protected. Only protected needs a person's approval; routine and guarded need none, and rely on the checks and on review.</p>
+<p>garita is the tool that decides who must approve a change. A repository declares risk classes and which paths fall into each. This site declares three:</p>
+<div class="tbl"><table>
+  <tr><th>Class</th><th>Paths</th><th>Who approves</th></tr>
+  <tr><td>routine</td><td data-label="Paths">Blog posts, the landing page, styles and images</td><td data-label="Who approves">Nobody: green checks and an independent review</td></tr>
+  <tr><td>guarded</td><td data-label="Paths">Anything not listed, such as the setup prompt and the docs</td><td data-label="Who approves">Nobody: green checks and an independent review</td></tr>
+  <tr><td>protected</td><td data-label="Paths">CI and deploy, garita's and urzua's configuration, the agent harness and its instructions, the check script, third-party code</td><td data-label="Who approves">The maintainer</td></tr>
+</table></div>
 <p>The same idea shows up in how urzua treats a rule it cannot satisfy yet. It does not turn the rule off. A waiver is a record with a reason and an expiry. The finding still shows up in the output, and it stops blocking only until the date. When the date passes, the finding comes back.</p>
 
 <h2>What to take from it</h2>
 <p>Write down what you guard, what you only detect, and what you accept. Put the accepted risks where a reader will find them. Revisit them when something changes. A control you can explain is worth more than one that only sounds strict.</p>
-<p>Guardrails are not about stopping an agent that could do anything. They are about making the likely mistake small, visible and easy to undo.</p>
 </main>
 <footer class="site-footer">
 <span class="mode" aria-hidden="true">NORMAL</span>
