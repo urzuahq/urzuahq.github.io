@@ -1,6 +1,6 @@
 ---
 name: blog-figures
-description: Plan, draw, wire in and check the hero image and diagrams for a blog post - figures drawn in code (Python and Pillow) from a site theme, with a phone-shaped variant per figure, claim titles, real numbers and one accent colour. Load when a post needs images, diagrams, a hero or a figure redrawn.
+description: Plan, draw, wire in and check the hero image and diagrams for a blog post - figures drawn in code (Python and Pillow) from a site theme, with a phone-shaped variant per figure, claim titles, real numbers and colour by meaning. Load when a post needs images, diagrams, a hero or a figure redrawn.
 ---
 
 # Blog figures
@@ -15,7 +15,7 @@ Fill in once per site (the adopting repo keeps these in `scripts/theme.json` and
 | --- | --- |
 | `<FIGURE_DIR>` | Where a post's images live, served at `/blog/<slug>/` (for example `public/blog/<slug>/`) |
 | `<FONTS_DIR>` | The site's font files (a serif or display face, a sans, a mono) |
-| `<THEME>` | `scripts/theme.json`: ground, ink, muted, rule, box, accent, hero ground |
+| `<THEME>` | `scripts/theme.json`: ground, ink, muted, rule, box, accent, hero ground, and the brand colours (`fruit`) |
 | `<POST_DIR>` | Where post sources live (Markdown or HTML) |
 | `<TEST_COMMAND>` | The narrowest check that a post and its images resolve |
 | `<PREVIEW>` | How to run the site locally and expose it for review |
@@ -26,7 +26,7 @@ Fill in once per site (the adopting repo keeps these in `scripts/theme.json` and
 | --- | --- |
 | `<FIGURE_DIR>` | `blog/<slug>/`, next to the post's `index.html` |
 | `<FONTS_DIR>` | `.claude/skills/blog-figures/fonts/`: JetBrains Mono (SIL OFL, `OFL.txt` beside it), the site's only face, used for every role |
-| `<THEME>` | `.claude/skills/blog-figures/scripts/theme.json`: the light palette from `assets/site.css`, accent `--bilberry` |
+| `<THEME>` | `.claude/skills/blog-figures/scripts/theme.json`: the light palette from `assets/site.css`; text and accent words in ink; the five fruit colours (`--gooseberry`, `--yuzu`, `--kumquat`, `--bilberry`, `--pomegranate`) with their text-safe variants |
 | `<POST_DIR>` | `blog/<slug>/index.html`, hand-written HTML |
 | `<TEST_COMMAND>` | `make ci`, with html5lib on `PATH` (see `README.md`); it fails on a missing image path, a root-absolute URL or an image `make manifest` has not listed, and (once #57 merges) a `.jpg` or `.png` whose bytes are not that format. Use `.jpg`, not `.jpeg` |
 | `<PREVIEW>` | `python3 -m http.server 8000` from the repo root, then open `http://localhost:8000/blog/<slug>/` at desktop and at 390px wide |
@@ -61,13 +61,13 @@ Read the finished draft first; pictures follow the argument, not the other way r
 For each figure, write one line before drawing:
 
 > section · claim title (the accent word marked) · the named things it draws · the data and its
-> source, or "Illustrative" · the one idea the accent marks
+> source, or "none (diagram)" · which fruit colour means what in it
 
 If a person reviews the plan, show these lines and one rough sketch first.
 
 ## 2. The picture recipe
 
-- **One look from hero to figure.** The theme sets ground, ink, muted ink, box fill and one accent.
+- **One look from hero to figure.** The theme sets ground, ink, muted ink, box fill and the brand colours.
   Never hard-code colours in a figure; read them from `<THEME>`.
 - **A hero is one concrete scene** that is a physical metaphor for the post's one idea. No text, no
   UI, no faces. The index card usually shows a centred square crop, so keep the key shape inside
@@ -77,11 +77,16 @@ If a person reviews the plan, show these lines and one rough sketch first.
 - **Draw the real named things** as cards (the people, services and files the post
   names), not abstract boxes. A small glyph in a card can carry its meaning.
 - **Use real numbers, to scale.** A figure of real data ends with a mono source line saying where
-  and when it was read. A figure that is not data says "Illustrative" there.
+  and when it was read. A diagram that is not data has no source line and no "Illustrative" label:
+  it adds nothing a reader needs.
 - **Three type roles:** the display face for the title and card names, the sans for card text, a
   small uppercase mono for labels, axes and the source line.
-- **One accent per figure**, marking the one idea: the accent word plus the marks of that idea.
-  Everything else is ink and muted ink.
+- **Colour by meaning, in combination.** Text, titles and arrows are ink; the title's key words are
+  italic ink. Colour comes from the brand's fruit colours, never one colour everywhere: give each
+  kind of thing its colour (on this site green, yellow and orange mean fast, middle and slow, as
+  the System 0, 1 and 2 tags do) and use the same colour for the same meaning across a post. Colour
+  goes in card bands (`card(..., fruit_name=)`), bars and dots; coloured text only in the darker
+  text variant (`fruit(name, text=True)`). Yellow is never text on white without its variant.
 - **Comparisons sit side by side**, with matching parts in the same order.
 - **Arrows run one way and never cross.** Labels wrap inside fixed boxes; nothing touches an edge.
 - **Every fact in a figure is in the post's text.** A figure never introduces a claim the body
@@ -160,7 +165,7 @@ Minimums at publish size, wide figure (1600px shown about 358px wide on a phone)
 ## 6. Check them
 
 1. Open every PNG or JPEG you made and look at it: text inside its frame, nothing overlapping or
-   cut off, arrows not crossing, the one accent where it should be.
+   cut off, arrows not crossing, each colour meaning the same thing everywhere it appears.
 2. Open each phone variant at its real size and read every label without zooming.
 3. For the hero, crop the centre square and check the key shape is inside it.
 4. Run `scripts/check_images.py <FIGURE_DIR>/<slug>`: every inline figure has a phone sibling, the
