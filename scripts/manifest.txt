@@ -22,6 +22,7 @@ d76e472b2169100f358240e547a2693378a27c58f24e6d195b8c536f94f4c272  assets/og/home
 9dc3072b7cf168e18347eb9e196a695e74587b8f9332bd0357090aaef1d2bd82  assets/og/skills-are-record-types.jpg
 b6fc0f7729827c25c8d731c9c037cbdfb324e66cc9b54dabbb5fc082b7f915ca  assets/og/start.jpg
 66ba02649afd7cb77c8f107c408312004f9f1fb41f79b4eadd39f1131a0fc490  assets/og/system-0.jpg
+263cc64c479d33a7810b27e0a346adb747e96bd3dbc2cef28807158d4e44e1c2  assets/og/system-1-trial.jpg
 17714e980ec81ffd0cf2699551ed7e31b2171fbbd69e912f04e63267008651fc  assets/og/urzua-0-4-20.jpg
 26ec1265f19e0416031f93e2eb5327ecc7d82240f66358421f17e4bc50a485da  assets/og/why-protected-paths-dont-scale.jpg
 c80933d0c84ff08dc3d7e93720769850259d52bf9b9ff08417420813adf8f298  assets/search.js
@@ -79,6 +80,14 @@ b49b9c0257772add5e9cdea3c12198cd53377a4e07c7bf8adaf28cdcb37c722c  blog/system-0/
 278f95a991765580ebb28b8bbe143f1d2382b75bf1935dc4f1b9222cb8aaa01b  blog/system-0/planes.mobile.jpg
 9d1011094abbc54dec2bf2d9469bc103a843687d9f630f7d5bc51b8531b7849c  blog/system-0/three.jpg
 e68860486b0bab6a2305917c6a0b132c85d48f26e6d22876931b8a6daebfc619  blog/system-0/three.mobile.jpg
+db30d87957d08e32d655c8506807dc9ea79cbdb9cd24acc56a84f094e43c3e1c  blog/system-1-trial/compare.jpg
+9eeb8d53d4a350f70117c3d75655f2c0035b3cbf13d340e46cb6a120cd361056  blog/system-1-trial/compare.mobile.jpg
+8e7731a91ee5fd30b288b675a335cba367a6eab2d051715ddf63cf4a215b91e2  blog/system-1-trial/replay.jpg
+2a7a4e06427da8cd10b155614f435f135d8517e29e8583d2a5bec916a06ff97b  blog/system-1-trial/replay.mobile.jpg
+4bdd05d00b95923029c19958aee0849f59793d4e1663bae688cadb19f3b0b76b  blog/system-1-trial/squares.jpg
+974407f37adfe09116270b0b811ea2c55e063a6e9bd9b7bb23b8f5363ecf263e  blog/system-1-trial/squares.mobile.jpg
+f9e5fa374b59baeda961d90cf25907b3dced855f519298457c987ee62a66a029  blog/system-1-trial/sweep.jpg
+cae4f7f628e1db8670e2e5394890ee3223e1d471cc3ac795954160e0c552381e  blog/system-1-trial/sweep.mobile.jpg
 a838f86307cf04a53f1acb2d6e93da01417c3c712cd73979ed150aa1bf2ca7a7  blog/why-protected-paths-dont-scale/apply-flow.jpg
 b57e8b8667ea34056c76fb4b3972234754cc687fcafe4440efc7cfa439b5f135  blog/why-protected-paths-dont-scale/apply-flow.mobile.jpg
 46e4e7d801be518425aba6a8c19a33080dd15f5a96bcd0a62ed24f150821bf96  blog/why-protected-paths-dont-scale/fifty-five-interruptions.jpg
