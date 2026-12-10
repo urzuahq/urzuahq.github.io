@@ -98,7 +98,7 @@
   <tr><th>Class</th><th>Paths</th><th>Who approves</th></tr>
   <tr><td>routine</td><td data-label="Paths">Blog posts, the landing page, styles and images</td><td data-label="Who approves">Nobody: green checks and an independent review</td></tr>
   <tr><td>guarded</td><td data-label="Paths">Anything not listed, such as the setup prompt and the docs</td><td data-label="Who approves">Nobody: green checks and an independent review</td></tr>
-  <tr><td>protected</td><td data-label="Paths">CI and deploy, garita's and urzua's configuration, the agent harness and its instructions, the check script, third-party code</td><td data-label="Who approves">The maintainer</td></tr>
+  <tr><td>protected</td><td data-label="Paths">The CI and deploy workflows, the code-owners file, the Makefile, the check script and the list of published pages</td><td data-label="Who approves">The maintainer</td></tr>
 </table></div>
 <p>The same idea shows up in how urzua treats a rule it cannot satisfy yet. It does not turn the rule off. A waiver is a record with a reason and an expiry. The finding still shows up in the output, and it stops blocking only until the date. When the date passes, the finding comes back.</p>
 
