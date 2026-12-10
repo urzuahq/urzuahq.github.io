@@ -40,7 +40,7 @@ Where the terms appear, explain them in one sentence, and never lead a tagline o
 
 The one-sentence version, for any page that uses the terms: "System 0 is the rules every change must pass; System 1 is a fast risk check built on them; System 2 is a person or a deep review, for the changes that need one."
 
-Words to drop from leads and taglines: "neurosymbolic", "governance plane", "control plane", "records" without saying what they are (decisions written down as files in the repository).
+Words to drop from leads and taglines: "neurosymbolic", "governance plane", "control plane", "records" without saying what they are (decisions written down as files in the repository). In the body, "neurosymbolic" and "ontology" may still appear, used lightly: a word or a short aside, never a section built on them (ADR-4).
 
 ## The ecosystem in one picture
 

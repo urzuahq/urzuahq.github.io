@@ -1,6 +1,6 @@
 ---
 Stable-Id: 01M9G5HB0C1ME9HEPNMWEP5QYX
-Status: Proposed
+Status: Accepted
 Date: 2026-12-10
 Author: beauwilliams
 Deciders: beauwilliams
@@ -30,6 +30,7 @@ Option B.
 - Headline: "Routine agent changes pass; risky ones get people." Org line: "Agent changes, held to decisions your team wrote down."
 - urzua is described as decision records plus a policy gate, for any record type. garita: "Risk-based policy control layer for agent-authored change."
 - No headline, lead or opening line is led by System 0/1/2, neurosymbolic, ontology or governance plane. Where the ladder appears, each system is defined in one clause.
+- Technical words such as neurosymbolic and ontology may still appear in the body, used lightly: a word or a short aside where it helps, never a section built on them. The maintainer, accepting this record on 2026-12-10: "We can still have words like neurosymbolic and ontology, but just very light."
 - ADR-2's wording rules on claims still hold: never "formal" next to urzua, never claim urzua checks that evidence is right, never call the configuration OWL, SHACL or RDF.
 
 If accepted, this record replaces ADR-2's positioning and copy decisions; whether ADR-2 is marked superseded is the maintainer's call.
@@ -45,3 +46,4 @@ If accepted, this record replaces ADR-2's positioning and copy decisions; whethe
 > | Date | Change | Class |
 > |---|---|---|
 > | 2026-12-10 | Initial record. | **structural** |
+> | 2026-12-10 | Accepted by the maintainer in conversation ("I agree with the adr4 … and I accept it"), with one addition: technical words such as neurosymbolic and ontology may appear lightly in the body. Status moved from Proposed to Accepted by an agent through the shell. | **structural** |
