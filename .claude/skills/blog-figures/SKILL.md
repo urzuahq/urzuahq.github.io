@@ -1,0 +1,142 @@
+---
+name: blog-figures
+description: Plan, draw, wire in and check the hero image and diagrams for a blog post - figures drawn in code (Python and Pillow) from a site theme, with a phone-shaped variant per figure, claim titles, real numbers and one accent colour. Load when a post needs images, diagrams, a hero or a figure redrawn.
+---
+
+# Blog figures
+
+Every figure is drawn in code, never with an image model. Code keeps the look exact across a whole
+site, lets you redraw a figure when a fact changes, and makes a phone version from the same
+content. A post gets one hero and, on average, four diagrams.
+
+Fill in once per site (the adopting repo keeps these in `scripts/theme.json` and this list):
+
+| Placeholder | What it is |
+| --- | --- |
+| `<FIGURE_DIR>` | Where a post's images live, served at `/blog/<slug>/` (for example `public/blog/<slug>/`) |
+| `<FONTS_DIR>` | The site's font files (a serif or display face, a sans, a mono) |
+| `<THEME>` | `scripts/theme.json`: ground, ink, muted, rule, box, accent, hero ground |
+| `<POST_DIR>` | Where post sources live (Markdown or HTML) |
+| `<TEST_COMMAND>` | The narrowest check that a post and its images resolve |
+| `<PREVIEW>` | How to run the site locally and expose it for review |
+
+## 1. Decide which figures the post needs
+
+Read the finished draft first; pictures follow the argument, not the other way round.
+
+- **One early figure explains the mechanism** the post argues for: how the thing works, in the
+  reader's terms.
+- **Then one per major section**, where a picture beats a paragraph: the example, the numbers, a
+  before and after, the steps a reader takes, a side-by-side comparison.
+- A short news post may have three; a long guide six. Skip a figure that only restates a sentence.
+
+For each figure, write one line before drawing:
+
+> section · claim title (the accent word marked) · the named things it draws · the data and its
+> source, or "Illustrative" · the one idea the accent marks
+
+If a person reviews the plan, show these lines and one rough sketch first.
+
+## 2. The picture recipe
+
+- **One look from hero to figure.** The theme sets ground, ink, muted ink, box fill and one accent.
+  Never hard-code colours in a figure; read them from `<THEME>`.
+- **A hero is one concrete scene** that is a physical metaphor for the post's one idea. No text, no
+  UI, no faces. The index card usually shows a centred square crop, so keep the key shape inside
+  the middle square.
+- **A figure title is a claim, not a label**, with its key word in the italic accent: "Builds finish in
+  *half the time*", not "Build times". The title states the finding.
+- **Draw the real named things** as cards (the people, services and files the post
+  names), not abstract boxes. A small glyph in a card can carry its meaning.
+- **Use real numbers, to scale.** A figure of real data ends with a mono source line saying where
+  and when it was read. A figure that is not data says "Illustrative" there.
+- **Three type roles:** the display face for the title and card names, the sans for card text, a
+  small uppercase mono for labels, axes and the source line.
+- **One accent per figure**, marking the one idea: the accent word plus the marks of that idea.
+  Everything else is ink and muted ink.
+- **Comparisons sit side by side**, with matching parts in the same order.
+- **Arrows run one way and never cross.** Labels wrap inside fixed boxes; nothing touches an edge.
+- **Every fact in a figure is in the post's text.** A figure never introduces a claim the body
+  does not make, and its alt text says only what the figure shows.
+
+## 3. Build them
+
+`scripts/figure.py` is a small canvas (`C`) over Pillow with the helpers every figure uses:
+`title(text, accent=)`, `card(x, y, w, h, name, rows)`, `label(...)`, `arrow(points)`,
+`source(text)`, `wrap(...)` and `save(path)`. It reads `<THEME>` and `<FONTS_DIR>`.
+`scripts/example_figures.py` shows a flow and a comparison, each in a wide and a phone layout.
+
+- **Draw at 2x and scale down** (`resize(..., LANCZOS)`): clean edges and crisp type.
+- **Sizes:** wide figures 1600x1000 (or a taller 1600x1400 for dense ones); phone variants
+  1080x1350 (4:5); heroes 2400x1050.
+- **Save as JPEG at quality 85** for figures with texture or grain (a few hundred KB each); PNG only
+  for flat, small images. Keep each under about 500 KB.
+- **One function per figure**, kept in the repo next to the others, so anyone can redraw it when a
+  fact changes. The wide and phone functions share their content (text, numbers) so the two cannot
+  drift.
+- Run scripts with an isolated interpreter (`python3 -I`). If the machine has no Pillow, make a
+  throwaway virtual environment outside the repo and delete it after.
+
+### Phone versions
+
+A wide figure shown on a 390px phone is about 0.22 screen pixels per image pixel, so its text gets
+small. Give every inline figure a phone-shaped sibling, `<name>.mobile.<ext>` next to `<name>.<ext>`,
+drawn for the phone rather than shrunk:
+
+- stack side-by-side cards vertically, run flows top to bottom, wrap the title onto two or three
+  lines;
+- keep every fact the wide version shows;
+- at 1080px wide: title about 84px, body 40 to 42px, mono labels at least 33px.
+
+The page then serves the phone file on narrow screens and the wide one elsewhere, with a
+`<picture>` element:
+
+```html
+<picture>
+  <source media="(max-width: 640px)" srcset="/blog/<slug>/<name>.mobile.jpg">
+  <img src="/blog/<slug>/<name>.jpg" alt="..." loading="lazy" decoding="async">
+</picture>
+```
+
+If the site renders Markdown, do this in the image renderer: when `<name>.mobile.<ext>` exists next
+to the image, wrap it in `<picture>`; otherwise render the plain image fitted to the column width,
+with tap to open full size. Then a post never needs to change to gain a phone version.
+
+### Light and dark
+
+Pick one: either each figure is drawn on its own ground (a paper or tinted card that reads on both
+a light and a dark page; simplest, and what the examples do), or you draw two variants and switch
+with `<source media="(prefers-color-scheme: dark)">`. Two variants double the drawing; only do it
+when the site's dark page makes the light figure glare.
+
+## 4. Readable on a phone
+
+Minimums at publish size, wide figure (1600px shown about 358px wide on a phone):
+
+- headline 68px or more; labels and body text 48px or more; mono captions and numbers 33px or
+  more (44px where they serve as labels);
+- small print that cannot meet this moves into the post text, or the figure becomes the taller
+  variant, or splits in two.
+
+`C.save` warns on stderr when text falls below the minimum for the canvas size.
+
+## 5. Wire them into the post
+
+- Inline as `![alt](/blog/<slug>/<name>.jpg)` (or the site's figure markup). The phone variant needs
+  no markup if the renderer picks it up.
+- **Alt text describes what the figure shows**, step by step for a flow ("A change is pushed.
+  Checks run on it. A reviewer approves it and it merges."). Not "diagram of X".
+- Place each figure right after the paragraph that sets it up, never before its explanation.
+- The hero goes in the post's front matter or header, with its own alt text.
+
+## 6. Check them
+
+1. Open every PNG or JPEG you made and look at it: text inside its frame, nothing overlapping or
+   cut off, arrows not crossing, the one accent where it should be.
+2. Open each phone variant at its real size and read every label without zooming.
+3. For the hero, crop the centre square and check the key shape is inside it.
+4. Run `scripts/check_images.py <FIGURE_DIR>/<slug>`: every inline figure has a phone sibling, the
+   sizes are right, nothing is over the size budget.
+5. Run `<TEST_COMMAND>` so every image path in the post resolves.
+6. Look at the post on a phone-width preview (`<PREVIEW>`) and on desktop before handing it over.
+   Check every preview link answers before you send it.
