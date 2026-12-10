@@ -34,6 +34,12 @@
 
 <h2>The rule</h2>
 <p>These files are protected in every repository: urzua's config, garita's config, CODEOWNERS, the orchestration config, and the agent files generated from them. An agent that needs to change one does not write it. It prepares the patch and stops. The maintainer applies the patch from an Apply card in the orchestration tool, then approves the pull request that carries it.</p>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="apply-flow.mobile.jpg">
+<img src="apply-flow.jpg" width="1600" height="1000" alt="Three steps, left to right. Step 1, the agent prepares the patch and stops. Step 2, on an Apply card, the maintainer applies the patch. Step 3, the maintainer approves the pull request. The title reads: every protected change waits for one person." loading="lazy" decoding="async">
+</picture>
+</figure>
 <p>The point is simple. An agent should not widen its own permissions unseen, so a person looks at every such change.</p>
 
 <h2>What 12 days looked like</h2>
@@ -52,12 +58,30 @@
 <p>24 of the 55 were one policy rolled out to repository after repository. Four patterns cover almost all of them.</p>
 <p><b>Rework and duplicates.</b> At least 3 pairs of cards where the second repeated or redid the first. A card filed before a policy settled had to be filed again after it.</p>
 <p><b>One policy, every repository.</b> The same change landed once per repository. Resizing the protected paths took 9 cards. Adding a roadmap relation took 5. A review gate took 7, including a redo after the policy changed. Guarded auto-merge took 3.</p>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="one-policy-every-repository.mobile.jpg">
+<img src="one-policy-every-repository.jpg" width="1600" height="1000" alt="A bar chart of the 24 cards that were one policy rolled out to repository after repository. Resizing the protected paths took 9 cards, a review gate with a redo took 7, adding a roadmap relation took 5, and guarded auto-merge took 3." loading="lazy" decoding="async">
+</picture>
+</figure>
 <p><b>Switching on a feature through config.</b> An Accept button and the record types behind it: 7 cards.</p>
 <p><b>Regenerated agent files.</b> A hook or a command changed, and the files generated from it had to follow. One such change took 2 cards.</p>
 <p>The cost was not waiting. Half the cards were applied within about 12 minutes of being filed, and three in four within 1.7 hours. The cost was 55 interruptions of one person, each one a stop to read a patch, apply it, and usually approve the pull request that carried it. None of it was hard. There was a lot of it, from seven repositories at once, and it could only go to one person. The check was not the slow part. The person was.</p>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="fifty-five-interruptions.mobile.jpg">
+<img src="fifty-five-interruptions.jpg" width="1600" height="1400" alt="55 blue squares, one for each Apply card, all handled by one person, each one a patch to read, apply and usually approve as a pull request. Below, two bars on a scale of 0 to 2 hours: half of the cards were applied within about 12 minutes, and three in four within 1.7 hours." loading="lazy" decoding="async">
+</picture>
+</figure>
 
 <h2>Why these files stay sensitive</h2>
 <p>They steer agents. A config change can switch a check off, widen who may merge, or change what an agent is told to do. When an agent edits one of these, it is changing the rules it is held to. That is the gate changing itself.</p>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="gate-changes-itself.mobile.jpg">
+<img src="gate-changes-itself.jpg" width="1600" height="1400" alt="An agent edits a protected file. The change can switch a check off, widen who may merge, or change what an agent is told. That changes the rules the agent is held to, and an arrow leads back to the agent: the gate changing itself." loading="lazy" decoding="async">
+</picture>
+</figure>
 <p>This is why garita puts <code>.garita</code> and the CI workflow files in the highest risk class by construction, whatever a repository's own rules say. Its <a href="https://github.com/urzuahq/garita/blob/main/docs/rfc/RFC-3-systems-and-risk-classes.md">RFC-3</a> gives the reason: a change to either can change the gate. The twelve days did not weaken that reasoning. It showed what the rule costs when nothing sits between "an agent made a change" and "a person looked at it".</p>
 
 <p>Protecting these files is right. Making one person approve every change to them is not going to scale as agents do more. The follow-up is what we are trying instead.</p>

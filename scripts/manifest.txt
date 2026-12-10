@@ -21,5 +21,13 @@ e2624d4f66cc5f171cd460896b106630f7666a1e638b42dd9ddefd0ca7758683  assets/vendor/
 bc71428fec2670d59cda5ad3359615c91892f914f526cf6bfe316fc2ad55aff2  assets/vendor/prism/prism-toml.min.js
 719c8e8b8c344dc9de510c729f65ba840b1502a0a8e7e25e2ad19ee715f65c02  assets/vendor/prism/prism-yaml.min.js
 f5672024908bb2b2dc6f8896c56603d604d005aab34fe16cd90b87fc7497f767  assets/vendor/prism/version
+9f053d4ffb43df75fa180448b678ffcd91056efc7b3a19d2a3c30dc1ce96d5f1  blog/why-protected-paths-dont-scale/apply-flow.jpg
+c100758c3abdb8852da769dc86368574e536e6d02121d8e5fa8b828d21271abe  blog/why-protected-paths-dont-scale/apply-flow.mobile.jpg
+7f324770b10f83e72c34fa80f6bf2ef5a759c4ead53145c7659089443b64bfec  blog/why-protected-paths-dont-scale/fifty-five-interruptions.jpg
+8ef44c6d88579578db504f93e93249ac3b6d774b9c998ed2c9050024652e0b3c  blog/why-protected-paths-dont-scale/fifty-five-interruptions.mobile.jpg
+0b1bd6ac665c3e01a859e3862ecb153f690e96543ae674591c436d8f7d572c7e  blog/why-protected-paths-dont-scale/gate-changes-itself.jpg
+80a35be5ceaf89ed4fa5aa5f8c74b4fe065ee62550a63f3c6bd2cbd0ee0d7794  blog/why-protected-paths-dont-scale/gate-changes-itself.mobile.jpg
+95ca3a8fb72006ad682929bf9bc6ad261c93c7fe123f5e729ca903c96da75a35  blog/why-protected-paths-dont-scale/one-policy-every-repository.jpg
+369c16888a74de47e4172d07e16d0bab0bf41fd70306df269bd947af72e0bdf7  blog/why-protected-paths-dont-scale/one-policy-every-repository.mobile.jpg
 f7769a5d596390e22e68ed42f511fbf8c71e1a422041426fd44480b026c982fd  docs/search-index.js
 a4fc39137351e12cdad7d28f8ec43f1ede0b8cdcde44aa338e117734bca8f268  start/start.md
