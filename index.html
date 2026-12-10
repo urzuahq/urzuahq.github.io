@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>urzuahq: routine agent changes pass, risky ones get people</title>
-<meta name="description" content="Agent changes, held to decisions your team wrote down. Routine changes merge on green checks; risky ones go to people.">
+<meta name="description" content="Agent changes, held to decisions your team wrote down. Routine changes can merge on green checks; risky ones go to people.">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,7 +21,7 @@
 <div class="kicker">urzuahq</div>
 <h1>Routine agent changes pass; risky ones get people.</h1>
 <p class="lead"><b>Verification is the new bottleneck.</b></p>
-<p>Agents open more pull requests than your people can read. urzuahq decides how much review each change needs, so routine changes merge on green checks and risky ones go to people. It holds every change to the decisions your team wrote down, and keeps a record of what was checked and what was let through without a person.</p>
+<p>Agents open more pull requests than your people can read. urzuahq decides how much review each change needs, so routine changes can merge on green checks while risky ones go to people. It holds every change to the decisions your team wrote down, and keeps a record of what was checked and what was let through without a person.</p>
 <p>A <b>routine</b> change is one in the lowest risk class: it merges on green checks, with no person. A <b>risk class</b> is a level of risk you declare for parts of the repository, with how much review a change there needs.</p>
 <p>Our mission is to make agent work something you can rely on without reading all of it.</p>
 <div class="actions">
@@ -41,7 +41,7 @@
 <div class="tbl"><table>
 <tr><th>Project</th><th>What it does for you</th></tr>
 <tr><td><b><a href="https://github.com/urzuahq/podio">podio</a></b></td><td data-label="What it does for you">Runs your agents and puts every decision that needs you on one page.</td></tr>
-<tr><td><b><a href="https://github.com/urzuahq/garita">garita</a></b></td><td data-label="What it does for you">Decides how much review each change needs, so people only review what is risky. It is the answer to the review bottleneck.</td></tr>
+<tr><td><b><a href="https://github.com/urzuahq/garita">garita</a></b></td><td data-label="What it does for you">Decides how much review each change needs, so people only review what is risky.</td></tr>
 <tr><td><b><a href="https://github.com/urzuahq/urzua">urzua</a></b></td><td data-label="What it does for you">Keeps your decisions and their evidence as files in the repository, and fails a change that lacks what your rules require.</td></tr>
 </table></div>
 <p>A decision counts as <b>accepted</b> when the person your configuration names as its decider has set its status. <b>Evidence</b> is the test, file or link a record names to show the work is done. urzua checks that it exists and is linked, not that it is right.</p>
@@ -52,7 +52,7 @@
 <h2>Projects</h2>
 <div class="projects">
 <article class="project"><div class="head"><img src="assets/mark.svg" alt="" width="42" height="28"><h3><a href="https://github.com/urzuahq/urzua">urzua</a></h3></div>
-<p>urzua is an ADR tool and a policy gate in one, but general-purpose. You define your record types (decisions, specs, incidents, a backlog) as files in your repo. urzua validates them, and fails a pull request when a decision or evidence your rules require is missing. It runs as a CLI, a git hook and a CI check, and returns JSON an agent can act on.</p>
+<p>Decision records plus a policy gate, for any record type. You define your record types (decisions, specs, incidents, a backlog) as files in your repo. urzua validates them, and fails a pull request when a decision or evidence your rules require is missing. It runs as a CLI, a git hook and a CI check, and returns JSON an agent can act on.</p>
 <div class="state-line"><b>State</b>Released, before 1.0</div></article>
 <article class="project"><div class="head"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/garita/mark-dark.svg"><img src="assets/garita/mark-light.svg" alt="" width="28" height="28"></picture><h3><a href="https://github.com/urzuahq/garita">garita</a></h3></div>
 <p>Risk-based policy control layer for agent-authored change.</p>
