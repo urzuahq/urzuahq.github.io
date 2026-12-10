@@ -21,21 +21,11 @@ Reader agents playing a CTO, a platform engineer, a security lead and a skeptica
 - urzua's description makes three claims and ends on a hedge. Readers compared it to an ADR tool plus a policy gate and could not see the difference.
 - "Without losing control" needs a measured miss rate, a named owner of the threshold, and a log of skipped reviews.
 
-## Framing: choose one
+## Framing: plain words (decided)
 
-The maintainer is open to dropping the System 0/1/2 framing. Three options, each written out:
+The maintainer, 2026-12-10: "Let's go with plain words [in] taglines and readme openings."
 
-| | a) System 0/1/2 up front | b) Plain words, terms kept for the precise places | c) Decide once, review what matters |
-|---|---|---|---|
-| **Idea** | Lead with the ladder, explained by the biology framing below. | Public copy says "check, score, review". System 0/1/2 stay as the precise terms in garita's RFC-3 and in one explainer post, where the ladder below explains them. | One promise: you decide once, agents are held to it, and people review only what needs them. No numbered systems anywhere public. |
-| **Org** | System 0 for coding agents: the rules every agent change must pass, so people review only what needs them. | Agent changes must match decisions you wrote down. | Decide once. Agents are held to it. People review what matters. |
-| **urzua** | System 0 for coding agents: fails agent pull requests that lack the decision and evidence your rules require. | Fails agent pull requests that lack the decision and evidence your rules require. | Holds every agent change to the decisions you made once. |
-| **garita** | Risk-based policy control layer for agent-authored change. Lead: System 1 on top of System 0: a fast risk check that sends each pull request through, or to a person. | Risk-based policy control layer for agent-authored change. Lead: garita scores each pull request by risk and requires the matching review before it merges: low-risk changes go through on green checks, risky ones wait for a person. | Risk-based policy control layer for agent-authored change. Lead: sends each agent change down the lane its risk calls for: straight through on green checks, or to a person. |
-| **Cost** | Every reader meets a new term before their problem. "System 1" reads as the bias-prone fast mode of human thinking. | The site headline and profile heading change; the System 0 essay becomes the explainer instead of the front door. | Drops a framing the published essay and post 3's title already use; a new slogan to establish. |
-
-**Recommendation: b.** A new concept lands after the reader's problem, not before it, and the reader tests showed the problem is what they came for. "System 1" already means the human fast mode to most readers, which makes "auto-approve on System 1" sound like the failure. b keeps the framing where it is precise and earns its place (garita's RFC-3, the System 0 essay, post 3) and costs only the headline. c is a clean slogan, but it throws away a framing the essay and post 3 are built on, for no gain over b.
-
-The rest of this brief is written for b.
+Every public tagline and README lead uses plain words: check, score, review. System 0, 1 and 2 stay as the precise terms in garita's RFC-3 and in one explainer post, where the ladder below explains them. The reader meets their problem first; the concept comes after, for those who want it.
 
 ### The ladder, for the explainer and RFC-3
 
@@ -59,7 +49,7 @@ Words to drop from leads and taglines: "neurosymbolic", "governance plane", "con
 | **garita** | Risk-based policy control layer for agent-authored change. (chosen) | garita sorts each pull request by risk and requires the matching review before it merges: low-risk changes go through on green checks, risky ones wait for a person. You declare the classes; it reports which class a change fell into and why. |
 | **podio** | Run a team of agents and decide their work from one page, with a receipt for every check. | Keep the current lead: "Agents do the work. A person decides, on one page, with a receipt for every check." It already leads with the outcome. |
 
-Why urzua is not an ADR tool plus a policy gate, for the README body: an ADR tool stores decisions and checks nothing; a policy gate checks a change against rules but knows no decisions. urzua reads both, so a rule can say "this change needs an accepted decision and a test that exists", and the rules are configuration, not code.
+What urzua is, for the README body. The maintainer, 2026-12-10: "It is an ADR tool plus a policy gate, but it's more general purpose." So say it plainly: urzua is a decision log and a policy gate in one. The decisions are files in your repository, and the gate fails a pull request against them. It is more general than either: any record with a lifecycle (decisions, specs, a backlog, bugs) can be declared in configuration, and the rules that gate a merge are configuration too, not code.
 
 ## What changes where
 
@@ -73,7 +63,7 @@ Why urzua is not an ADR tool plus a policy gate, for the README body: an ADR too
 | garita README and description | The garita lead above under the chosen tagline. | garita |
 | podio description | The podio line above. | podio |
 | Posts | Published posts stay as they are, including the System 0 essay. | none |
-| Post 3 draft (site#50) | Keep its title; under b it is one of the places the terms are explained, through the ladder. Open with the outcome and three commitments: the miss rate is published, a named person owns the threshold, and every review the model skipped is logged. | brand |
+| Post 3 draft (site#50) | Keep its title. It is the explainer post where the terms live, explained through the ladder. Open with the outcome and three commitments: the miss rate is published, a named person owns the threshold, and every review the model skipped is logged. | brand |
 
 ## Open questions for the maintainer
 
