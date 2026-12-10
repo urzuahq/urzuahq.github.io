@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>urzuahq: System 0 for coding agents</title>
-<meta name="description" content="urzuahq builds System 0 for coding agents: records people decide in, and deterministic checks that hold agent work to them.">
+<title>urzuahq: routine agent changes pass, risky ones get people</title>
+<meta name="description" content="Agent changes, held to decisions your team wrote down. Routine changes merge on green checks; risky ones go to people.">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,10 +19,10 @@
 </div></header>
 <main class="wrap wide">
 <div class="kicker">urzuahq</div>
-<h1>System 0 for coding agents</h1>
+<h1>Routine agent changes pass; risky ones get people.</h1>
 <p class="lead"><b>Verification is the new bottleneck.</b></p>
-<p>Agents now write the code, the decisions behind it, and the message saying it is finished. Each of those is a claim, and nothing makes a claim true. Writing got fast; reading did not. People cannot read everything agents produce, so how far agent work scales depends on how fast its claims can be checked. Only checks a machine can run are fast enough.</p>
-<p>The models that write are probabilistic, so the check has to be something else: rules you wrote down, run by a machine, with the same answer every time. That pairing has a name, neurosymbolic: a neural model proposes, and a symbolic engine bound by rules checks. urzua is the symbolic part for software work.</p>
+<p>Agents open more pull requests than your people can read. urzuahq decides how much review each change needs, so routine changes merge on green checks and risky ones go to people. It holds every change to the decisions your team wrote down, and keeps a record of what was checked and what was let through without a person.</p>
+<p>A <b>routine</b> change is one in the lowest risk class: it merges on green checks, with no person. A <b>risk class</b> is a level of risk you declare for parts of the repository, with how much review a change there needs.</p>
 <p>Our mission is to make agent work something you can rely on without reading all of it.</p>
 <div class="actions">
 <a class="btn primary" href="blog/">read the essay</a>
@@ -36,45 +36,33 @@
 <p class="fine">Names are trademarks of their respective owners; no endorsement implied.</p>
 </div>
 
-<h2>Records and checks</h2>
-<p>People decide in records. A record says what was decided, who accepted it and what counts as evidence. Checks then hold the code to it.</p>
+<h2>How the tools fit</h2>
+<p>An agent opens a pull request. garita works out how much review it needs and runs the checks, urzua among them. A routine change merges on green checks. A risky one waits for a person to approve it, on podio's page. GitHub's branch protection and CODEOWNERS still enforce the approval.</p>
 <div class="tbl"><table>
-<tr><th></th><th>What it is</th><th>Project</th></tr>
-<tr><td><b>Governance plane</b></td><td data-label="What it is">The records and their engine. People decide here: they read records and accept them. The configuration is an ontology in <a href="blog/system-0/#ontology">one specific sense</a>: an explicit specification of what the records are, how they relate, what counts as evidence and who may decide. It is not OWL, SHACL or RDF.</td><td data-label="Project"><a href="https://github.com/urzuahq/urzua">urzua</a></td></tr>
-<tr><td><b>Control plane</b></td><td data-label="What it is">Will enforce what the records and the risk classes say on every change. It is where the checks' results become one verdict. A first release is out; enforcing records and risk classes is not built yet.</td><td data-label="Project"><a href="https://github.com/urzuahq/garita">garita</a></td></tr>
-<tr><td><b>Systems 0, 1 and 2</b></td><td data-label="What it is">The checks the control plane runs.</td><td data-label="Project">See below</td></tr>
+<tr><th>Project</th><th>What it does for you</th></tr>
+<tr><td><b><a href="https://github.com/urzuahq/podio">podio</a></b></td><td data-label="What it does for you">Runs your agents and puts every decision that needs you on one page.</td></tr>
+<tr><td><b><a href="https://github.com/urzuahq/garita">garita</a></b></td><td data-label="What it does for you">Decides how much review each change needs, so people only review what is risky. It is the answer to the review bottleneck.</td></tr>
+<tr><td><b><a href="https://github.com/urzuahq/urzua">urzua</a></b></td><td data-label="What it does for you">Keeps your decisions and their evidence as files in the repository, and fails a change that lacks what your rules require.</td></tr>
 </table></div>
+<p>A decision counts as <b>accepted</b> when the person your configuration names as its decider has set its status. <b>Evidence</b> is the test, file or link a record names to show the work is done. urzua checks that it exists and is linked, not that it is right.</p>
 
-<h2>Three systems</h2>
-<p>Agents are usually described with two kinds of thinking: System 1, the fast guess, and System 2, the slow reasoning. Checking their work needs a third kind underneath both, one that does no guessing at all. We call it System 0.</p>
-<p>Take the claim an agent makes most often: "this is done, and here is the test."</p>
-<figure class="fig">
-<figcaption>Time to an answer, log scale</figcaption>
-<div class="lane fast"><div><span class="q">System 0</span> <span class="who">· milliseconds</span></div><div class="cells" aria-hidden="true"><span>███████</span><span>░░░░░░░░░░░░░░░░░░░░░</span></div></div>
-<div class="lane mid"><div><span class="q">System 1</span> <span class="who">· about a second</span></div><div class="cells" aria-hidden="true"><span>█████████████████</span><span>░░░░░░░░░░░</span></div></div>
-<div class="lane slow"><div><span class="q">System 2</span> <span class="who">· seconds to minutes</span></div><div class="cells" aria-hidden="true"><span>█████████████████████████</span><span>░░░</span></div></div>
-<div class="ticks"><span class="t0">1 ms</span><span class="t60">1 s</span><span class="t100">100 s</span></div>
-</figure>
-<div class="tbl"><table>
-<tr><th>System</th><th>Kind</th><th>Question</th><th>Answered by</th><th>Time</th></tr>
-<tr><td><i class="fast"></i><b>System 0</b></td><td data-label="Kind">Symbolic: rules, no weights</td><td data-label="Question">Does the test exist, and is it linked properly?</td><td data-label="Answered by">Fast deterministic compute: <a href="https://github.com/urzuahq/urzua">urzua</a>, alongside linters, type checkers and build tools</td><td data-label="Time" class="n">milliseconds</td></tr>
-<tr><td><i class="mid"></i><b>System 1</b></td><td data-label="Kind">Probabilistic</td><td data-label="Question">Is this the right test? Does it test what the task says?</td><td data-label="Answered by">Tools built on decision models. <a href="https://github.com/urzuahq/decision-agent-kit">decision-agent-kit</a> is the kit for building them, and does not have this check yet</td><td data-label="Time" class="n">about a second</td></tr>
-<tr><td><i class="slow"></i><b>System 2</b></td><td data-label="Kind">Probabilistic</td><td data-label="Question">What does this test actually do?</td><td data-label="Answered by">LLM inference</td><td data-label="Time" class="n">seconds to minutes</td></tr>
-</table></div>
-<p>Ask in that order. Each system hands the next only what it could not settle. System 0 goes first because it decides by rules you wrote down, so its answer is the same on every run. Systems 1 and 2 decide by probability.</p>
-<p>Today urzua checks that the evidence a record names exists and is linked. It does not check that it is the right evidence. That is a System 1 question, and no tool here answers it yet.</p>
-<p class="fine">System 1 and System 2 are the familiar names for fast and slow thinking. System 0 is ours, numbered by cost and by the order you ask. <a href="blog/system-0/#neurosymbolic">Where this sits in neurosymbolic AI</a>.</p>
+<h2>Checks come in three kinds</h2>
+<p>System 0 is the rules every change must pass, checked by a machine with the same answer every time. System 1 is a fast risk check built on them. System 2 is a person or a deep review, for the changes that need one. <a href="blog/system-0/">Read the System 0 essay</a> for the full idea.</p>
 
 <h2>Projects</h2>
 <div class="projects">
 <article class="project"><div class="head"><img src="assets/mark.svg" alt="" width="42" height="28"><h3><a href="https://github.com/urzuahq/urzua">urzua</a></h3></div>
-<p>The governance engine for coding agents: decisions, who accepted them and their evidence are records in your repository, checked against the rules you declared, with the same answer for the same records. It checks that a change's evidence exists and is linked, not that the code is right. It is also a System 0 tool.</p>
+<p>urzua is an ADR tool and a policy gate in one, but general-purpose. You define your record types (decisions, specs, incidents, a backlog) as files in your repo. urzua validates them, and fails a pull request when a decision or evidence your rules require is missing. It runs as a CLI, a git hook and a CI check, and returns JSON an agent can act on.</p>
 <div class="state-line"><b>State</b>Released, before 1.0</div></article>
 <article class="project"><div class="head"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/garita/mark-dark.svg"><img src="assets/garita/mark-light.svg" alt="" width="28" height="28"></picture><h3><a href="https://github.com/urzuahq/garita">garita</a></h3></div>
-<p>Risk-based policy control layer for agent-authored change. It runs the checks a change must pass for its declared risk, within a budget, and returns one verdict to agents, git hooks and CI. urzua is planned as its first native tool.</p>
-<div class="state-line"><b>State</b>First release <code>v0.1.1</code>; RFCs in draft</div></article>
+<p>Risk-based policy control layer for agent-authored change.</p>
+<p>garita decides how much review each change needs, from the paths it touches. Every change runs its checks; routine changes merge on green checks, risky ones need a person's approval. garita's own policy and your CI config always fall in the highest class you declare. Next, being tested: a risk score that lets routine agent changes through, with its misses published.</p>
+<div class="state-line"><b>State</b>Release <code>v0.5.0</code></div></article>
+<article class="project"><div class="head"><h3><a href="https://github.com/urzuahq/podio">podio</a></h3></div>
+<p>Agents do the work. A person decides, on one page, with a receipt for every check.</p>
+<div class="state-line none"><b>State</b>In development. No release yet</div></article>
 <article class="project"><div class="head"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/decision-agent-kit/mark-dark.svg"><img src="assets/decision-agent-kit/mark-light.svg" alt="" width="28" height="28"></picture><h3><a href="https://github.com/urzuahq/decision-agent-kit">decision-agent-kit</a></h3></div>
-<p>A System 1 tool: lets a coding agent's harness ask a decision model about the session, starting with whether a turn is really done.</p>
+<p>Lets a coding agent's harness ask a decision model about the session, starting with whether a turn is really done.</p>
 <div class="state-line none"><b>State</b>Works in Claude Code and Codex with SubQ Snap, in shadow mode by default. No release yet</div></article>
 <article class="project"><div class="head"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/agent-cli-kit/mark-dark.svg"><img src="assets/agent-cli-kit/mark-light.svg" alt="" width="28" height="28"></picture><h3><a href="https://github.com/urzuahq/agent-cli-kit">agent-cli-kit</a></h3></div>
 <p>The output contract for the urzuahq tools: JSON Schemas for what a command prints and returns, so an agent or garita can read any tool without a parser for each.</p>
@@ -90,7 +78,7 @@
 </ul>
 
 <div class="cta">
-<p>Start with System 0.</p>
+<p>Start with the essay.</p>
 <p><a href="blog/">Read the essay</a> · <a href="start/">Set a repository up</a></p>
 </div>
 </main>
