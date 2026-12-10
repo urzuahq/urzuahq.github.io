@@ -35,7 +35,7 @@ JetBrains Mono is wider than a proportional sans, so cards need about 15% more w
 
 Pillow is not in the site's pinned requirements: run the scripts from a throwaway virtual environment outside the repo.
 
-The site forbids root-absolute URLs, inline styles and short HTML comments, so a figure in a post is written with relative paths and the site's `figure.shot` class:
+`make ci` fails a root-absolute URL, and the Content-Security-Policy blocks inline styles, so a figure in a post is written with relative paths and the site's `figure.shot` class. `.jpg` and `.png` files are published only when `scripts/check.sh` admits them (PR #57) and `make manifest` lists them:
 
 ```html
 <figure class="shot">
@@ -117,7 +117,7 @@ drawn for the phone rather than shrunk:
 - at 1080px wide: title about 84px, body 40 to 42px, mono labels at least 33px.
 
 The page then serves the phone file on narrow screens and the wide one elsewhere, with a
-`<picture>` element:
+`<picture>` element (on this site, use the relative-path markup in "This site" above):
 
 ```html
 <picture>
