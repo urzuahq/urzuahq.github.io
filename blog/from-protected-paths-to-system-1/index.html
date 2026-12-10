@@ -36,7 +36,7 @@
 <p>garita's <a href="https://github.com/urzuahq/garita/blob/main/docs/rfc/RFC-3-systems-and-risk-classes.md">RFC-3</a> names three systems, by the kind of compute that answers. <a href="../system-0/">System 0</a> is fast deterministic checks: urzua, linters, tests. System 1 is a decision model. System 2 is LLM inference. A repository's risk classes say how far up the systems a change must go. So far a protected change has skipped all of that and gone straight to a person.</p>
 <figure class="shot">
 <picture>
-<source media="(max-width: 640px)" srcset="systems.mobile.jpg">
+<source media="(max-width: 640px)" srcset="systems.mobile.jpg" width="1080" height="1350">
 <img src="systems.jpg" width="1600" height="1400" alt="Three boxes stacked, with arrows pointing up from one to the next. At the bottom, System 0: fast deterministic checks (urzua, linters, tests). Above it, System 1: a decision model that scores each change. At the top, System 2: LLM inference. The title says risk classes set how far up a change goes." loading="lazy" decoding="async">
 </picture>
 </figure>
@@ -50,7 +50,7 @@
 </ul>
 <figure class="shot">
 <picture>
-<source media="(max-width: 640px)" srcset="reverts.mobile.jpg">
+<source media="(max-width: 640px)" srcset="reverts.mobile.jpg" width="1080" height="1350">
 <img src="reverts.jpg" width="1600" height="1000" alt="Two bars of reverts per 1,000 changes: 4.9 in June and 1.6 in October, drawn to scale, the October bar in blue. A box beside them says that the changes merged each month grew more than sevenfold over the same period." loading="lazy" decoding="async">
 </picture>
 </figure>
@@ -61,7 +61,7 @@
 <p>The idea is that a System 1 model scores each protected diff. A low-risk one goes through without the person. The rest still wait for them. We are spiking that in garita now, to see whether it holds up.</p>
 <figure class="shot">
 <picture>
-<source media="(max-width: 640px)" srcset="flow.mobile.jpg">
+<source media="(max-width: 640px)" srcset="flow.mobile.jpg" width="1080" height="1350">
 <img src="flow.jpg" width="1600" height="1000" alt="A box for the System 1 decision model, which scores each protected diff. Two arrows lead from it. A blue one goes to the low-risk outcome, which goes through without the person. A black one goes to the rest, which still waits for the person." loading="lazy" decoding="async">
 </picture>
 </figure>
@@ -74,7 +74,7 @@
 </ul>
 <figure class="shot">
 <picture>
-<source media="(max-width: 640px)" srcset="conditions.mobile.jpg">
+<source media="(max-width: 640px)" srcset="conditions.mobile.jpg" width="1080" height="1350">
 <img src="conditions.jpg" width="1600" height="1400" alt="Three boxes, one per condition. It never decides the gate: a change to garita's own configuration or the CI workflows stays with a person, whatever the score. It holds when unsure: a change the model cannot score with confidence waits for the person. It is measured: we count what it let through, what it held back, and how often the person overrode it." loading="lazy" decoding="async">
 </picture>
 </figure>
