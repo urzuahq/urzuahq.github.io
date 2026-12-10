@@ -62,8 +62,12 @@ record_types:
     known_fields:
     - Implements
     - Realized-by
+    - Depends-on
+    - Blocks
     pointer_fields:
     - Implements
+    - Depends-on
+    - Blocks
     narrative_fields: []
     statuses:
       values:
@@ -102,6 +106,17 @@ record_types:
       - {name: Why}
       - {name: Done means}
       exempt_statuses: [WontDo]
+# The org roadmap reads this repository's planned work and its order from these.
+relation_pairs:
+  - name: sequencing
+    forward: "Depends-on"
+    inverse: "Blocks"
+    reciprocity: none
+    cross_type: true
+    acyclic: true
+roadmap:
+  pairs: ["sequencing"]
+  work_types: [milestone]
 embodiment:
   drift: Drift detected
   tiers:
