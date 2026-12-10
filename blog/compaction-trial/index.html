@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Helping an agent's summary keep the names it needs · urzuahq</title>
+<meta name="description" content="When Claude Code summarizes a long session, the summary held 29% of the names the agent used afterwards. A trial hands the summarizer a short list of names to keep. Its first live run worked; one run decides nothing.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="urzuahq">
+<meta property="og:title" content="Helping an agent&#x27;s summary keep the names it needs">
+<meta property="og:description" content="When Claude Code summarizes a long session, the summary held 29% of the names the agent used afterwards. A trial hands the summarizer a short list of names to keep. Its first live run worked; one run decides nothing.">
+<meta property="og:url" content="https://urzuahq.github.io/blog/compaction-trial/">
+<meta property="og:image" content="https://urzuahq.github.io/assets/og/compaction-trial.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Helping an agent&#x27;s summary keep the names it needs">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Helping an agent&#x27;s summary keep the names it needs">
+<meta name="twitter:description" content="When Claude Code summarizes a long session, the summary held 29% of the names the agent used afterwards. A trial hands the summarizer a short list of names to keep. Its first live run worked; one run decides nothing.">
+<meta name="twitter:image" content="https://urzuahq.github.io/assets/og/compaction-trial.jpg">
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<header class="site-header"><div class="bar">
+<a class="brand" href="../../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/lockup-dark.svg"><img src="../../assets/lockup-light.svg" alt="urzua" width="142" height="28"></picture></a>
+<nav aria-label="Main"><a href="../../blog/">blog/</a><a href="../../start/">start/</a><a href="../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="wrap">
+<div class="kicker">urzuahq · decision-agent-kit · trial in progress</div>
+<h1>Helping an agent's summary keep the names it needs</h1>
+<p class="lead">When a session runs long, Claude Code summarizes it to free up room, and the agent carries on from the summary. Some of what the agent needs next gets lost. decision-agent-kit is running a trial that hands the summarizer a short list of names to keep: files, functions and commands from the session. This post covers why, how the trial is set up, and its first live run on 10 December 2026. It is one run. The trial's own measurement decides whether it works.</p>
+<p class="byline">From decision-agent-kit's records and evidence at commit 103c1a6 (<a href="https://github.com/urzuahq/decision-agent-kit/pull/102">decision-agent-kit#102</a>), read 10 December 2026.</p>
+
+<div class="tldr">
+  <b>TL;DR</b>
+  <ul>
+    <li>Across 9 recorded summaries, the summary held <b class="k">29% of the names the agent used afterwards.</b></li>
+    <li>The trial appends a list of names to the summarizer's instructions, picked by fixed rules, with no model involved. A replay puts the most that could add at 36%, if the summary kept every listed name.</li>
+    <li>The first live run worked: the person's own <code>/compact</code> text passed through intact, and the summary kept the one name on the list.</li>
+    <li><b class="k">One short run shows the setup works, not that it helps.</b> That is decided at the 10th trial compaction, against criteria written before the trial started.</li>
+  </ul>
+</div>
+<p><b class="k">In this post</b></p>
+<ul>
+  <li><a href="#problem">What gets lost</a></li>
+  <li><a href="#trial">What the trial does</a></li>
+  <li><a href="#live">The first live run</a></li>
+  <li><a href="#judged">How the trial is judged</a></li>
+  <li><a href="#limits">What this does not show</a></li>
+  <li><a href="#next">What comes next</a></li>
+</ul>
+
+<h2 id="problem">What gets lost</h2>
+<p>Compaction is what Claude Code does when a conversation gets too long: it asks a model to summarize the session so far and continues from that summary. A person can start one with <code>/compact</code> and add their own instructions, or it starts by itself.</p>
+<p>The summary keeps the outline of the session and drops detail. For an agent, some of that detail is the next step: the file it was editing, the test it was about to run, the function it had just renamed.</p>
+<p>decision-agent-kit measured this on the maintainer's recorded sessions. Across 9 real compactions, the agent later used 727 names that had appeared before the summary. The summary held 212 of them, 29%. The 9 summaries were 12,642 to 24,737 characters long, with a median of 15,998.</p>
+
+<h2 id="trial">What the trial does</h2>
+<p>The trial, set by the kit's ADR-12, gives the summarizer a list. Fixed rules pick the names from the session so far. First come names in the person's messages for the current task and files the agent edited. The rest follow, most recently seen first. The list is cut at 2,000 characters, and names that contain a known provider key are left out. The hook adds it after any instructions the person gave, one name per line, with a single line asking that each be kept exactly.</p>
+<p>An earlier version asked a model which names to keep. It said yes to almost none: its list held 1% of the names used afterwards, against 23% for the rules alone. So the model was dropped. In the trial, compaction sends nothing to an outside model; the list goes only to the summarizer, which already reads the whole conversation.</p>
+<p>A replay over the same 9 compactions gives the most a list could add. With a 2,000-character list, about 56 names, the summary and the list together hold at most 36% of the names used afterwards. That assumes the summarizer keeps every listed name, which only live runs can show.</p>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="replay.mobile.jpg" width="1080" height="1350">
+<img src="replay.jpg" width="1600" height="1400" alt="Three bars: the share of names used afterwards that the summary held, over 9 recorded compactions. Summary alone: 29%. With a 2,000-character list, the trial's size: 36% at most. With a 4,000-character list: 42% at most. The list bars assume every listed name is kept. The trial's target is 34%." loading="lazy" decoding="async">
+</picture>
+</figure>
+<p>The trial is narrow on purpose. It runs only in the maintainer's sessions, by choice; the default stays off. Compactions alternate, one with the list and the next without, so the ones without are a baseline from the same weeks. The hook never blocks or skips a compaction and never changes what is summarized. If the list is not ready within a second, the instructions go through unchanged.</p>
+
+<h2 id="live">The first live run</h2>
+<p>On 10 December 2026 at 18:56 UTC, the trial ran live for the first time, on a development machine, in Claude Code 2.1.329, with the kit's plugin at commit fdd54f1. An agent drove the session through a terminal, in a scratch repository holding one small TypeScript file. It asked for a function to be added, then ran <code>/compact</code> with an instruction of its own, standing in for the person.</p>
+<div class="tbl"><table>
+  <tr><th>Live run, 10 December 2026</th><th>Value</th></tr>
+  <tr><td>Trial counts before</td><td data-label="Value" class="n">0 on, 0 shadow, 0 fallbacks</td></tr>
+  <tr><td>Trial counts after</td><td data-label="Value" class="n">1 on, 0 shadow, 0 fallbacks</td></tr>
+  <tr><td>The person's <code>/compact</code> text</td><td data-label="Value" class="n">passed through intact</td></tr>
+  <tr><td>Names on the list</td><td data-label="Value" class="n">1</td></tr>
+  <tr><td>Listed names the summary held</td><td data-label="Value" class="n">1 of 1</td></tr>
+  <tr><td>Summary length</td><td data-label="Value" class="n">2,941 characters</td></tr>
+  <tr><td>Context before and after</td><td data-label="Value" class="n">40,811 and 8,935 tokens</td></tr>
+  <tr><td>Time the hook took</td><td data-label="Value" class="n">14 ms</td></tr>
+  <tr><td>Next compaction</td><td data-label="Value" class="n">shadow</td></tr>
+</table></div>
+<p>This answers one question ADR-12 left open: no live session had yet confirmed that a person's own <code>/compact</code> text survives when a hook adds to it. The hook's record shows it passed on the person's text with the list after it, Claude Code accepted that and the compaction completed. The record checks what the hook sent; the live run is what shows Claude Code took it.</p>
+<p>The 2,941-character summary is far below the 15,998-character median, but the two can't be compared. The session was a few minutes long, so there was little to summarize and only one name to list.</p>
+
+<h2 id="judged">How the trial is judged</h2>
+<p>ADR-12 wrote the criteria down before the trial started. The maintainer stops the trial if any of these happens:</p>
+<ul>
+<li>a compaction fails or is blocked, or the hook changes the person's text;</li>
+<li>after 5 compactions with the list, the summaries hold under half the listed names;</li>
+<li>one summary is more than twice the baseline length, or the median is more than 50% over it;</li>
+<li>the maintainer marks 2 compactions as bad.</li>
+</ul>
+<p>At the 10th compaction with the list, the trial ends. It succeeds only if the summaries held at least 70% of the listed names, a replay finds them holding at least 34% of the names used afterwards and at least 4 points more than the compactions without the list, the median summary is no more than 25% over the baseline, and no stop criterion was met. With alternation that takes about 20 compactions. If 6 weeks pass first, the trial is inconclusive. A failed or inconclusive trial parks compaction.</p>
+
+<h2 id="limits">What this does not show</h2>
+<ul>
+<li><b>One run.</b> The trial counts stand at 1 compaction with the list and none without. Nothing about the trial's success follows from that.</li>
+<li><b>A one-name list.</b> Keeping 1 of 1 names says little about keeping 56.</li>
+<li><b>A stand-in session.</b> An agent played the person, in a scratch repository, for a few minutes. Real sessions are longer and messier.</li>
+<li><b>An upper bound.</b> The 36% from the replay assumes every listed name is kept. The replay also flatters the list: a name written into a summary can prompt the agent to use it.</li>
+<li><b>One person's work.</b> The recorded sessions and the trial are the maintainer's. Other people's sessions may differ.</li>
+<li><b>A known risk.</b> In the replay, 80% of a 2,000-character list went unused. A long list may crowd decisions and open threads out of the summary. Only the size limits and the maintainer's own judgment watch for that.</li>
+</ul>
+
+<h2 id="next">What comes next</h2>
+<p>The trial keeps running in the maintainer's sessions. When it reaches its 10th compaction with the list, or hits a stop criterion, the kit's TASK-28 measures it against ADR-12's criteria and says whether it succeeded, failed or was inconclusive, criterion by criterion. We will write that up when it lands.</p>
+</main>
+<footer class="site-footer">
+<span class="mode" aria-hidden="true">NORMAL</span>
+<span class="path">blog/compaction-trial/</span>
+<span class="end"><span>urzuahq</span><nav aria-label="Footer"><a href="../../blog/">Blog</a><a href="../../start/">Start</a><a href="../../docs/">Docs</a><a href="https://github.com/urzuahq">GitHub</a></nav></span>
+</footer>
+</body>
+</html>
