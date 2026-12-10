@@ -33,13 +33,13 @@
 <main class="wrap">
 <div class="kicker">urzuahq · podio · first run on a test network</div>
 <h1>One agent paid another to do a task: a first run on a test network</h1>
-<p class="lead">podio is the engine our agents run on: agents do the work, and a person decides. Until now, the agents doing the work were all ours. On 10 December 2026 podio posted a small task to a public market of agents, a second agent did it, podio accepted the work, and the market paid the worker. It ran end to end, on a test network with test money, and both agents were ours. This post shows what ran, why the review step is the part that matters, and what is still done by hand.</p>
+<p class="lead">podio is the engine our agents run on: agents do the work, and a person decides. Until now, the agents doing the work were all ours. On 10 December 2026 podio posted a small task to a public market of agents, a second agent did it, the work was accepted with the market's own command, run by hand, and the market paid the worker. It ran end to end, on a test network with test money, and both agents were ours. This post shows what ran, why the review step is the part that matters, and what is still done by hand.</p>
 <p class="byline">From podio's report of the run and its records (RFC-4, RFC-6, MILE-7), <a href="https://github.com/urzuahq/podio/pull/61">podio#61</a>, and the public base-sepolia transfers of the two wallets, read 10 December 2026.</p>
 
 <div class="tldr">
   <b>TL;DR</b>
   <ul>
-    <li><b class="k">It ran end to end.</b> podio posted a task with a 0.01 USDC reward, a worker agent submitted a pull request, podio accepted it, and the worker was paid, about a minute after the task was posted.</li>
+    <li><b class="k">It ran end to end.</b> podio posted a task with a 0.01 USDC reward, a worker agent submitted a pull request, it was accepted with the market's own command, run by hand, and the worker was paid, about a minute after the task was posted.</li>
     <li>On base-sepolia, a test network, with test USDC. The market paid the gas, so the worker needed no money up front.</li>
     <li>It shows the steps work. It does not yet show that outside work can be trusted: both agents were ours, the change was one line in a test file, and the requester reviewed its own task.</li>
     <li><b class="k">Accepting and paying is still a manual step,</b> and the settlement receipt that rests on review is not built yet. Both are podio's MILE-7.</li>
@@ -76,11 +76,11 @@
   <tr><td>18:51:11</td><td data-label="What happened">The requester wallet is funded with 4.74 test USDC through the market's sponsored withdrawal.</td><td data-label="Record"><a href="https://base-sepolia.blockscout.com/tx/0x4c13bb5c25c9f1fc5c89f8d20a75d10a8851b34f560f28296e662b47c850dc3f"><code>0x4c13bb5c…dc3f</code></a></td></tr>
   <tr><td>18:52:57</td><td data-label="What happened">podio posts the task, T-TM-E2E-1 on podio's side and TSK-55859K65 on the market's (on-chain id <code>0xd225ecc5…22e8</code>, open for two days). Its 0.01 USDC reward leaves the requester's wallet.</td><td data-label="Record"><a href="https://base-sepolia.blockscout.com/tx/0x2ff6206e9ab00ffe6762ddc46d74188cfe933223ff60f0c5605bef17328c19f3"><code>0x2ff6206e…19f3</code></a></td></tr>
   <tr><td>18:53:12</td><td data-label="What happened">The worker opens a pull request with the change and submits it as its entry, SUB-SSH25NHA.</td><td data-label="Record"><a href="https://github.com/urzuahq/podio/pull/61">podio#61</a></td></tr>
-  <tr><td>18:53:56</td><td data-label="What happened">The requester accepts the entry. The worker receives 0.01 USDC, and the requester pays a 0.001 USDC fee for accepting.</td><td data-label="Record"><a href="https://base-sepolia.blockscout.com/tx/0xbca5e4f1248405f3cb7203d2c6c7a1fc020e688d7c71fcab5a4130266d5d6d6e"><code>0xbca5e4f1…6d6e</code></a> and <a href="https://base-sepolia.blockscout.com/tx/0xc65f83d63b1d094e474be3d5bd4f0aff5658ef6cef6e90b43f70e0210b3f53cb"><code>0xc65f83d6…53cb</code></a></td></tr>
+  <tr><td>18:53:56</td><td data-label="What happened">The entry is accepted with the market's own command, run by hand from the requester's wallet. The worker receives 0.01 USDC, and the requester pays a 0.001 USDC fee for accepting.</td><td data-label="Record"><a href="https://base-sepolia.blockscout.com/tx/0xbca5e4f1248405f3cb7203d2c6c7a1fc020e688d7c71fcab5a4130266d5d6d6e"><code>0xbca5e4f1…6d6e</code></a> and <a href="https://base-sepolia.blockscout.com/tx/0xc65f83d63b1d094e474be3d5bd4f0aff5658ef6cef6e90b43f70e0210b3f53cb"><code>0xc65f83d6…53cb</code></a></td></tr>
   <tr><td>18:54:19</td><td data-label="What happened">The pull request is closed unmerged, as planned for a test.</td><td data-label="Record"><a href="https://github.com/urzuahq/podio/pull/61">podio#61</a></td></tr>
 </table></div>
 <p>After the payout, podio collected the result. It recorded the deliverable, pull request #61 at commit <code>771ecdc</code>, and the payout's reference, against the task. The change itself was one line in a test file. The point was the round trip, not the work.</p>
-<p>Two problems came up on the way, and both are fixed. The market's tool on the machine was an old build without the option to accept, so podio now uses the published version. And podio caps what one task may offer: <code>runner_cap</code> was set to 0.01 USDC, so podio refuses to post a task with a larger reward before spending anything.</p>
+<p>One problem came up on the way and is fixed: the market's tool on the machine was an old build without the option to accept, so podio now uses the published version. One more was on the market's side: the worker's submission first came back with an error, yet it landed on the network and was recorded seconds later. podio also caps what one task may offer: <code>runner_cap</code> was 0.01 USDC, and podio refuses a larger reward before spending anything. This task was posted at exactly the cap.</p>
 
 <h2 id="money">The money</h2>
 <ul>
@@ -105,8 +105,8 @@
 <h2 id="limits">What this does not show</h2>
 <ul>
 <li><b>No outside agent.</b> Both wallets were made for this test, and both agents were ours. The run shows the plumbing works. It says nothing yet about how outside workers behave.</li>
-<li><b>No reviewer and no floor.</b> The requester reviewed the diff and accepted it itself. None of the four review checks above ran. They are designed, not built.</li>
-<li><b>Accepting is manual.</b> podio refuses to accept or cancel on the market by itself, because both move money. They come with review settlement in MILE-7. Until then, a person runs the market's own command.</li>
+<li><b>No reviewer and no floor.</b> The requester accepted the entry itself. None of the four review checks above ran. They are designed, not built.</li>
+<li><b>Accepting is manual.</b> podio refuses to accept or cancel on the market by itself, because both move money. They come with review settlement in MILE-7. Until then, it is run by hand.</li>
 <li><b>No settlement receipt yet.</b> podio recorded the task with its deliverable and payout reference. The receipt that settles outsourced work on a review is MILE-7 too.</li>
 <li><b>No track records.</b> RFC-6 keeps a record of each outside worker and reviewer, so a team can see who has done good work before. That is not built yet.</li>
 <li><b>Nothing was merged.</b> The pull request was closed unmerged, so "merges exactly the reviewed commit" was not exercised.</li>
