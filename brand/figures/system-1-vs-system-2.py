@@ -119,9 +119,9 @@ def measures(path, shape):
     c = C(shape)
     top = c.title(MEASURES["title"], accent=MEASURES["accent"]) + 30
     if shape != "phone":
-        x0, bar_x, unit, bar_h, pitch, label_px, name_px = 110, 470, 40, 44, 60, 48, 34
+        x0, bar_x, unit, bar_h, pitch, label_px, name_px = 110, 470, 40, 40, 52, 48, 34
     else:
-        x0, bar_x, unit, bar_h, pitch, label_px, name_px = 60, 360, 28, 36, 48, 40, 34
+        x0, bar_x, unit, bar_h, pitch, label_px, name_px = 60, 360, 28, 34, 44, 40, 34
     y = top
     for measure, f, values in MEASURES["measures"]:
         c.text(x0, y, measure, px=label_px)
@@ -133,7 +133,7 @@ def measures(path, shape):
             s = f"{v:g}"
             write(c, bar_x + v * unit + 16, y - 6, s, "display", 46 if shape != "phone" else 40)
             y += pitch
-        y += 30 if shape != "phone" else 20
+        y += 24 if shape != "phone" else 20
     note(c, y, MEASURES["note"], 48 if shape != "phone" else 40)
     c.source(MEASURES["source"])
     c.save(path)
