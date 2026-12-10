@@ -35,7 +35,7 @@ Every public tagline and README lead uses plain words: check, score, review. Sys
 Where the terms appear, explain them in one sentence, and never lead a tagline or headline with them.
 
 - **System 0, the foundation.** Rules and decisions you wrote down, checked by a machine with the same answer every time. Like cells in a body: nothing above works without them. This is urzua.
-- **System 1, fast judgement built on that foundation.** A model that sorts each change by risk, inside the rules System 0 enforces. It never decides where the rules say a person must. This is garita's risk classifier.
+- **System 1, fast judgement built on that foundation.** A model that sorts each change by risk, inside the rules System 0 enforces. It never decides where the rules say a person must. This is garita's risk classifier. System 1 is what Anthropic calls a [classifier](https://code.claude.com/docs/en/approvals): a model that answers one question about a change, such as how risky it is.
 - **System 2, deliberate review.** A person, or slow, deep model review, on the changes that need it.
 
 The one-sentence version, for any page that uses the terms: "System 0 is the rules every change must pass; System 1 is a fast risk check built on them; System 2 is a person or a deep review, for the changes that need one."
