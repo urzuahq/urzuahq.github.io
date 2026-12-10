@@ -25,6 +25,7 @@ b6fc0f7729827c25c8d731c9c037cbdfb324e66cc9b54dabbb5fc082b7f915ca  assets/og/star
 66ba02649afd7cb77c8f107c408312004f9f1fb41f79b4eadd39f1131a0fc490  assets/og/system-0.jpg
 263cc64c479d33a7810b27e0a346adb747e96bd3dbc2cef28807158d4e44e1c2  assets/og/system-1-trial.jpg
 2026760ad029f70b9c2608043dfc2a3e17cd971bf17326f713a9d64c667c3c2c  assets/og/system-1-vs-system-2.jpg
+59fa4a451befb5c7fd2ae4cd8163ac33aeadacb363d68be250795fed33c6543f  assets/og/task-market-first-run.jpg
 17714e980ec81ffd0cf2699551ed7e31b2171fbbd69e912f04e63267008651fc  assets/og/urzua-0-4-20.jpg
 26ec1265f19e0416031f93e2eb5327ecc7d82240f66358421f17e4bc50a485da  assets/og/why-protected-paths-dont-scale.jpg
 c80933d0c84ff08dc3d7e93720769850259d52bf9b9ff08417420813adf8f298  assets/search.js
@@ -100,6 +101,8 @@ c4c7798ac31abd0b40304e803eebfbbf4de0cc5ddb2f16f8465267f442bcb4f0  blog/system-1-
 ab518d32d229f1a31ebbaa28644f48c5cfae3b272435e190cf96f6ab7e8df7e8  blog/system-1-vs-system-2/measures.mobile.jpg
 71cbce949f2888322419dccc759841db56744ebb1c9881d2838392d83ac5f490  blog/system-1-vs-system-2/speed.jpg
 547e115e1d02bfa81333fb1374bed71a239df16aac5a3f663252f61aa6bf1124  blog/system-1-vs-system-2/speed.mobile.jpg
+52e9a143d32265bcbbe90b991044ba8b7b00ec0e9bb4a5632c86271cd8fb7906  blog/task-market-first-run/run.jpg
+ea02baf010a7c14a0bf308a5528920cc67a882d1da72a2c628e29a5da0cb4389  blog/task-market-first-run/run.mobile.jpg
 a838f86307cf04a53f1acb2d6e93da01417c3c712cd73979ed150aa1bf2ca7a7  blog/why-protected-paths-dont-scale/apply-flow.jpg
 b57e8b8667ea34056c76fb4b3972234754cc687fcafe4440efc7cfa439b5f135  blog/why-protected-paths-dont-scale/apply-flow.mobile.jpg
 46e4e7d801be518425aba6a8c19a33080dd15f5a96bcd0a62ed24f150821bf96  blog/why-protected-paths-dont-scale/fifty-five-interruptions.jpg
