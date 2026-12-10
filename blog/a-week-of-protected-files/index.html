@@ -18,9 +18,9 @@
 <nav aria-label="Main"><a href="../../blog/">blog/</a><a href="../../start/">start/</a><a href="../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
 </div></header>
 <main class="wrap">
-<div class="kicker">urzuahq · protected files, one week in</div>
+<div class="kicker">urzuahq · protected files, twelve days in</div>
 <h1>A week of protected files</h1>
-<p class="lead">Across the urzuahq repositories, the files that steer agents are protected. An agent may not change them. It prepares the patch, the maintainer applies it with one click, then approves the pull request. We ran that for twelve days and counted. It works, and it has made one person the bottleneck.</p>
+<p class="lead">55 approvals, 7 repositories, 12 days, one person. Across the urzuahq repositories, the files that steer agents are protected. An agent may not change them. It prepares the patch, the maintainer applies it with one click, then approves the pull request. We ran that for twelve days and counted. It works, and it has made one person the bottleneck.</p>
 <p class="byline">Numbers from the orchestration log, 28 November to 10 December 2026.</p>
 
 <div class="tldr">
@@ -28,8 +28,7 @@
   <ul>
     <li><b class="k">55</b> Apply cards for protected-path changes across 7 repositories. Each one was a manual step for one person.</li>
     <li>Most were low-risk and repetitive: one policy rolled out to every repository, a feature switched on, a generated file regenerated.</li>
-    <li>These files stay sensitive because they steer agents. A change to them can change the gate itself.</li>
-    <li>What we are doing about it is the next post.</li>
+    <li>The files stay protected because they steer agents. What we do about the queue is the next post.</li>
   </ul>
 </div>
 
@@ -50,7 +49,7 @@
 </table></div>
 
 <h2>What the cards were</h2>
-<p>Four patterns cover almost all of them.</p>
+<p>24 of the 55 were one policy rolled out to repository after repository. Four patterns cover almost all of them.</p>
 <p><b>One policy, every repository.</b> The same change landed once per repository. Resizing the protected paths took 9 cards. Adding a roadmap relation took 5. A review gate took 7, including a redo after the policy changed. Guarded auto-merge took 3.</p>
 <p><b>Switching on a feature through config.</b> An Accept button and the record types behind it: 7 cards.</p>
 <p><b>Regenerated agent files.</b> A hook or a command changed, and the files generated from it had to follow. One such change took 2 cards.</p>
