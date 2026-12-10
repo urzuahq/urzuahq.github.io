@@ -61,7 +61,7 @@ Read the finished draft first; pictures follow the argument, not the other way r
 For each figure, write one line before drawing:
 
 > section · claim title (the accent word marked) · the named things it draws · the data and its
-> source, or "Illustrative" · the one idea the accent marks
+> source, or "diagram" · the one idea the accent marks
 
 If a person reviews the plan, show these lines and one rough sketch first.
 
@@ -77,7 +77,8 @@ If a person reviews the plan, show these lines and one rough sketch first.
 - **Draw the real named things** as cards (the people, services and files the post
   names), not abstract boxes. A small glyph in a card can carry its meaning.
 - **Use real numbers, to scale.** A figure of real data ends with a mono source line saying where
-  and when it was read. A figure that is not data says "Illustrative" there.
+  and when it was read. A diagram that is not data has no source line and no "Illustrative" label:
+  it adds nothing a reader needs.
 - **Three type roles:** the display face for the title and card names, the sans for card text, a
   small uppercase mono for labels, axes and the source line.
 - **One accent per figure**, marking the one idea: the accent word plus the marks of that idea.

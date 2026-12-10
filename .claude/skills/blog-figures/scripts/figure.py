@@ -5,7 +5,7 @@
     c.title("Builds finish in", accent="half the time")
     c.card(110, 300, 600, 300, "Reviewer", ["Reads the change", "Approves or asks for more"])
     c.arrow([(710, 450), (890, 450)])
-    c.source("Illustrative")
+    c.source("Source: build log, 3 March")  # only on a figure of real data
     c.save("out.jpg")
 
 Colours and fonts come from theme.json next to this file (copy theme.example.json).
@@ -158,7 +158,9 @@ class C:
         self.d.polygon([(x2, y2), (x2 - ux * h - uy * h * 0.6, y2 - uy * h + ux * h * 0.6), (x2 - ux * h + uy * h * 0.6, y2 - uy * h - ux * h * 0.6)], fill=fill)
 
     def source(self, text):
-        """The mono source line at the foot: where the data came from, or 'Illustrative'."""
+        """The mono source line at the foot of a figure of real data. Diagrams carry none."""
+        if not text or text.strip().lower().startswith("illustrative"):
+            return
         f = font("mono", self.px["mono"])
         lines = self.wrap(text.upper(), f, self.w - 2 * self.margin)
         y = self.h - 60 - len(lines) * self.px["mono"] * 1.4

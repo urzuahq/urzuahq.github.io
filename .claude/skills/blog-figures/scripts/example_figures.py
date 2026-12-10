@@ -25,7 +25,7 @@ FLOW = {
         ("Step 2", "Work", ["Someone does it and hands it over"]),
         ("Step 3", "Check", ["You review it and accept or send it back"]),
     ],
-    "source": "Illustrative",
+    "source": "",
 }
 
 COMPARE = {
@@ -33,7 +33,7 @@ COMPARE = {
     "accent": "two speeds",
     "left": ("Before", "A person reviews it", ["Every change waits for one reviewer", "Hours, sometimes a day"]),
     "right": ("After", "A check runs first", ["Routine changes pass in minutes", "Only the rest wait for a person"]),
-    "source": "Illustrative",
+    "source": "",
 }
 
 
