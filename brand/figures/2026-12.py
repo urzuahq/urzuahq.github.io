@@ -1,0 +1,254 @@
+"""Figures for blog/2026-12/ (What changed in December 2026).
+
+    /path/to/python -I brand/figures/2026-12.py all
+
+Wide and phone layouts of each figure share their content constants, so they cannot drift.
+Colour by meaning: blue is a tool as the actor; green is no breaking change, or passes on its own;
+yellow is checked; orange needs a person; red is a failure or a gap.
+"""
+
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / ".claude" / "skills" / "blog-figures" / "scripts"))
+
+from figure import C, fruit, rgb  # noqa: E402
+
+OUT = ROOT / "blog" / "2026-12"
+SOURCE = "Source: GitHub release notes, read 10 Dec 2026"
+
+# (day, tool, version, breaking). Breaking is True where the release notes carry a Breaking Changes section.
+RELEASES = [
+    (1, "urzua", "v0.4.18", False),
+    (1, "garita", "v0.3.0", True),
+    (2, "urzua", "v0.4.19", False),
+    (2, "garita", "v0.3.1", False),
+    (7, "urzua", "v0.4.20", False),
+    (8, "garita", "v0.4.0", True),
+    (9, "decision-agent-kit", "v0.1.0", False),
+    (10, "garita", "v0.5.0", True),
+]
+TOOLS = ["urzua", "garita", "decision-agent-kit", "podio"]
+TIMELINE = {
+    "title": "Eight releases in the",
+    "accent": "first ten days",
+    "legend": [("green", "No breaking change"), ("orange", "Breaking change"), (None, "Planned")],
+    "podio": "In development. No release yet",
+    "r2": (23, "R2"),
+}
+
+
+def dot(c, x, y, r, name, ring=False):
+    d = c.d
+    box = [(x - r) * 2, (y - r) * 2, (x + r) * 2, (y + r) * 2]
+    if ring:
+        d.ellipse(box, fill=rgb("box"), outline=rgb("ink"), width=6)
+    else:
+        d.ellipse(box, fill=fruit(name), outline=rgb("ink"), width=5)
+
+
+def timeline():
+    c = C("tall")
+    top = c.title(TIMELINE["title"], accent=TIMELINE["accent"])
+    x0, day_w = 720, 33.5
+    xd = lambda day: x0 + (day - 1) * day_w
+    row_h, y0 = 190, top + 60
+    right = xd(24)
+    for i, tool in enumerate(TOOLS):
+        cy = y0 + i * row_h + row_h / 2
+        c.box(110, cy - 50, 520, 100, stripe=None)
+        c.d.rounded_rectangle([110 * 2, (cy - 50) * 2, (110 + 14) * 2, (cy + 50) * 2], radius=14, fill=fruit("blue"))
+        c.text(150, cy - 22, tool, role="mono", px=40, fill=rgb("ink"))
+        if tool == "podio":
+            c.text(x0 - 40, cy - 22, TIMELINE["podio"], role="mono", px=40, fill=rgb("muted"))
+        else:
+            c.d.line([x0 * 2, cy * 2, right * 2, cy * 2], fill=rgb("rule"), width=6)
+    rel = {t: [r for r in RELEASES if r[1] == t] for t in TOOLS}
+    for i, tool in enumerate(TOOLS):
+        cy = y0 + i * row_h + row_h / 2
+        for k, (day, _, ver, brk) in enumerate(rel[tool]):
+            x = xd(day)
+            dot(c, x, cy, 15, "orange" if brk else "green")
+            above = k % 2 == 0
+            ly = cy - 80 if above else cy + 36
+            w = c.d.textlength(ver, font=__import__("figure").font("mono", 33)) / 2
+            c.text(x - w / 2, ly, ver, role="mono", px=33, fill=rgb("ink"))
+        if tool == "urzua":
+            day, name = TIMELINE["r2"]
+            x = xd(day)
+            dot(c, x, cy, 15, None, ring=True)
+            w = c.d.textlength(name, font=__import__("figure").font("mono", 33)) / 2
+            c.text(x - w / 2, cy - 80, name, role="mono", px=33, fill=rgb("muted"))
+    ay = y0 + 4 * row_h + 10
+    c.d.line([x0 * 2, ay * 2, right * 2, ay * 2], fill=rgb("ink"), width=4)
+    for day in (1, 8, 15, 22):
+        x = xd(day)
+        c.d.line([x * 2, ay * 2, x * 2, (ay + 14) * 2], fill=rgb("ink"), width=4)
+        s = f"DEC {day}"
+        w = c.d.textlength(s, font=__import__("figure").font("mono", 33)) / 2
+        c.text(x - w / 2, ay + 24, s, role="mono", px=33, fill=rgb("muted"))
+    ly = ay + 100
+    x = 110
+    for name, text in TIMELINE["legend"]:
+        dot(c, x + 20, ly + 20, 14, name, ring=name is None)
+        c.text(x + 50, ly + 2, text, role="mono", px=33, fill=rgb("ink"))
+        x += 50 + int(c.d.textlength(text, font=__import__("figure").font("mono", 33)) / 2) + 40
+    c.source(SOURCE)
+    c.save(OUT / "timeline.jpg")
+
+
+def timeline_mobile():
+    c = C("phone")
+    top = c.title(TIMELINE["title"], accent=TIMELINE["accent"])
+    rows = [(d, t, v, "orange" if b else "green") for d, t, v, b in RELEASES]
+    rows.append((23, "urzua", "R2", None))
+    rows.sort(key=lambda r: r[0])
+    rows.append((None, "podio", TIMELINE["podio"], "none"))
+    y, h = top + 20, 74
+    for day, tool, ver, col in rows:
+        cy = y + h / 2
+        if col == "none":
+            c.text(60, cy - 22, "podio", role="sans_bold", px=40)
+            c.text(60 + 170, cy - 22, ver, px=40, fill=rgb("muted"))
+        else:
+            dot(c, 80, cy, 18, col, ring=col is None)
+            c.text(125, cy - 20, f"DEC {day}", role="mono", px=33, fill=rgb("muted"))
+            c.text(290, cy - 22, tool, role="sans_bold", px=40)
+            c.text(790, cy - 20, ver, role="mono", px=36, fill=rgb("ink") if col else rgb("muted"))
+        y += h
+    ly = y + 14
+    for name, text in TIMELINE["legend"]:
+        dot(c, 80, ly + 18, 13, name, ring=name is None)
+        c.text(115, ly + 2, text, role="mono", px=33, fill=rgb("ink"))
+        ly += 44
+    c.source(SOURCE)
+    c.save(OUT / "timeline.mobile.jpg")
+
+
+FORMAT = {
+    "title": "One shape,",
+    "accent": "pass or fail",
+    "declared": ("Declared for type skill", "field_formats.name", ["pattern ^[a-z0-9]+(-[a-z0-9]+)*$", "max_length 64"]),
+    "pass": ("Matches", "No finding", ["A value that fits is not reported"]),
+    "fail": ("PDF_Tools", "field.value-format", ["error: field 'name' holds 'PDF_Tools', which does not match the pattern"]),
+}
+
+
+def fmt():
+    c = C("tall")
+    top = c.title(FORMAT["title"], accent=FORMAT["accent"])
+    h, n, r = FORMAT["declared"], FORMAT["pass"], FORMAT["fail"]
+    c.card(110, top + 40, 1380, 360, h[1], h[2], heading=h[0], fruit_name="yellow")
+    y = top + 40 + 360 + 70
+    c.card(110, y, 670, 520, n[1], n[2], heading=n[0], fruit_name="green")
+    c.card(820, y, 670, 520, r[1], r[2], heading=r[0], fruit_name="red")
+    c.save(OUT / "urzua-format.jpg")
+
+
+def fmt_mobile():
+    c = C("phone")
+    top = c.title(FORMAT["title"], accent=FORMAT["accent"])
+    h, n, r = FORMAT["declared"], FORMAT["pass"], FORMAT["fail"]
+    y = top + 30
+    c.card(60, y, 960, 310, h[1], h[2], heading=h[0], fruit_name="yellow")
+    y += 310 + 40
+    c.card(60, y, 960, 240, n[1], n[2], heading=n[0], fruit_name="green")
+    y += 240 + 40
+    c.card(60, y, 960, 370, r[1], r[2], heading=r[0], fruit_name="red")
+    c.save(OUT / "urzua-format.mobile.jpg")
+
+
+BASE = {
+    "title": "Measured against",
+    "accent": "the remote's main",
+    "steps": [
+        ("At the ci trigger, no --base", "Used", ["refs/remotes/origin/HEAD, origin/main or origin/master"], "green"),
+        ("Never", "A local main or master", ["In CI it is whatever the job left behind"], "red"),
+        ("If none of them names a commit", "Not run", ["The error says to pass --base origin/<target branch>"], "orange"),
+    ],
+}
+
+
+def stack(shape, content, path, heights, gap=40, arrows=False):
+    c = C(shape)
+    top = c.title(content["title"], accent=content["accent"]) + 30
+    w = 1380 if shape == "tall" else 960
+    x = 110 if shape == "tall" else 60
+    y = top
+    for i, (heading, name, rows, col) in enumerate(content["steps"]):
+        h = heights[i]
+        c.card(x, y, w, h, name, rows, heading=heading, fruit_name=col)
+        if arrows and i < len(content["steps"]) - 1:
+            c.arrow([(x + w / 2, y + h + 6), (x + w / 2, y + h + gap - 6)])
+        y += h + gap
+    c.save(path)
+
+
+FOLD = {
+    "title": "Paths match in",
+    "accent": "any spelling",
+    "a": ("Match 1", "Exact", ["The path against the pattern, as written"], "green"),
+    "b": ("Match 2", "Folded", ["Both NFC-normalised and case-folded: .Agent/x matches .agent/**"], "yellow"),
+    "c": ("Result", "The stricter of the two", ["The higher class; needs a person if either match does"], "orange"),
+}
+
+
+def fold():
+    c = C("tall")
+    top = c.title(FOLD["title"], accent=FOLD["accent"]) + 40
+    for i, k in enumerate("ab"):
+        hd, nm, rows, col = FOLD[k]
+        c.card(110 + i * 710, top, 670, 430, nm, rows, heading=hd, fruit_name=col)
+        c.arrow([(110 + i * 710 + 335, top + 436), (110 + i * 710 + 335, top + 530)])
+    hd, nm, rows, col = FOLD["c"]
+    c.card(110, top + 540, 1380, 330, nm, rows, heading=hd, fruit_name=col)
+    c.save(OUT / "garita-fold.jpg")
+
+
+def fold_mobile():
+    c = C("phone")
+    top = c.title(FOLD["title"], accent=FOLD["accent"]) + 30
+    y = top
+    ys = {}
+    for k, h in (("a", 280), ("b", 335), ("c", 280)):
+        hd, nm, rows, col = FOLD[k]
+        c.card(60, y, 960, h, nm, rows, heading=hd, fruit_name=col)
+        ys[k] = (y, h)
+        if k == "b":
+            c.arrow([(540, y + h + 6), (540, y + h + 44)])
+        y += h + 50
+    # Exact feeds the result too, routed down the right margin past the folded card.
+    ya, ha = ys["a"]
+    yc, hc = ys["c"]
+    c.arrow([(1026, ya + ha / 2), (1052, ya + ha / 2), (1052, yc + hc / 2), (1026, yc + hc / 2)], head=20)
+    c.save(OUT / "garita-fold.mobile.jpg")
+
+
+DAK = {
+    "title": "Rules first, then",
+    "accent": "a model",
+    "steps": [
+        ("Turn ends", "Rules", ["Read the files changed and the checks run after the last edit, and settle what they can"], "green"),
+        ("What is left", "Decision model", ["Asked only about the rest"], "yellow"),
+        ("By default", "Shadow mode", ["The kit records its verdict and blocks nothing"], "blue"),
+    ],
+}
+
+
+def build():
+    OUT.mkdir(parents=True, exist_ok=True)
+    timeline()
+    timeline_mobile()
+    fmt()
+    fmt_mobile()
+    stack("tall", BASE, OUT / "garita-base.jpg", (300, 300, 300))
+    stack("phone", BASE, OUT / "garita-base.mobile.jpg", (290, 300, 295))
+    fold()
+    fold_mobile()
+    stack("tall", DAK, OUT / "dak-stop.jpg", (350, 270, 330), gap=60, arrows=True)
+    stack("phone", DAK, OUT / "dak-stop.mobile.jpg", (330, 245, 290), gap=50, arrows=True)
+
+
+if __name__ == "__main__":
+    build()

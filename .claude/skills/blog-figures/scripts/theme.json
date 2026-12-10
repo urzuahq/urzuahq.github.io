@@ -1,5 +1,5 @@
 {
-  "_comment": "urzuahq.github.io: colours from assets/site.css (light palette), JetBrains Mono for every role, as on the site. fonts_dir is relative to this file.",
+  "_comment": "urzuahq.github.io: colours from assets/site.css, JetBrains Mono for every role. Text and the title's accent words are ink; colour comes from the fruit, combined by meaning (mark: stripes and fills; text: the darkened variant safe for text). fonts_dir is relative to this file.",
   "fonts_dir": "../fonts",
   "fonts": {
     "display": "JetBrainsMono-Bold.ttf",
@@ -8,12 +8,102 @@
     "sans_bold": "JetBrainsMono-SemiBold.ttf",
     "mono": "JetBrainsMono-Regular.ttf"
   },
-  "ground": [243, 244, 246],
-  "ink": [20, 24, 31],
-  "muted": [90, 99, 114],
-  "rule": [218, 222, 229],
-  "box": [255, 255, 255],
-  "accent": [15, 91, 240],
-  "hero_ground": [20, 24, 31],
-  "grain": 0
+  "ground": [
+    243,
+    244,
+    246
+  ],
+  "ink": [
+    20,
+    24,
+    31
+  ],
+  "muted": [
+    90,
+    99,
+    114
+  ],
+  "rule": [
+    218,
+    222,
+    229
+  ],
+  "box": [
+    255,
+    255,
+    255
+  ],
+  "accent": [
+    20,
+    24,
+    31
+  ],
+  "hero_ground": [
+    20,
+    24,
+    31
+  ],
+  "grain": 0,
+  "fruit": {
+    "green": {
+      "mark": [
+        18,
+        181,
+        80
+      ],
+      "text": [
+        11,
+        128,
+        57
+      ]
+    },
+    "yellow": {
+      "mark": [
+        255,
+        210,
+        31
+      ],
+      "text": [
+        138,
+        104,
+        0
+      ]
+    },
+    "orange": {
+      "mark": [
+        255,
+        122,
+        26
+      ],
+      "text": [
+        184,
+        79,
+        0
+      ]
+    },
+    "blue": {
+      "mark": [
+        15,
+        91,
+        240
+      ],
+      "text": [
+        15,
+        91,
+        240
+      ]
+    },
+    "red": {
+      "mark": [
+        229,
+        35,
+        61
+      ],
+      "text": [
+        190,
+        24,
+        48
+      ]
+    }
+  }
 }
