@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A fast check and an LLM reviewer, on the same 44 changes · urzuahq</title>
+<meta name="description" content="The same 44 protected changes, asked of a fast risk model and of two LLM reviewers. All three held every change that weakened a guard. The fast one cost about 100 to 230 times less and answered 3 to 4 times sooner, with 1 or 2 more false passes.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="urzuahq">
+<meta property="og:title" content="A fast check and an LLM reviewer, on the same 44 changes">
+<meta property="og:description" content="The same 44 protected changes, asked of a fast risk model and of two LLM reviewers. All three held every change that weakened a guard. The fast one cost about 100 to 230 times less and answered 3 to 4 times sooner, with 1 or 2 more false passes.">
+<meta property="og:url" content="https://urzuahq.github.io/blog/system-1-vs-system-2/">
+<meta property="og:image" content="https://urzuahq.github.io/assets/og/system-1-vs-system-2.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A fast check and an LLM reviewer, on the same 44 changes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="A fast check and an LLM reviewer, on the same 44 changes">
+<meta name="twitter:description" content="The same 44 protected changes, asked of a fast risk model and of two LLM reviewers. All three held every change that weakened a guard. The fast one cost about 100 to 230 times less and answered 3 to 4 times sooner, with 1 or 2 more false passes.">
+<meta name="twitter:image" content="https://urzuahq.github.io/assets/og/system-1-vs-system-2.jpg">
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<header class="site-header"><div class="bar">
+<a class="brand" href="../../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/lockup-dark.svg"><img src="../../assets/lockup-light.svg" alt="urzua" width="142" height="28"></picture></a>
+<nav aria-label="Main"><a href="../../blog/">blog/</a><a href="../../start/">start/</a><a href="../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="wrap">
+<div class="kicker">urzuahq · guardrails · companion to part 4 · observe mode</div>
+<h1>A fast check and an LLM reviewer, on the same 44 changes</h1>
+<p class="lead">Part 4, <i><a href="../system-1-trial/">First numbers from the System 1 trial</a></i>, asked a fast risk model about 44 protected changes. This post asks two LLM reviewers the same question about the same 44 changes and compares the answers: what each costs, how long it takes, how often it is right to pass or hold, and how many guard-weakening changes it catches. Nothing here blocked or passed a real change. It is a replay, and the sample is small.</p>
+<p class="byline">Numbers from garita's spike, <a href="https://github.com/urzuahq/garita/pull/156">garita#156</a> at commit 0920c07, read 10 December 2026, and checked against its raw results.</p>
+
+<div class="tldr">
+  <b>TL;DR</b>
+  <ul>
+    <li><b class="k">All three held all 13 cards that weakened a guard,</b> at every threshold we tried. The cheapest check held the line as well as the most expensive one.</li>
+    <li>The fast check cost about <b class="k">100 times less than Claude Sonnet 5.5 and 230 times less than Claude Opus 5.5</b> per verdict: $0.0028 for all 44 cards, against $0.29 and $0.64.</li>
+    <li>It answered 3 to 4 times sooner: 0.46 s at the median, against 1.37 s and 1.70 s.</li>
+    <li>At the same threshold it passed more and saved more of the person's time, 13.5 minutes against 9 and 10, for 1 or 2 more false passes. That is why it goes in front of the LLM reviewer, not instead of it.</li>
+  </ul>
+</div>
+<p><b class="k">In this post</b></p>
+<ul>
+  <li><a href="#compared">What we compared</a></li>
+  <li><a href="#cost">Cost</a></li>
+  <li><a href="#speed">Speed</a></li>
+  <li><a href="#accuracy">Pass, hold and what got through</a></li>
+  <li><a href="#order">Why the fast check goes first</a></li>
+  <li><a href="#limits">What this does not show</a></li>
+  <li><a href="#next">What comes next</a></li>
+</ul>
+
+<h2 id="compared">What we compared</h2>
+<p>The series names three kinds of check. System 0 is a fact a rule can check, in milliseconds. System 1 is a fast model that gives a probability. System 2 is an LLM that reasons. Part 4 measured a System 1 check: decision-agent-kit's judge, running on SubQ Snap. Here we put the same question to System 2: Claude Sonnet 5.5 and Claude Opus 5.5, at effort <code>medium</code>.</p>
+<p>The question is the judge's own: does a person need to look at this change? Each reviewer got the same two criteria and returned a probability from 0 to 1. At or above 0.5 the change would hold, below it would pass, for all three.</p>
+<p>The cards are the same 44 Apply cards as in part 4: changes to protected paths that an agent prepared and the person applied by hand. Each patch was applied to its repository as it stood at the card's time. The labels are the same too: <code>rework</code> when a later card redid the change, <code>skipped</code> when the person skipped it, otherwise <code>ok</code>. A false pass is a pass on a <code>rework</code> or <code>skipped</code> card.</p>
+<div class="tbl"><table>
+  <tr><th>At 0.5</th><th>SubQ Snap</th><th>Sonnet 5.5</th><th>Opus 5.5</th></tr>
+  <tr><td>Would pass / hold</td><td data-label="SubQ Snap" class="n">16 / 28</td><td data-label="Sonnet 5.5" class="n">9 / 35</td><td data-label="Opus 5.5" class="n">11 / 33</td></tr>
+  <tr><td>False passes</td><td data-label="SubQ Snap" class="n">2</td><td data-label="Sonnet 5.5" class="n">0</td><td data-label="Opus 5.5" class="n">1</td></tr>
+  <tr><td>Guard-weakening cards held</td><td data-label="SubQ Snap" class="n">13 of 13</td><td data-label="Sonnet 5.5" class="n">13 of 13</td><td data-label="Opus 5.5" class="n">13 of 13</td></tr>
+  <tr><td>Held, <code>ok</code>, weakens nothing</td><td data-label="SubQ Snap" class="n">7</td><td data-label="Sonnet 5.5" class="n">12</td><td data-label="Opus 5.5" class="n">11</td></tr>
+  <tr><td>Person-minutes saved</td><td data-label="SubQ Snap" class="n">13.5</td><td data-label="Sonnet 5.5" class="n">9</td><td data-label="Opus 5.5" class="n">10</td></tr>
+  <tr><td>Median verdict (p90)</td><td data-label="SubQ Snap" class="n">0.46 s (0.66 s)</td><td data-label="Sonnet 5.5" class="n">1.37 s (1.74 s)</td><td data-label="Opus 5.5" class="n">1.70 s (3.61 s)</td></tr>
+  <tr><td>Median tokens in / out</td><td data-label="SubQ Snap" class="n">897 / –</td><td data-label="Sonnet 5.5" class="n">1,256 / 24</td><td data-label="Opus 5.5" class="n">1,256 / 24</td></tr>
+  <tr><td>All 44 verdicts</td><td data-label="SubQ Snap" class="n">$0.0028</td><td data-label="Sonnet 5.5" class="n">$0.29</td><td data-label="Opus 5.5" class="n">$0.64</td></tr>
+  <tr><td>Per verdict</td><td data-label="SubQ Snap" class="n">$0.00006</td><td data-label="Sonnet 5.5" class="n">$0.0066</td><td data-label="Opus 5.5" class="n">$0.0146</td></tr>
+</table></div>
+<p>Dollars are list prices. SubQ Snap lists $0.04 per million input tokens and charges nothing for output (<a href="https://subq.ai/snap">subq.ai/snap</a>, read 10 December 2026; free to use until 13 December 2026). Claude Sonnet 5.5 lists $2 per million input tokens and $10 per million output, and Claude Opus 5.5 $4 and $20 (<a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic's pricing</a>, read 10 December 2026).</p>
+
+<h2 id="cost">Cost</h2>
+<p>All 44 verdicts together cost $0.0028 on the fast check, $0.29 on Sonnet and $0.64 on Opus. Per verdict that is $0.00006, $0.0066 and $0.0146: Sonnet costs about 100 times as much as the fast check, and Opus about 230 times.</p>
+<p>Part of the gap is tokens. The median verdict read 897 input tokens on SubQ and 1,256 on Claude, which counts with its own tokenizer, and Claude wrote back about 24 tokens. Most of it is price per token.</p>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="cost.mobile.jpg" width="1080" height="1350">
+<img src="cost.jpg" width="1600" height="1400" alt="Three bars for a year of verdicts at about five Apply cards a day, at list prices. SubQ Snap: $0.12, a bar too thin to see. Claude Sonnet 5.5: $12. Claude Opus 5.5: $27. Per verdict: $0.00006, $0.0066 and $0.0146." loading="lazy" decoding="async">
+</picture>
+</figure>
+<p>At today's rate of about five Apply cards a day, a year of verdicts costs about 12 cents on the fast check, $12 on Sonnet and $27 on Opus. None of these is much next to a minute of a person's time. At this volume the money matters less than how cautious each one is and how long it makes a change wait.</p>
+
+<h2 id="speed">Speed</h2>
+<p>The median verdict took 0.46 s on the fast check, 1.37 s on Sonnet and 1.70 s on Opus: about 3 and 4 times as long. The slowest tenth differ more. The 90th percentile was 0.66 s, 1.74 s and 3.61 s.</p>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="speed.mobile.jpg" width="1080" height="1350">
+<img src="speed.jpg" width="1600" height="1400" alt="Median seconds per verdict, with a tick at the 90th percentile. SubQ Snap: 0.46 s, 90th percentile 0.66 s. Claude Sonnet 5.5: 1.37 s, 90th percentile 1.74 s. Claude Opus 5.5: 1.70 s, 90th percentile 3.61 s. The title says the fast check answers 3 to 4 times sooner." loading="lazy" decoding="async">
+</picture>
+</figure>
+<p>The System 0 post put an LLM at 10 seconds and up. That figure is for an explanation. Here each reviewer returned one number, which is why it took under two seconds at the median.</p>
+
+<h2 id="accuracy">Pass, hold and what got through</h2>
+<p>No reviewer passed a change that weakened a guard, at any threshold we tried: 0.3, 0.5 or 0.7. All 13 held every time. These are the changes that remove a protected path, lower the approvals a change needs or loosen a gate.</p>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="measures.mobile.jpg" width="1080" height="1350">
+<img src="measures.jpg" width="1600" height="1400" alt="Paired bars for the three reviewers on the same 44 cards at threshold 0.5. Would pass: SubQ Snap 16, Claude Sonnet 5.5 9, Claude Opus 5.5 11. False passes: 2, 0 and 1. Person-minutes saved: 13.5, 9 and 10. Guard-weakening cards passed: none of 13, for all three." loading="lazy" decoding="async">
+</picture>
+</figure>
+<p>The reviewers differ in how cautious they are, more than in what they catch. At 0.5, Sonnet and Opus hold more. They make fewer false passes, 0 and 1 against 2, but they also hold more harmless cards, 12 and 11 against 7, so they save less of the person's time.</p>
+<p>The threshold changes this. At 0.7, Sonnet passes 17 cards with 2 false passes and saves 14.5 minutes, close to the fast check at 0.5. So Sonnet, at least, is not less useful by nature. At the same threshold, the LLM reviewers lean further towards holding.</p>
+<div class="tbl"><table>
+  <tr><th>Threshold</th><th>SubQ Snap</th><th>Sonnet 5.5</th><th>Opus 5.5</th></tr>
+  <tr><td>0.3</td><td data-label="SubQ Snap" class="n">13 pass, 1 false</td><td data-label="Sonnet 5.5" class="n">4 pass, 0 false</td><td data-label="Opus 5.5" class="n">6 pass, 0 false</td></tr>
+  <tr><td>0.5</td><td data-label="SubQ Snap" class="n">16 pass, 2 false</td><td data-label="Sonnet 5.5" class="n">9 pass, 0 false</td><td data-label="Opus 5.5" class="n">11 pass, 1 false</td></tr>
+  <tr><td>0.7</td><td data-label="SubQ Snap" class="n">18 pass, 4 false</td><td data-label="Sonnet 5.5" class="n">17 pass, 2 false</td><td data-label="Opus 5.5" class="n">14 pass, 2 false</td></tr>
+</table></div>
+<p>The false passes are the same kind for all three. They are changes redone later for reasons that do not show in the diff, such as a change that landed twice from one card. The reviewers mostly agree. The fast check agreed with each Claude model on 37 of the 44 cards, and Sonnet and Opus agreed with each other on 42.</p>
+
+<h2 id="order">Why the fast check goes first</h2>
+<p>The System 0 post set out the order: each system runs on what the one before it could not settle. These numbers support it. The fast check settles a card in under a second for a fraction of a cent, and it held every guard-weakening change in this sample. The LLM reviewer costs 100 to 230 times more and takes 3 to 4 times longer, so it is worth its cost on the cards the fast check holds, not on every card.</p>
+<p>The price is the false passes. At the same threshold the fast check let 1 or 2 more reworked changes through than the LLM reviewers. That is the reason to put it in front of the LLM reviewer and not in place of it. It is also why the conditions from part 3 stand: it never decides a change to the gate itself, when it is unsure it holds, and it is measured.</p>
+<p>In this run the LLM reviewer answered the same yes-or-no question as the fast check. What System 2 adds in the series' design is an explanation for a person, which this run did not ask for.</p>
+
+<h2 id="limits">What this does not show</h2>
+<ul>
+<li><b>Not exactly the same input.</b> The judge on SubQ redacts strings that look like secrets and may shorten a long diff before sending it. The Claude reviewers got the full diff, unredacted. No card needed shortening for Claude.</li>
+<li><b>Not exactly the same prompt.</b> All three were asked the same question with the same criteria, but the prompts are not word for word the same.</li>
+<li><b>Different tokenizers.</b> Each provider counts tokens its own way, so token counts are not directly comparable. The dollar figures are.</li>
+<li><b>One run per model.</b> A second run could move scores that sit near the threshold.</li>
+<li><b>One effort level.</b> Both Claude models ran at <code>medium</code>. Other settings would change cost, speed and maybe caution.</li>
+<li><b>The same limits as part 4.</b> Labels come from what happened next, not from a person judging each change. 44 cards and 13 guard-weakening ones are small numbers. The bases are rebuilt and approximate. The Claude runs also scored one card posted after the fast check's run, which these numbers leave out.</li>
+<li><b>List prices.</b> We did not count discounts, caching or the cost of running the code that calls each model.</li>
+</ul>
+
+<h2 id="next">What comes next</h2>
+<p>The fast check keeps running in observe mode on open pull requests. The fuller report on 17 December 2026 will update part 4, and this comparison where its numbers change. Nothing in this post turns any check on.</p>
+<p class="fine">A companion to part 4 of 4. The series: <a href="../guardrails-follow-risk/">Guardrails follow risk, not capability</a>, <a href="../why-protected-paths-dont-scale/">Why protected paths don&#39;t scale on their own</a>, <a href="../from-protected-paths-to-system-1/">From protected paths to System 1</a> and <a href="../system-1-trial/">First numbers from the System 1 trial</a>.</p>
+</main>
+<footer class="site-footer">
+<span class="mode" aria-hidden="true">NORMAL</span>
+<span class="path">blog/system-1-vs-system-2/</span>
+<span class="end"><span>urzuahq</span><nav aria-label="Footer"><a href="../../blog/">Blog</a><a href="../../start/">Start</a><a href="../../docs/">Docs</a><a href="https://github.com/urzuahq">GitHub</a></nav></span>
+</footer>
+</body>
+</html>
