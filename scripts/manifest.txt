@@ -19,12 +19,14 @@ b26ac66d193f659fefc33a43e78ebda37c98252661f35dda33abfb4c36a1fcd8  assets/og/docs
 025320baea4c888db3ed011f13ea0a5008111bb17d45ef4b7b0f5582c829f283  assets/og/from-protected-paths-to-system-1.jpg
 8d41d485f1ab41a599f7811145958472b3a3da3e8e0df1b37f82a143cb2054f6  assets/og/guardrails-follow-risk.jpg
 d76e472b2169100f358240e547a2693378a27c58f24e6d195b8c536f94f4c272  assets/og/home.jpg
+f649e84aaab4589ae3d41fe7229ee664bc721a39d71754df6f3a7315bcf3b1ea  assets/og/podio-rust-port.jpg
 9e873df04afe14f5bb2393e55b8ba79cb07c14527d9e93dde76ebf69857a308a  assets/og/site.jpg
 9dc3072b7cf168e18347eb9e196a695e74587b8f9332bd0357090aaef1d2bd82  assets/og/skills-are-record-types.jpg
 b6fc0f7729827c25c8d731c9c037cbdfb324e66cc9b54dabbb5fc082b7f915ca  assets/og/start.jpg
 66ba02649afd7cb77c8f107c408312004f9f1fb41f79b4eadd39f1131a0fc490  assets/og/system-0.jpg
 263cc64c479d33a7810b27e0a346adb747e96bd3dbc2cef28807158d4e44e1c2  assets/og/system-1-trial.jpg
 2026760ad029f70b9c2608043dfc2a3e17cd971bf17326f713a9d64c667c3c2c  assets/og/system-1-vs-system-2.jpg
+59fa4a451befb5c7fd2ae4cd8163ac33aeadacb363d68be250795fed33c6543f  assets/og/task-market-first-run.jpg
 17714e980ec81ffd0cf2699551ed7e31b2171fbbd69e912f04e63267008651fc  assets/og/urzua-0-4-20.jpg
 26ec1265f19e0416031f93e2eb5327ecc7d82240f66358421f17e4bc50a485da  assets/og/why-protected-paths-dont-scale.jpg
 c80933d0c84ff08dc3d7e93720769850259d52bf9b9ff08417420813adf8f298  assets/search.js
@@ -64,6 +66,10 @@ bdad20e97f87274fc8c86f9a60e048fe5d51a254be8d7e76960afac78a6820e6  blog/guardrail
 05c4904d0194f89c3e386b2c1cda20cb54ea981157aa51009babfc10ca104e4a  blog/guardrails-follow-risk/lockdown.mobile.jpg
 821dc4541deade62e89efcd96cd671d821d8a25eb0f66b9bc94d806cd42fe3d4  blog/guardrails-follow-risk/questions.jpg
 c380717bb7ffd35d3a14b4db0aa7645e640c288a65a133141b29cd98ca755766  blog/guardrails-follow-risk/questions.mobile.jpg
+b02ab12ede6b604572bc85593891271325e6b5da0cf616624ff64d6baca36f56  blog/podio-rust-port/hours.jpg
+01fa46602ce038580be9c15ed4db18698c1d039f2d2c262fb5da1f237678fe05  blog/podio-rust-port/hours.mobile.jpg
+196bfdbb59fe453da285717d3789337502cf0ceae57cd6d7d64de78f500c319c  blog/podio-rust-port/shadow.jpg
+bc5f1f97894e482c99f906b27f934d21d492b9a17c5a5c916e7acd5c3688f488  blog/podio-rust-port/shadow.mobile.jpg
 b4385e1bdfdabe0cfdbdadbe7ee68a2917be933b1d3a20b8958ae4f8183cb635  blog/skills-are-record-types/findings.jpg
 b86b61cf18dcc13f21786471ecee7200dce559cf3d8f6d295e8be846536c4670  blog/skills-are-record-types/findings.mobile.jpg
 789a62d33a5bc97ee5710d82a3611a907ce0994e2976b86df0fb810f522ffe0c  blog/skills-are-record-types/kinds.jpg
@@ -98,6 +104,8 @@ c4c7798ac31abd0b40304e803eebfbbf4de0cc5ddb2f16f8465267f442bcb4f0  blog/system-1-
 ab518d32d229f1a31ebbaa28644f48c5cfae3b272435e190cf96f6ab7e8df7e8  blog/system-1-vs-system-2/measures.mobile.jpg
 71cbce949f2888322419dccc759841db56744ebb1c9881d2838392d83ac5f490  blog/system-1-vs-system-2/speed.jpg
 547e115e1d02bfa81333fb1374bed71a239df16aac5a3f663252f61aa6bf1124  blog/system-1-vs-system-2/speed.mobile.jpg
+52e9a143d32265bcbbe90b991044ba8b7b00ec0e9bb4a5632c86271cd8fb7906  blog/task-market-first-run/run.jpg
+ea02baf010a7c14a0bf308a5528920cc67a882d1da72a2c628e29a5da0cb4389  blog/task-market-first-run/run.mobile.jpg
 a838f86307cf04a53f1acb2d6e93da01417c3c712cd73979ed150aa1bf2ca7a7  blog/why-protected-paths-dont-scale/apply-flow.jpg
 b57e8b8667ea34056c76fb4b3972234754cc687fcafe4440efc7cfa439b5f135  blog/why-protected-paths-dont-scale/apply-flow.mobile.jpg
 46e4e7d801be518425aba6a8c19a33080dd15f5a96bcd0a62ed24f150821bf96  blog/why-protected-paths-dont-scale/fifty-five-interruptions.jpg
