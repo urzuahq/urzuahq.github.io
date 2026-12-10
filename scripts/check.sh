@@ -1,5 +1,5 @@
 #!/bin/sh
-# With --write-manifest, rewrites scripts/manifest.txt from the published files and checks nothing. With --list-published, validates scripts/published.txt and prints every file it deploys, one per line, for pages.yml to compare with _site. Otherwise fails on a scripts/published.txt line that is not a plain lowercase top-level name, a symlink anywhere in the working tree, a published path that is not all lowercase, a published file that is neither an .html page nor listed with its sha256 in scripts/manifest.txt, a listed file that is missing or differs, html outside scripts/published.txt, an html page that does not open with the canonical doctype and Content-Security-Policy meta (checked on the raw text and on the html5lib tree), any other http-equiv, a short comment, a noscript, a script that is inline, external, in SVG or not on the allowed list, an event-handler attribute, a duplicated attribute or other HTML parse error, a javascript: URL, a base other than the one in 404.html, an iframe, frame, frameset, object, embed or portal, SVG or MathML foreignObject or animation of href, a manifest entry whose type is not css, js, svg, md, jpg, png or an extensionless license or version, a .jpg or .png whose bytes do not start with that format's signature, an SVG file with a doctype, entities, an xml-stylesheet or the XSL namespace, script, handlers, foreignObject, javascript: or off-site href, a root-absolute URL, a broken internal link, a missing asset or a link to a file that is not deployed, a page other than start/index.html that quotes a sentence of start/start.md, and (through scripts/docs.py --check) a docs source whose sha256 differs from scripts/docs-pins.txt, a generated docs page that differs from the generator's output or a command with no docs section, and reports what it examined.
+# With --write-manifest, rewrites scripts/manifest.txt from the published files and checks nothing. With --list-published, validates scripts/published.txt and prints every file it deploys, one per line, for pages.yml to compare with _site. Otherwise fails on a scripts/published.txt line that is not a plain lowercase top-level name, a symlink anywhere in the working tree, a published path that is not all lowercase, a published file that is neither an .html page nor listed with its sha256 in scripts/manifest.txt, a listed file that is missing or differs, html outside scripts/published.txt, an html page that does not open with the canonical doctype and Content-Security-Policy meta (checked on the raw text and on the html5lib tree), any other http-equiv, a short comment, a noscript, a script that is inline, external, in SVG or not on the allowed list, an event-handler attribute, a duplicated attribute or other HTML parse error, a javascript: URL, a base other than the one in 404.html, an iframe, frame, frameset, object, embed or portal, SVG or MathML foreignObject or animation of href, a manifest entry whose type is not css, js, svg, md, jpg, png or an extensionless license or version, a .jpg or .png whose bytes do not start with that format's signature, an SVG file with a doctype, entities, an xml-stylesheet or the XSL namespace, script, handlers, foreignObject, javascript: or off-site href, a root-absolute URL, a broken internal link, a missing asset or a link to a file that is not deployed, a page other than start/index.html that quotes a sentence of start/start.md, a page without exactly one og:image, twitter:image, og:title and twitter:card naming a deployed .jpg or .png card, and (through scripts/docs.py --check) a docs source whose sha256 differs from scripts/docs-pins.txt, a generated docs page that differs from the generator's output or a command with no docs section, and reports what it examined.
 set -eu
 cd "$(dirname "$0")/.."
 if [ "${1:-}" = "--write-manifest" ]; then
@@ -270,6 +270,22 @@ quotable = [q for q in re.split(r"(?<=[.!?:])\s+", prompt_md) if len(q) >= 60]
 for page, body in page_text.items():
     if page != PROMPT_PAGE:
         problems += [f"{page}: quotes {PROMPT}: {q[:70]}..." for q in quotable if q in body]
+# Every page carries a link-preview card: og:image and twitter:image name the same deployed .jpg or .png by its absolute site URL.
+SITE = "https://urzuahq.github.io/"
+cards = 0
+for page in pages:
+    text = open(page, encoding="utf-8").read()
+    imgs = {k: re.findall(rf'<meta (?:property|name)="{k}" content="([^"]*)">', text) for k in ("og:image", "twitter:image", "og:title", "twitter:card")}
+    if not all(len(v) == 1 for v in imgs.values()):
+        problems.append(f"{page}: needs exactly one og:image, twitter:image, og:title and twitter:card meta (run brand/og.py)"); continue
+    img = imgs["og:image"][0]
+    if imgs["twitter:image"][0] != img or imgs["twitter:card"][0] != "summary_large_image":
+        problems.append(f"{page}: twitter:image must equal og:image and twitter:card must be summary_large_image"); continue
+    rel = img[len(SITE):] if img.startswith(SITE) else ""
+    if not rel.endswith((".jpg", ".png")) or rel not in manifest:
+        problems.append(f"{page}: og:image {img} is not a deployed .jpg or .png under {SITE}"); continue
+    cards += 1
+print(f"pages with a preview card: {cards} of {len(pages)}")
 print(f"examined {len(pages)} html files: {', '.join(pages)}")
 print(f"internal links and assets checked: {internal}; external skipped: {external}; same-page anchors skipped: {anchors}")
 print(f"published.txt lines: {len(published)}; published files walked: {len(files)}; manifest entries verified: {verified} of {len(manifest)}; symlinks found: {len(symlinks)}; svg files scanned and XML-parsed: {svgs} ({svg_elements} elements)")

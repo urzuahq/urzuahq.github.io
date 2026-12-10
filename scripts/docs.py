@@ -83,6 +83,16 @@ def page(title, body, depth, path_label, intro):
 <meta http-equiv="Content-Security-Policy" content="{CSP}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)} · urzuahq</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="urzuahq">
+<meta property="og:title" content="{html.escape(title)}">
+<meta property="og:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Docs for the urzuahq tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{html.escape(title)}">
+<meta name="twitter:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <link rel="icon" href="{up}assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
