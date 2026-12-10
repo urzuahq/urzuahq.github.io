@@ -185,12 +185,18 @@ Minimums at publish size, wide figure (1600px shown about 358px wide on a phone)
 
 ## 6. Check them
 
-1. Open every PNG or JPEG you made and look at it: text inside its frame, nothing overlapping or
-   cut off, arrows not crossing, each colour meaning the same thing everywhere it appears.
-2. Open each phone variant at its real size and read every label without zooming.
-3. For the hero, crop the centre square and check the key shape is inside it.
-4. Run `scripts/check_images.py <FIGURE_DIR>/<slug>`: every inline figure has a phone sibling, the
+1. Open every PNG or JPEG you made and look at it, wide and phone, before the pull request and
+   after every re-render: reading the script is not looking at the figure. Text inside its frame,
+   nothing overlapping or cut off, the source line clear of the text above it, arrows not crossing,
+   each colour meaning the same thing everywhere it appears.
+2. Run `python3 -I scripts/check_figures.py` (CI runs it through `scripts/check.sh`). It draws every
+   figure without writing it and fails on text that leaves its canvas, overlaps other text, sits
+   under 4px from the line above or below, or comes within 24px of the source line. It can't see
+   bars, arrows or meaning, so it does not replace step 1.
+3. Open each phone variant at its real size and read every label without zooming.
+4. For the hero, crop the centre square and check the key shape is inside it.
+5. Run `scripts/check_images.py <FIGURE_DIR>/<slug>`: every inline figure has a phone sibling, the
    sizes are right, nothing is over the size budget.
-5. Run `<TEST_COMMAND>` so every image path in the post resolves.
-6. Look at the post on a phone-width preview (`<PREVIEW>`) and on desktop before handing it over.
+6. Run `<TEST_COMMAND>` so every image path in the post resolves.
+7. Look at the post on a phone-width preview (`<PREVIEW>`) and on desktop before handing it over.
    Check every preview link answers before you send it.

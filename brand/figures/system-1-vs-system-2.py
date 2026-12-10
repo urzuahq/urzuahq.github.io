@@ -68,7 +68,7 @@ def note(c, y, s, px):
 def geometry(shape):
     if shape != "phone":
         return dict(x0=110, bar_x=470, bar_w=900, bar_h=80, pitch=130, name_px=40, num_px=52)
-    return dict(x0=60, bar_x=60, bar_w=760, bar_h=70, pitch=170, name_px=36, num_px=44)
+    return dict(x0=60, bar_x=60, bar_w=760, bar_h=70, pitch=150, name_px=36, num_px=44)
 
 
 def labelled_bars(c, top, rows, top_value, shape, marks=None):
