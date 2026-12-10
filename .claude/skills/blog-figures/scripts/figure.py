@@ -44,6 +44,14 @@ def rgb(key):
     return tuple(T[key])
 
 
+def fruit(name, text=False):
+    """A brand fruit colour from the theme: its mark (stripes, fills, bars) or, with text=True, its darker variant safe for text."""
+    f = T.get("fruit", {}).get(name)
+    if not f:
+        return rgb("accent")
+    return tuple(f["text" if text else "mark"])
+
+
 def font(role, px):
     path = (THEME_PATH.parent / T["fonts_dir"]) / T["fonts"][role]
     try:
@@ -121,19 +129,26 @@ class C:
         """Small uppercase mono label for sections, axes and card headings."""
         self.text(x, y, text.upper(), role="mono", px=px or self.px["mono"], fill=fill or rgb("muted"))
 
-    def box(self, x, y, w, h, fill=None, outline=None, width=3, radius=22):
+    def box(self, x, y, w, h, fill=None, outline=None, width=3, radius=22, stripe=None):
+        """A rounded box; stripe names a fruit colour drawn as a band along its top edge."""
         self.d.rounded_rectangle([x * K, y * K, (x + w) * K, (y + h) * K], radius=radius * K, fill=fill or rgb("box"), outline=outline or rgb("ink"), width=width * K)
+        if stripe:
+            band = 16
+            self.d.rounded_rectangle([x * K, y * K, (x + w) * K, (y + band + radius) * K], radius=radius * K, fill=fruit(stripe), outline=outline or rgb("ink"), width=width * K)
+            self.d.rectangle([(x + width) * K, (y + band) * K, (x + w - width) * K, (y + band + radius) * K], fill=fill or rgb("box"))
+            self.d.line([x * K, (y + band) * K, (x + w) * K, (y + band) * K], fill=outline or rgb("ink"), width=width * K)
 
-    def card(self, x, y, w, h, name, rows=(), heading=None, accent=False):
+    def card(self, x, y, w, h, name, rows=(), heading=None, accent=False, fruit_name=None):
         """A named object: optional mono heading, a display-face name, then wrapped sans rows.
 
-        accent=True outlines the card in the accent colour. Use it only when the title has no accent
-        word, so a figure keeps one accent.
+        fruit_name gives the card a band of that fruit colour and its heading in the matching text
+        colour: use it to say what kind of thing the card is, the same colour for the same meaning.
+        accent=True outlines the card in ink at a heavier weight, for the one card the figure is about.
         """
-        self.box(x, y, w, h, outline=rgb("accent") if accent else rgb("ink"), width=4 if accent else 3)
-        cy = y + 28
+        self.box(x, y, w, h, outline=rgb("ink"), width=5 if accent else 3, stripe=fruit_name)
+        cy = y + (44 if fruit_name else 28)
         if heading:
-            self.label(x + 30, cy, heading, fill=rgb("accent") if accent else rgb("muted"))
+            self.label(x + 30, cy, heading, fill=fruit(fruit_name, text=True) if fruit_name else rgb("muted"))
             cy += self.px["mono"] + 14
         name_px = max(self.px["body"] + 8, 52 if self.shape != "phone" else 46)
         self.d.text(((x + 30) * K, cy * K), name, font=font("display", name_px), fill=rgb("ink"))
