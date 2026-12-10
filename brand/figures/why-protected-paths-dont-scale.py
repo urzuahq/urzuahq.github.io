@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / ".claude" / "skills" / "blog-figures" / "scripts"))
 
-from figure import C, K, font, fruit, rgb  # noqa: E402
+from figure import BAND, C, K, font, fruit, rgb  # noqa: E402
 
 OUT = ROOT / "blog" / "why-protected-paths-dont-scale"
 LOG = "Source: orchestration log, 28 November to 10 December 2026"
@@ -189,14 +189,41 @@ def cost_mobile(path):
 
 
 # -- figure 4: the gate changes itself -------------------------------------------------
+ITEM_GAP = 30
+
+
+def item_card(c, x, y, w, h, name, rows, fruit_name):
+    """A card whose rows are separate items: an ink dash leads each, wrapped lines hang under the text."""
+    c.card(x, y, w, h, name, [], fruit_name=fruit_name)
+    name_px = max(c.px["body"] + 8, 52 if c.shape != "phone" else 46)
+    cy = y + 28 + BAND + name_px * 1.25
+    body = font("sans", c.px["body"])
+    indent = c.d.textlength("- ", font=body) / K
+    for row in rows:
+        c.d.text(((x + 30) * K, cy * K), "-", font=body, fill=rgb("ink"))
+        for line in c.wrap(row, body, w - 60 - indent):
+            c.d.text(((x + 30 + indent) * K, cy * K), line, font=body, fill=rgb("muted"))
+            cy += c.px["body"] * 1.3
+        cy += ITEM_GAP
+    if cy - ITEM_GAP > y + h:
+        sys.stderr.write(f"figure: card '{name}' items overflow its box by {cy - ITEM_GAP - (y + h):.0f}px\n")
+
+
+def loop_card(c, x, y, w, h, i, name, rows):
+    if len(rows) > 1:
+        item_card(c, x, y, w, h, name, rows, LOOP_FRUIT[i])
+    else:
+        c.card(x, y, w, h, name, rows, fruit_name=LOOP_FRUIT[i])
+
+
 def loop(path):
     c = C("tall")
     top = c.title(LOOP["title"], accent=LOOP["accent"]) + 50
-    w, gap, h = 420, 60, 576
-    hs = (316, 576, 316)
+    w, gap, h = 420, 60, 690
+    hs = (316, 690, 316)
     for i, (name, rows) in enumerate(LOOP["cards"]):
         x = 110 + i * (w + gap)
-        c.card(x, top, w, hs[i], name, rows, fruit_name=LOOP_FRUIT[i])
+        loop_card(c, x, top, w, hs[i], i, name, rows)
         if i < 2:
             c.arrow([(x + w + 8, top + 90), (x + w + gap - 8, top + 90)])
     acc = fruit("red")
@@ -213,11 +240,11 @@ def loop_mobile(path):
     c = C("phone")
     top = c.title(LOOP["title"], accent=LOOP["accent"]) + 40
     w, gap = 800, 56
-    hs = [181, 291, 181]
+    hs = [181, 392, 181]
     y = top
     ys = []
     for (name, rows), h in zip(LOOP["cards"], hs):
-        c.card(60, y, w, h, name, rows, fruit_name=LOOP_FRUIT[len(ys)])
+        loop_card(c, 60, y, w, h, len(ys), name, rows)
         ys.append((y, h))
         y += h + gap
     for (y0, h0) in ys[:2]:

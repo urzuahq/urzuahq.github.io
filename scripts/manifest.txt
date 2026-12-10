@@ -51,8 +51,8 @@ a838f86307cf04a53f1acb2d6e93da01417c3c712cd73979ed150aa1bf2ca7a7  blog/why-prote
 b57e8b8667ea34056c76fb4b3972234754cc687fcafe4440efc7cfa439b5f135  blog/why-protected-paths-dont-scale/apply-flow.mobile.jpg
 46e4e7d801be518425aba6a8c19a33080dd15f5a96bcd0a62ed24f150821bf96  blog/why-protected-paths-dont-scale/fifty-five-interruptions.jpg
 529983e558d3b8213ff7ee31e5e74a3e4e2f4aeecf0429965b55f6ca770c09a8  blog/why-protected-paths-dont-scale/fifty-five-interruptions.mobile.jpg
-5d9103c09b5397bbbb165af7a6425321370f5da7ee4921a416e06fcdbe8e7abc  blog/why-protected-paths-dont-scale/gate-changes-itself.jpg
-69e94738bd1a6c438e04f4169d27b0ed0679cffc816e4dca131f46f4eaeaea2e  blog/why-protected-paths-dont-scale/gate-changes-itself.mobile.jpg
+0a7b8faa6bc9834a01ba4a5c6400c63782d1cef631cc664dce362e02e3518fad  blog/why-protected-paths-dont-scale/gate-changes-itself.jpg
+0d69139f220cfc9d029a3a1763c46987a6b0a260933cb288ab8976c37c99ab94  blog/why-protected-paths-dont-scale/gate-changes-itself.mobile.jpg
 0b62a9857a4249b4970c327197561f1eb9fecb660b22ba39c9958f03d392d4a9  blog/why-protected-paths-dont-scale/one-policy-every-repository.jpg
 884bbf8431f25be2707d8c6b28a57094517c1cb8a454d83547313b8e388ab06e  blog/why-protected-paths-dont-scale/one-policy-every-repository.mobile.jpg
 5245ad644723a571d0fb300c2e91aab319ac010f43dd553b3cb5e7e3c7bd53d4  docs/search-index.js
