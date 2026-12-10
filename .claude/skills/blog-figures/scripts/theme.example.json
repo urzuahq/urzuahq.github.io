@@ -1,0 +1,19 @@
+{
+  "_comment": "Copy to theme.json and fill in the site's own palette and font files. Colours are RGB triples.",
+  "fonts_dir": "<FONTS_DIR>",
+  "fonts": {
+    "display": "<DisplayFace>-Regular.ttf",
+    "display_italic": "<DisplayFace>-Italic.ttf",
+    "sans": "<SansFace>-Regular.ttf",
+    "sans_bold": "<SansFace>-SemiBold.ttf",
+    "mono": "<MonoFace>-Regular.ttf"
+  },
+  "ground": [241, 236, 228],
+  "ink": [24, 22, 20],
+  "muted": [110, 104, 96],
+  "rule": [205, 198, 188],
+  "box": [250, 247, 241],
+  "accent": [40, 90, 200],
+  "hero_ground": [30, 60, 110],
+  "grain": 4
+}

@@ -4,32 +4,24 @@ schema_version: 1
 # independent review pass, unless it touches a protected path. A protected path
 # gets the highest class, which needs the maintainer. Content is static pages
 # checked by the link check. start/ is the prompt agents fetch and follow, so it
-# falls to the default. The deploy workflow, the check script, the scripts run on
-# the pages, scripts/manifest.txt (which pins every published non-html file),
-# urzua's config, the agent harness, AGENTS.md and the orch config decide what
-# ships and who merges, so they are protected. ADRs fall to the default; urzua's
-# authority gate keeps accepting one with the maintainer.
+# falls to the default. ADRs fall to the default; urzua's authority gate keeps
+# accepting one with the maintainer.
 risk:
   classes:
     - { name: routine, approvals: 0 }
     - { name: guarded, approvals: 0 }
     - { name: protected, approvals: 1, author_counts: true }
   default: guarded
+  # Decision 2607: only the workflows, the gate CI runs (Makefile,
+  # scripts/check.sh) and what deploys need a person; agents merge the rest.
   protected:
-    - ".github/**"
-    - ".garita/**"
-    - "scripts/**"
+    - ".github/workflows/**"
+    - ".github/CODEOWNERS"
     - "Makefile"
-    - "CLAUDE.md"
-    - "assets/vendor/**"
-    - "assets/code.js"
-    - "assets/search.js"
-    - "docs/search-index.js"
-    - ".urzua/**"
-    - ".claude/**"
-    - "AGENTS.md"
-    - ".orch/**"
+    - "scripts/check.sh"
+    - "scripts/published.txt"
   match:
+    - { paths: ["assets/code.js", "assets/search.js"], class: guarded }
     - { paths: ["index.html", "404.html", "blog/**", "assets/**", "README.md", "records/milestones/**"], class: routine }
 
 checks:
