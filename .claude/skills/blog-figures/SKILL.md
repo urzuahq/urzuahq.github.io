@@ -1,9 +1,30 @@
 ---
 name: blog-figures
-description: Plan, draw, wire in and check the hero image and diagrams for a blog post - figures drawn in code (Python and Pillow) from a site theme, with a phone-shaped variant per figure, claim titles, real numbers and colour by meaning. Load when a post needs images, diagrams, a hero or a figure redrawn.
+description: Plan, draw, wire in and check the hero image, diagrams and link-preview card for a blog post or page - figures drawn in code (Python and Pillow) from a site theme, with a phone-shaped variant per figure, claim titles, real numbers and colour by meaning. Load when a post needs images, diagrams, a hero or a figure redrawn, and whenever a page is added or retitled (every page needs a preview card).
 ---
 
 # Blog figures
+
+## Preview card: every page has one
+
+Every page carries a link-preview card, the image Facebook, Messenger, Slack, X and iMessage show
+when someone shares the link. Without one, apps crop whatever image they find on the page.
+
+- **A new post or page:** after writing it, run `uv run --with pillow python brand/og.py` from the
+  repo root (a throwaway environment, as for figures), then `make manifest`. It draws
+  `assets/og/<slug>.jpg` (1200x630: the mark, a kicker, the page's `<title>` without
+  ` · urzuahq`, the five-colour band) and writes the `og:` and `twitter:` tags after the page's
+  description meta, from its `<title>` and description. Re-running it replaces the tags, so run it
+  again whenever a title or description changes.
+- **Blog posts** get their own card. Any other hand-written page gets the site fallback
+  (`assets/og/site.jpg`, the org line) unless `brand/og.py` names it in `PAGES`. The generated docs
+  pages share `assets/og/docs.jpg`, linked from the template in `scripts/docs.py`.
+- **Write a `<meta name="description">` for every page**: it becomes the preview's text.
+- `make ci` fails a page without exactly one `og:image`, `twitter:image`, `og:title` and
+  `twitter:card`, or whose card is not a deployed `.jpg` or `.png` under `https://urzuahq.github.io/`.
+- Facebook caches a preview: after changing one, re-scrape the URL in Facebook's Sharing Debugger.
+
+## Figures
 
 Every figure is drawn in code, never with an image model. Code keeps the look exact across a whole
 site, lets you redraw a figure when a fact changes, and makes a phone version from the same

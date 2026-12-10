@@ -6,6 +6,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Guardrails follow risk, not capability · urzuahq</title>
 <meta name="description" content="Why we guard the normal case, detect the rest and make changes cheap to undo, and where we still lock things down.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="urzuahq">
+<meta property="og:title" content="Guardrails follow risk, not capability">
+<meta property="og:description" content="Why we guard the normal case, detect the rest and make changes cheap to undo, and where we still lock things down.">
+<meta property="og:url" content="https://urzuahq.github.io/blog/guardrails-follow-risk/">
+<meta property="og:image" content="https://urzuahq.github.io/assets/og/guardrails-follow-risk.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Guardrails follow risk, not capability">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Guardrails follow risk, not capability">
+<meta name="twitter:description" content="Why we guard the normal case, detect the rest and make changes cheap to undo, and where we still lock things down.">
+<meta name="twitter:image" content="https://urzuahq.github.io/assets/og/guardrails-follow-risk.jpg">
 <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,7 +31,7 @@
 <nav aria-label="Main"><a href="../../blog/">blog/</a><a href="../../start/">start/</a><a href="../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
 </div></header>
 <main class="wrap">
-<div class="kicker">urzuahq · guardrails · part 1 of 3</div>
+<div class="kicker">urzuahq · guardrails · part 1 of 4</div>
 <h1>Guardrails follow risk, not capability</h1>
 <p class="lead">We gave our agents their own identity and put a person on every change to the files that steer them. An agent running as the developer's own user can still reach the developer's admin token, and closing that for real would put friction on every human collaborator too. So the question we ended up asking was not whether the gap can be closed, but how much it is worth guarding.</p>
 
@@ -104,7 +117,7 @@
 
 <h2 id="take-away">What to take from it</h2>
 <p>Write down what you guard, what you only detect, and what you accept. Put the accepted risks where a reader will find them. Revisit them when something changes. A control you can explain is worth more than one that only sounds strict.</p>
-<p class="fine">Part 1 of 3. Next: <a href="../why-protected-paths-dont-scale/">Why protected paths don&#39;t scale on their own</a>, then <a href="../from-protected-paths-to-system-1/">From protected paths to System 1</a>.</p>
+<p class="fine">Part 1 of 4. Next: <a href="../why-protected-paths-dont-scale/">Why protected paths don&#39;t scale on their own</a>, then <a href="../from-protected-paths-to-system-1/">From protected paths to System 1</a>, then <a href="../system-1-trial/">First numbers from the System 1 trial</a>.</p>
 </main>
 <footer class="site-footer">
 <span class="mode" aria-hidden="true">NORMAL</span>

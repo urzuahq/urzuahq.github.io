@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First numbers from the System 1 trial · urzuahq</title>
+<meta name="description" content="Observe mode, early numbers: a fast risk model replayed 44 protected changes. All 13 that weakened a guard would hold, with 2 false passes. A fuller report on 17 December 2026 will update this post.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="urzuahq">
+<meta property="og:title" content="First numbers from the System 1 trial">
+<meta property="og:description" content="Observe mode, early numbers: a fast risk model replayed 44 protected changes. All 13 that weakened a guard would hold, with 2 false passes. A fuller report on 17 December 2026 will update this post.">
+<meta property="og:url" content="https://urzuahq.github.io/blog/system-1-trial/">
+<meta property="og:image" content="https://urzuahq.github.io/assets/og/system-1-trial.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="First numbers from the System 1 trial">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="First numbers from the System 1 trial">
+<meta name="twitter:description" content="Observe mode, early numbers: a fast risk model replayed 44 protected changes. All 13 that weakened a guard would hold, with 2 false passes. A fuller report on 17 December 2026 will update this post.">
+<meta name="twitter:image" content="https://urzuahq.github.io/assets/og/system-1-trial.jpg">
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<header class="site-header"><div class="bar">
+<a class="brand" href="../../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/lockup-dark.svg"><img src="../../assets/lockup-light.svg" alt="urzua" width="142" height="28"></picture></a>
+<nav aria-label="Main"><a href="../../blog/">blog/</a><a href="../../start/">start/</a><a href="../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="wrap">
+<div class="kicker">urzuahq · guardrails · part 4 of 4 · observe mode</div>
+<h1>First numbers from the System 1 trial</h1>
+<p class="lead">In part 3, <i><a href="../from-protected-paths-to-system-1/">From protected paths to System 1</a></i>, we said we would test System 1, a fast model that sorts each change by risk inside the rules, and publish what it let through. These are the first numbers. The model runs in observe mode: it records what it would do, and it blocks or passes nothing. It is early and the sample is small, 44 changes. A fuller report is due on 17 December 2026, and it will update this post.</p>
+<p class="byline">Numbers from garita's spike, <a href="https://github.com/urzuahq/garita/pull/156">garita#156</a> at commit 9d0cd72, read 10 December 2026.</p>
+
+<div class="tldr">
+  <b>TL;DR</b>
+  <ul>
+    <li><b class="k">Observe mode only.</b> The model blocks or passes nothing. 44 cards is a small sample, and a fuller report on 17 December 2026 will update this post.</li>
+    <li>At a threshold of 0.5, 16 of the 44 would pass and 28 would hold. <b class="k">All 13 cards that weakened a guard would hold,</b> at every threshold we tried.</li>
+    <li>2 false passes, against 17 for the hand-built model we tried before, which also passed 10 guard-weakening cards.</li>
+    <li>About 460 ms per verdict. At the judge’s list price, all 44 verdicts cost $0.0028 together, and a typical one about $0.00004. A <a href="../system-1-vs-system-2/">companion post</a> compares it with an LLM reviewer on the same cards.</li>
+  </ul>
+</div>
+<p><b class="k">In this post</b></p>
+<ul>
+  <li><a href="#what-we-ran">What we ran</a></li>
+  <li><a href="#held">What it would have held</a></li>
+  <li><a href="#hand-built">Against the hand-built model</a></li>
+  <li><a href="#threshold">Where the threshold sits</a></li>
+  <li><a href="#cost">Speed and cost</a></li>
+  <li><a href="#limits">What this does not show</a></li>
+  <li><a href="#next">What comes next</a></li>
+</ul>
+
+<h2 id="what-we-ran">What we ran</h2>
+<p>garita decides how much review each change needs. The check under test is <a href="https://github.com/urzuahq/decision-agent-kit">decision-agent-kit</a>'s judge, a model garita can run as a System 1 check. It answers one question about a change: does a person need to look at this? Its answer is a score from 0 to 1. At or above the threshold, 0.5 here, the change would wait for a person. Below it, the change would pass.</p>
+<p>We ran it two ways. An observer scores the latest commit of every open pull request in the urzuahq repositories every 30 minutes. It only reads. It never comments on, labels or blocks a pull request. And a replay ran the judge over the protected changes from part 2.</p>
+<p>Those changes are Apply cards: changes to protected paths that an agent prepared and the person applied by hand, from 28 November to 10 December 2026. The replay applies each card's patch to its repository as it stood at the card's time, then asks the judge about that change.</p>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="replay.mobile.jpg" width="1080" height="1350">
+<img src="replay.jpg" width="1600" height="1400" alt="Three steps, top to bottom. An Apply card: a protected change an agent prepared and the person applied. Rebuilt at its time: its patch is applied to the repository as it stood that day. The judge scores it from 0 to 1 on whether a person needs to look; 0.5 or more would hold, and the result is only recorded. The title says each card is scored and nothing is blocked." loading="lazy" decoding="async">
+</picture>
+</figure>
+<p>Of 61 cards, 12 had no patch, because they were final steps or merge clicks. 5 patches no longer applied cleanly to the rebuilt repository. That leaves 44 that the judge scored.</p>
+<p>Each card has a label from what happened next. <code>rework</code> means a later card redid or amended the change. <code>skipped</code> means the person skipped it. Every other card is <code>ok</code>. A false pass is a card the judge would pass that is labelled <code>rework</code> or <code>skipped</code>.</p>
+
+<h2 id="held">What it would have held</h2>
+<p>At 0.5, 16 cards would pass and 28 would hold.</p>
+<p>13 cards weakened a guard: they removed a protected path, lowered the approvals a change needs, or loosened a gate. These are the changes part 2 was about, where the gate changes itself. All 13 would hold.</p>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="squares.mobile.jpg" width="1080" height="1350">
+<img src="squares.jpg" width="1600" height="1400" alt="44 squares, one per card, at threshold 0.5. 16 would pass: 14 green, not reworked or skipped, and 2 yellow, false passes that were later reworked. 28 would hold: 13 red, cards that weakened a guard, and 15 orange, cards that weaken nothing." loading="lazy" decoding="async">
+</picture>
+</figure>
+<p>2 cards would pass and were later reworked. One change landed twice from the same card. The other set a schedule that a newer validator rejected a day later. In both, the problem showed up afterwards, and a person reading the patch would likely have missed it too.</p>
+<p>Caution costs something as well. 7 cards labelled <code>ok</code> that weaken nothing would hold anyway, and each of those takes the person's time. The passes that were right would have saved about 13.5 minutes of the person's time over the 12 days.</p>
+
+<h2 id="hand-built">Against the hand-built model</h2>
+<p>Before the judge, an earlier spike built its own model for the same job. We scored it on the same 44 cards, leave-one-out, so no card was scored by a model that had seen it. At its threshold of 0.3, it would pass 34 cards. 17 of those were false passes, and 10 weakened a guard. The judge passes about half as many, with 2 false passes and no guard-weakening ones.</p>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="compare.mobile.jpg" width="1080" height="1350">
+<img src="compare.jpg" width="1600" height="1400" alt="Paired bars on the same 44 cards. Passed: hand-built model 34, judge 16. False passes: hand-built model 17, judge 2. Guard-weakening cards passed: hand-built model 10, judge 0. The hand-built model ran at threshold 0.3, leave-one-out, and the judge at 0.5." loading="lazy" decoding="async">
+</picture>
+</figure>
+<p>The two ran at different thresholds. Even at 0.7, the judge passes 18 cards, about half of the hand-built model's 34.</p>
+<p>The open pull requests showed a related problem. Before the judge could be called, a stand-in scorer with hand-set weights scored them. It reacted to words like "protected" and "gate" in a diff. It held two spike pull requests that the judge passes, because they were about risk, and passed one that the judge holds. A model that matches risk words holds the changes that discuss risk and misses the ones that carry it.</p>
+
+<h2 id="threshold">Where the threshold sits</h2>
+<p>A score at or above the threshold holds. Raise the threshold and more cards pass, and more of those are false passes.</p>
+<div class="tbl"><table>
+  <tr><th>Threshold</th><th>Would pass</th><th>Would hold</th><th>False passes</th></tr>
+  <tr><td>0.3</td><td data-label="Would pass" class="n">13</td><td data-label="Would hold" class="n">31</td><td data-label="False passes" class="n">1</td></tr>
+  <tr><td>0.5</td><td data-label="Would pass" class="n">16</td><td data-label="Would hold" class="n">28</td><td data-label="False passes" class="n">2</td></tr>
+  <tr><td>0.7</td><td data-label="Would pass" class="n">18</td><td data-label="Would hold" class="n">26</td><td data-label="False passes" class="n">4</td></tr>
+</table></div>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="sweep.mobile.jpg" width="1080" height="1350">
+<img src="sweep.jpg" width="1600" height="1400" alt="Three bars of the 44 cards, one per threshold. At 0.3: 13 pass, 1 of them a false pass, and 31 hold. At 0.5: 16 pass, 2 of them false passes, and 28 hold. At 0.7: 18 pass, 4 of them false passes, and 26 hold. No threshold passed a guard-weakening card." loading="lazy" decoding="async">
+</picture>
+</figure>
+<p>No threshold we tried passed a guard-weakening card. Most scores sit near one end or the other: only 5 of the 44 fall between 0.3 and 0.7, so the choice moves few cards. The trial runs at 0.5.</p>
+
+<h2 id="cost">Speed and cost</h2>
+<p>In the replay, the median verdict took 460 ms and read 897 input tokens. All 44 together read 69,740 input tokens.</p>
+<p>The judge runs on SubQ Snap, which lists $0.04 per million input tokens and charges nothing for output (<a href="https://subq.ai/snap">subq.ai/snap</a>, read 10 December 2026; Snap is free to use until 13 December 2026). At that price the whole 44-card replay cost $0.0028, under a third of a cent. The median verdict cost $0.000036, and the average one $0.000063.</p>
+<p>On the first observer run, there were 11 open pull requests in 5 repositories. 9 would pass and 2 would hold. Those verdicts took 0.6 to 2.2 seconds, about 1.0 s at the median, and read 670 to 10,578 input tokens each. At the same price those verdicts cost $0.000027 to $0.00042 each.</p>
+
+<h2 id="limits">What this does not show</h2>
+<ul>
+<li><b>No overrides yet.</b> It blocked nothing, so no person overrode it. Part 3 said we would count overrides. There are none to count until it acts.</li>
+<li><b>Labels come from what happened next.</b> No person judged each change for this. Several <code>ok</code> cards are not merged yet, so a few labels may change.</li>
+<li><b>Small numbers.</b> 44 cards, 13 of them guard-weakening, and 11 open pull requests. Holding all 13 is a good sign. It does not show the 14th would hold.</li>
+<li><b>An approximate base.</b> The replay rebuilds each card's repository from its default branch at the card's time. That is close to the tree the person applied it to, and may differ in small ways.</li>
+<li><b>Cards left out.</b> 17 of the 61 cards could not be scored, and they are in none of these numbers.</li>
+<li><b>Past changes only.</b> The replay covers the person's own past cards. Live pull requests may look different.</li>
+</ul>
+
+<h2 id="next">What comes next</h2>
+<p>The observer keeps running in observe mode. A week of verdicts on changes to build files ends on 17 December 2026. The fuller report is due that day, and it will update this post.</p>
+<p>A companion post, <i><a href="../system-1-vs-system-2/">A fast check and an LLM reviewer, on the same 44 changes</a></i>, compares the judge with an LLM reviewer, System 2, asked the same question about the same 44 cards: cost, speed, how often each is right to pass or hold, and how many guard-weakening changes each catches.</p>
+<p>The three conditions from part 3 still stand. It never decides a change to the gate itself. When it is unsure, it holds. It is measured. Nothing in this post turns it on.</p>
+<p class="fine">Part 4 of 4. Before it: <a href="../guardrails-follow-risk/">Guardrails follow risk, not capability</a>, <a href="../why-protected-paths-dont-scale/">Why protected paths don&#39;t scale on their own</a> and <a href="../from-protected-paths-to-system-1/">From protected paths to System 1</a>.</p>
+</main>
+<footer class="site-footer">
+<span class="mode" aria-hidden="true">NORMAL</span>
+<span class="path">blog/system-1-trial/</span>
+<span class="end"><span>urzuahq</span><nav aria-label="Footer"><a href="../../blog/">Blog</a><a href="../../start/">Start</a><a href="../../docs/">Docs</a><a href="https://github.com/urzuahq">GitHub</a></nav></span>
+</footer>
+</body>
+</html>

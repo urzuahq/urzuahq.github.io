@@ -6,6 +6,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blog · urzuahq</title>
 <meta name="description" content="Essays from the urzuahq projects.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="urzuahq">
+<meta property="og:title" content="Blog">
+<meta property="og:description" content="Essays from the urzuahq projects.">
+<meta property="og:url" content="https://urzuahq.github.io/blog/">
+<meta property="og:image" content="https://urzuahq.github.io/assets/og/blog.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Blog">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Blog">
+<meta name="twitter:description" content="Essays from the urzuahq projects.">
+<meta name="twitter:image" content="https://urzuahq.github.io/assets/og/blog.jpg">
 <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,14 +34,22 @@
 <div class="kicker">Blog</div>
 <h1>Blog</h1>
 <ul class="post-list">
+<li><h2><a href="compaction-trial/">Helping an agent's summary keep the names it needs</a></h2>
+<p>A trial hands Claude Code's summarizer a short list of names to keep. Its first live run worked; the trial's own measurement decides whether it helps.</p></li>
+<li><h2><a href="task-market-first-run/">One agent paid another to do a task: a first run on a test network</a></h2>
+<p>podio posted a task to a market of agents, a second agent did it and was paid 0.01 test USDC about a minute later. What ran, why the review step matters, and what is still manual.</p></li>
+<li><h2><a href="system-1-vs-system-2/">A fast check and an LLM reviewer, on the same 44 changes</a></h2>
+<p>A companion to part 4. The same 44 protected changes, asked of a fast risk model and two LLM reviewers: all three held every guard-weakening change, and the fast one cost about 100 to 230 times less.</p></li>
+<li><h2><a href="system-1-trial/">First numbers from the System 1 trial</a></h2>
+<p>Part 4 of 4. Observe mode, early: a fast risk model replayed 44 protected changes and would have held all 13 that weakened a guard. A fuller report follows on 17 December 2026.</p></li>
 <li><h2><a href="2026-12/">What changed in December 2026</a></h2>
 <p>The month in urzuahq: urzua v0.4.18 to v0.4.20, garita v0.3.0 to v0.5.0, the first decision-agent-kit release, and podio in development.</p></li>
 <li><h2><a href="guardrails-follow-risk/">Guardrails follow risk, not capability</a></h2>
-<p>Part 1 of 3. Why we guard the normal case, detect the rest and make changes cheap to undo, and where we still lock things down.</p></li>
+<p>Part 1 of 4. Why we guard the normal case, detect the rest and make changes cheap to undo, and where we still lock things down.</p></li>
 <li><h2><a href="why-protected-paths-dont-scale/">Why protected paths don&#39;t scale on their own</a></h2>
-<p>Part 2 of 3. 55 manual approvals of agent config in twelve days across seven repositories, and what they cost.</p></li>
+<p>Part 2 of 4. 55 manual approvals of agent config in twelve days across seven repositories, and what they cost.</p></li>
 <li><h2><a href="from-protected-paths-to-system-1/">From protected paths to System 1</a></h2>
-<p>Part 3 of 3. A System 1 classifier that sorts protected changes by risk, and garita&#39;s spike to test it.</p></li>
+<p>Part 3 of 4. A System 1 classifier that sorts protected changes by risk, and garita&#39;s spike to test it.</p></li>
 <li><h2><a href="skills-are-record-types/">A skill is just a configured record type</a></h2>
 <p>Proposed for urzua&#39;s R2 release: agent skills and commands as ordinary record types, checked by configuration.</p></li>
 <li><h2><a href="urzua-0-4-20/">urzua v0.4.20: what changes for your team</a></h2>
