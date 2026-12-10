@@ -210,14 +210,18 @@ def fold_mobile():
     c = C("phone")
     top = c.title(FOLD["title"], accent=FOLD["accent"]) + 30
     y = top
+    ys = {}
     for k, h in (("a", 280), ("b", 335), ("c", 280)):
         hd, nm, rows, col = FOLD[k]
         c.card(60, y, 960, h, nm, rows, heading=hd, fruit_name=col)
-        if k != "a":
-            pass
+        ys[k] = (y, h)
         if k == "b":
             c.arrow([(540, y + h + 6), (540, y + h + 44)])
         y += h + 50
+    # Exact feeds the result too, routed down the right margin past the folded card.
+    ya, ha = ys["a"]
+    yc, hc = ys["c"]
+    c.arrow([(1026, ya + ha / 2), (1052, ya + ha / 2), (1052, yc + hc / 2), (1026, yc + hc / 2)], head=20)
     c.save(OUT / "garita-fold.mobile.jpg")
 
 
