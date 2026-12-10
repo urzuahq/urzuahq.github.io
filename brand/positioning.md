@@ -1,6 +1,8 @@
 # urzuahq positioning brief
 
-A proposal for the maintainer to approve. Nothing here is applied yet. Once it is approved, each domain changes its own repository's lines; this brief changes none of them.
+Adopted by the maintainer on 2026-12-10 (decision 2602, answered on the status page): "b: adopt; headline 'Routine agent changes pass; risky ones get people.'" Each domain changes its own repository's lines; this brief changes none of them.
+
+**Site headline:** Routine agent changes pass; risky ones get people.
 
 ## Who we write for
 
@@ -70,7 +72,7 @@ Tested on five reader agents (a CTO and four platform engineers): all five descr
 | **urzua** | Decision records plus a policy gate, for any record type. Agent PRs fail CI when the decision or evidence they need is missing. | urzua is an ADR tool and a policy gate in one, but general-purpose. You define your record types (decisions, specs, incidents, a backlog) as files in your repo. urzua validates them, and fails a pull request when a decision or evidence your rules require is missing. It runs as a CLI, a git hook and a CI check, and returns JSON an agent can act on. (After the test: "fails a pull request when it doesn't link to an accepted decision" narrowed to what the rules require, which is what urzua does.) |
 | **podio** | Run a team of agents and decide their work from one page, with a receipt for every check. | Keep the current lead: "Agents do the work. A person decides, on one page, with a receipt for every check." |
 
-The CTO's tagline, for the org or the site headline if the maintainer prefers the bottleneck first: "Routine agent changes pass; risky ones get people."
+Site headline (chosen): "Routine agent changes pass; risky ones get people." The org line above stays the GitHub description and the profile's lead.
 
 ## Plain definitions, near first use
 
