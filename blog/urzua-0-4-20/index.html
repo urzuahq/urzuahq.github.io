@@ -43,7 +43,7 @@
 <p><code>urzua new</code> takes a new flag, <code>--in &lt;folder&gt;</code>, which writes the record into that folder and creates it if needed. All the folders share one numbering. A new record gets one more than the highest number in any of them, so each folder does not count from 1.</p>
 <figure class="shot">
 <picture>
-<source media="(max-width: 640px)" srcset="folders.mobile.jpg">
+<source media="(max-width: 640px)" srcset="folders.mobile.jpg" width="1080" height="1350">
 <img src="folders.jpg" width="1600" height="1000" alt="Two folders, docs/adr/2025 holding ADR-1 and docs/adr/2026 holding ADR-2, both feed one count: the next record is one more than the highest number in any folder, and no folder counts from 1." loading="lazy" decoding="async">
 </picture>
 </figure>
@@ -95,7 +95,7 @@ urzua new adr "Second record" --in docs/adr/2026</code></pre>
 }</code></pre>
 <figure class="shot">
 <picture>
-<source media="(max-width: 640px)" srcset="field-formats.mobile.jpg">
+<source media="(max-width: 640px)" srcset="field-formats.mobile.jpg" width="1080" height="1350">
 <img src="field-formats.jpg" width="1600" height="1400" alt="A rule declared under field_formats.name, a pattern and a maximum length of 64, is read against a pull request whose record has name PDF_Tools. The result is a field.value-format finding at error severity: field name holds PDF_Tools, which does not match the pattern." loading="lazy" decoding="async">
 </picture>
 </figure>
@@ -106,7 +106,7 @@ urzua new adr "Second record" --in docs/adr/2026</code></pre>
 <p>A reviewer or CI job can now ask whether a proposed record passes as of a given commit, whatever is on disk. <code>urzua check --stdin-path &lt;path&gt;</code> reads one proposed record from stdin and judges it without writing anything. Before, it judged against the files on disk. With <code>--at &lt;rev&gt;</code> it reads the configuration, the <code>authority</code> table (who may accept or reject which records), the record’s committed copy and every record it links to from the commit <code>&lt;rev&gt;</code> names. A job that judges a pull request can run it once at the merge base and once at the tip, and get each commit’s answer.</p>
 <figure class="shot">
 <picture>
-<source media="(max-width: 640px)" srcset="check-at-commit.mobile.jpg">
+<source media="(max-width: 640px)" srcset="check-at-commit.mobile.jpg" width="1080" height="1350">
 <img src="check-at-commit.jpg" width="1600" height="1400" alt="A proposed record, name PDF_Tools, is read from stdin and nothing is written. It is judged twice with --at: once against the base commit and once against the tip. Each commit supplies its own configuration, authority table, committed copy of the record and linked records, and gives its own answer." loading="lazy" decoding="async">
 </picture>
 </figure>
