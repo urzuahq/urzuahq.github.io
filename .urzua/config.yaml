@@ -158,14 +158,17 @@ rules:
   status.unreachable-state: warn
 authority:
   decider_table: base
+  # Agents open the pull requests, so the maintainer's approval is the evidence.
+  evidence: [pr-author, pr-approver]
   waivable: never
   deciders:
     maintainers: {logins: [beauwilliams]}
   gates:
   - {type: adr, to: [Accepted, Rejected, Superseded], by: maintainers}
   # Decision 2607: the maintainer decides the workflows, the gate CI runs and what
-  # the site publishes; agents merge the rest. Same list as .garita and CODEOWNERS.
-  - paths: [".github/workflows", ".github/CODEOWNERS", "Makefile", "scripts/check.sh", "scripts/published.txt"]
+  # the site publishes; agents merge the rest. Same list as .garita and CODEOWNERS,
+  # plus this file, so that no agent can loosen the gate on its own.
+  - paths: [".github/workflows", ".github/CODEOWNERS", "Makefile", "scripts/check.sh", "scripts/published.txt", ".urzua/config.yaml"]
     by: maintainers
 harness:
   outside_writes: shared
