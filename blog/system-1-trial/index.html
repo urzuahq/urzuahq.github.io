@@ -42,7 +42,7 @@
     <li><b class="k">Observe mode only.</b> The model blocks or passes nothing. 44 cards is a small sample, and a fuller report on 17 December 2026 will update this post.</li>
     <li>At a threshold of 0.5, 16 of the 44 would pass and 28 would hold. <b class="k">All 13 cards that weakened a guard would hold,</b> at every threshold we tried.</li>
     <li>2 false passes, against 17 for the hand-built model we tried before, which also passed 10 guard-weakening cards.</li>
-    <li>About 460 ms and about 900 input tokens per verdict.</li>
+    <li>About 460 ms per verdict. At the judge’s list price, all 44 verdicts cost $0.0028 together, and a typical one about $0.00004. A comparison with an LLM reviewer on the same cards follows in a companion post.</li>
   </ul>
 </div>
 <p><b class="k">In this post</b></p>
@@ -110,7 +110,8 @@
 
 <h2 id="cost">Speed and cost</h2>
 <p>In the replay, the median verdict took 460 ms and read 897 input tokens. All 44 together read 69,740 input tokens.</p>
-<p>On the first observer run, there were 11 open pull requests in 5 repositories. 9 would pass and 2 would hold. Those verdicts took 0.6 to 2.2 seconds, about 1.0 s at the median, and read 670 to 10,578 input tokens each. The provider's price per token is not recorded yet, so we give cost in tokens.</p>
+<p>The judge runs on SubQ Snap, which lists $0.04 per million input tokens and charges nothing for output (<a href="https://subq.ai/snap">subq.ai/snap</a>, read 10 December 2026; Snap is free to use until 13 December 2026). At that price the whole 44-card replay cost $0.0028, under a third of a cent. The median verdict cost $0.000036, and the average one $0.000063.</p>
+<p>On the first observer run, there were 11 open pull requests in 5 repositories. 9 would pass and 2 would hold. Those verdicts took 0.6 to 2.2 seconds, about 1.0 s at the median, and read 670 to 10,578 input tokens each. At the same price those verdicts cost $0.000027 to $0.00042 each.</p>
 
 <h2 id="limits">What this does not show</h2>
 <ul>
@@ -124,6 +125,7 @@
 
 <h2 id="next">What comes next</h2>
 <p>The observer keeps running in observe mode. A week of verdicts on changes to build files ends on 17 December 2026. The fuller report is due that day, and it will update this post.</p>
+<p>A companion post will compare the judge with an LLM reviewer, System 2, asked the same question about the same 44 cards: cost, speed, how often each is right to pass or hold, and how many guard-weakening changes each catches.</p>
 <p>The three conditions from part 3 still stand. It never decides a change to the gate itself. When it is unsure, it holds. It is measured. Nothing in this post turns it on.</p>
 <p class="fine">Part 4 of 4. Before it: <a href="../guardrails-follow-risk/">Guardrails follow risk, not capability</a>, <a href="../why-protected-paths-dont-scale/">Why protected paths don&#39;t scale on their own</a> and <a href="../from-protected-paths-to-system-1/">From protected paths to System 1</a>.</p>
 </main>
