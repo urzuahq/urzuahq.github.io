@@ -31,7 +31,7 @@
 <nav aria-label="Main"><a href="../../blog/">blog/</a><a href="../../start/">start/</a><a href="../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
 </div></header>
 <main class="wrap">
-<div class="kicker">urzuahq · guardrails · part 3 of 3</div>
+<div class="kicker">urzuahq · guardrails · part 3 of 4</div>
 <h1>From protected paths to System 1: scaling agent output without losing control</h1>
 <p class="lead">In part 2, <i><a href="../why-protected-paths-dont-scale/">Why protected paths don&#39;t scale on their own</a></i>, one person approved 55 changes to agent config across 7 repositories in 12 days, most of them mechanical. Per-change human approval does not grow with agent output. Our answer is System 1: in garita's terms, a decision model, here a small model that scores each change so that a person sees the ones that need them.</p>
 <p>One commitment first. We will publish what the model let through, what it held back, how often the person overrode it, and every change it let through that it should have held.</p>
@@ -104,7 +104,7 @@
 
 <h2 id="fixed-and-tested">What is fixed, and what we are testing</h2>
 <p>Fixed: the three conditions above, and that a person still approves anything the model holds. Being tested: whether a model can sort protected changes well enough to meet them, what it needs to see to do it, and where its threshold should sit. If it lets through something it should have held, that goes in the post too.</p>
-<p class="fine">Part 3 of 3. Before it: <a href="../guardrails-follow-risk/">Guardrails follow risk, not capability</a> and <a href="../why-protected-paths-dont-scale/">Why protected paths don&#39;t scale on their own</a>.</p>
+<p class="fine">Part 3 of 4. Before it: <a href="../guardrails-follow-risk/">Guardrails follow risk, not capability</a> and <a href="../why-protected-paths-dont-scale/">Why protected paths don&#39;t scale on their own</a>. Next: <a href="../system-1-trial/">First numbers from the System 1 trial</a>.</p>
 </main>
 <footer class="site-footer">
 <span class="mode" aria-hidden="true">NORMAL</span>

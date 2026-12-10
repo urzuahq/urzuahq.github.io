@@ -31,7 +31,7 @@
 <nav aria-label="Main"><a href="../../blog/">blog/</a><a href="../../start/">start/</a><a href="../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
 </div></header>
 <main class="wrap">
-<div class="kicker">urzuahq · guardrails · part 2 of 3 · lessons</div>
+<div class="kicker">urzuahq · guardrails · part 2 of 4 · lessons</div>
 <h1>Why protected paths don&#39;t scale on their own</h1>
 <p class="lead">55 approvals, 7 repositories, 12 days, one person. Across the urzuahq repositories, the files that steer agents are protected. An agent may not change them. It prepares the patch, the maintainer applies it with one click, then approves the pull request. We ran that for twelve days and counted. It works, and it has made one person the bottleneck.</p>
 <p class="byline">Numbers from the orchestration log, 28 November to 10 December 2026.</p>
@@ -105,7 +105,7 @@
 <p>This is why garita puts <code>.garita</code> and the CI workflow files in the highest risk class by construction, whatever a repository's own rules say. Its <a href="https://github.com/urzuahq/garita/blob/main/docs/rfc/RFC-3-systems-and-risk-classes.md">RFC-3</a> gives the reason: a change to either can change the gate. The twelve days did not weaken that reasoning. It showed what the rule costs when nothing sits between "an agent made a change" and "a person looked at it".</p>
 
 <p>Protecting these files is right. Making one person approve every change to them is not going to scale as agents do more. The follow-up is what we are trying instead.</p>
-<p class="fine">Part 2 of 3. Before it: <a href="../guardrails-follow-risk/">Guardrails follow risk, not capability</a>. Next: <a href="../from-protected-paths-to-system-1/">From protected paths to System 1</a>.</p>
+<p class="fine">Part 2 of 4. Before it: <a href="../guardrails-follow-risk/">Guardrails follow risk, not capability</a>. Next: <a href="../from-protected-paths-to-system-1/">From protected paths to System 1</a>, then <a href="../system-1-trial/">First numbers from the System 1 trial</a>.</p>
 </main>
 <footer class="site-footer">
 <span class="mode" aria-hidden="true">NORMAL</span>
