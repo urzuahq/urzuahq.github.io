@@ -1,17 +1,5 @@
-# Mirrors the protected list in .garita/config.yaml (sized by RFC-56): the
-# maintainer reviews a change to these paths. Everything else merges once its
-# checks, garita and an independent review pass.
-/.github/                 @beauwilliams
-/.garita/                 @beauwilliams
-/.orch/                   @beauwilliams
-/.podio/                  @beauwilliams
-/.urzua/config.yaml       @beauwilliams
-/.urzua/templates/        @beauwilliams
-/.claude/                 @beauwilliams
-/CLAUDE.md                @beauwilliams
-/AGENTS.md                @beauwilliams
-/Makefile                 @beauwilliams
-/scripts/check.sh         @beauwilliams
+# What the maintainer always reviews (decision 2607): the workflows that gate
+# merges and deploys, and the list of what the site publishes. Everything else
+# merges once CI is green and a second agent has reviewed the exact head.
+/.github/workflows/       @beauwilliams
 /scripts/published.txt    @beauwilliams
-/scripts/requirements.txt @beauwilliams
-/assets/vendor/           @beauwilliams
