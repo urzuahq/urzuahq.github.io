@@ -1,0 +1,97 @@
+"""Link-preview cards and Open Graph tags.
+
+Writes a 1200x630 card for every hand-written page, one shared by the generated docs pages (scripts/docs.py links it), and a fallback (assets/og/site.jpg) for any other page, to assets/og/<name>.jpg and puts the
+og:/twitter: tags after the page's description meta. Run from the repository root:
+uv run --with pillow python brand/og.py   (then make manifest)
+"""
+import html, re, sys
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont
+
+SITE = "https://urzuahq.github.io/"
+FONTS = Path(".claude/skills/blog-figures/fonts")
+GROUND, INK, MUTED = (243, 244, 246), (20, 24, 31), (90, 99, 114)
+FRUIT = [(15, 91, 240), (18, 181, 80), (255, 210, 31), (255, 122, 26), (229, 35, 61)]
+U = [(0, 0), (0, 1), (1, 1), (2, 1), (2, 0)]
+W, H, K = 1200, 630, 2
+PAGES = {
+    "index.html": ("home", "urzuahq"),
+    "start/index.html": ("start", "urzuahq · start"),
+    "blog/index.html": ("blog", "urzuahq · blog"),
+    "404.html": ("site", None),
+    "docs/guardrails/index.html": ("docs", None),
+}
+for p in sorted(Path("blog").glob("*/index.html")):
+    PAGES[str(p)] = (p.parent.name, "urzuahq · blog")
+
+def font(name, px):
+    return ImageFont.truetype(str(FONTS / name), px * K)
+
+def wrap(d, text, fnt, width):
+    lines, cur = [], ""
+    for word in text.split():
+        trial = f"{cur} {word}".strip()
+        if cur and d.textlength(trial, font=fnt) > width * K:
+            lines.append(cur); cur = word
+        else:
+            cur = trial
+    return lines + [cur]
+
+def card(title, kicker, out):
+    im = Image.new("RGB", (W * K, H * K), GROUND)
+    d = ImageDraw.Draw(im)
+    q, x0, y0 = 22, 80, 72
+    for (cx, cy), c in zip(U, FRUIT):
+        d.rectangle([(x0 + cx * q) * K, (y0 + cy * q) * K, (x0 + (cx + 1) * q) * K - 1, (y0 + (cy + 1) * q) * K - 1], fill=c)
+    d.text(((x0 + 3 * q + 22) * K, (y0 + 2 * q) * K), kicker, font=font("JetBrainsMono-SemiBold.ttf", 30), fill=MUTED, anchor="ls")
+    for px, most in ((68, 3), (60, 3), (52, 3), (46, 4), (40, 5)):
+        fnt = font("JetBrainsMono-Bold.ttf", px)
+        lines = wrap(d, title, fnt, W - 160)
+        if len(lines) <= most:
+            break
+    lh = px * 1.22
+    top = 150 + (370 - len(lines) * lh) / 2
+    for i, line in enumerate(lines):
+        d.text((80 * K, (top + i * lh) * K), line, font=fnt, fill=INK)
+    d.text((80 * K, (H - 64) * K), "urzuahq.github.io", font=font("JetBrainsMono-Regular.ttf", 26), fill=MUTED, anchor="ls")
+    band = W / 5
+    for i, c in enumerate(FRUIT):
+        d.rectangle([int(i * band * K), (H - 18) * K, int((i + 1) * band * K), H * K], fill=c)
+    im.resize((W, H), Image.LANCZOS).save(out, quality=88, optimize=True, progressive=True)
+
+def tags(title, desc, url, image, alt):
+    t = [("property", "og:type", "article" if "/blog/" in url and not url.endswith("/blog/") else "website"),
+         ("property", "og:site_name", "urzuahq"),
+         ("property", "og:title", title), ("property", "og:description", desc),
+         ("property", "og:url", url), ("property", "og:image", image),
+         ("property", "og:image:width", "1200"), ("property", "og:image:height", "630"),
+         ("property", "og:image:alt", alt),
+         ("name", "twitter:card", "summary_large_image"), ("name", "twitter:title", title),
+         ("name", "twitter:description", desc), ("name", "twitter:image", image)]
+    return "".join(f'<meta {k}="{n}" content="{html.escape(v, quote=True)}">\n' for k, n, v in t if v)
+
+Path("assets/og").mkdir(parents=True, exist_ok=True)
+card("Docs for the urzuahq tools", "urzuahq · docs", "assets/og/docs.jpg")
+card("Agent changes, held to decisions your team wrote down.", "urzuahq", "assets/og/site.jpg")
+generated = {"docs/index.html"} | {str(p) for p in Path("docs/urzua").rglob("*.html")}  # scripts/docs.py writes their tags
+published = [l.strip() for l in open("scripts/published.txt") if l.strip()]
+for root in published:
+    for p in sorted(Path(root).rglob("*.html")) if Path(root).is_dir() else [Path(root)] if root.endswith(".html") else []:
+        if str(p) not in generated:
+            PAGES.setdefault(str(p), ("site", None))
+for page, (name, kicker) in PAGES.items():
+    s = Path(page).read_text(encoding="utf-8")
+    s = re.sub(r'<meta (?:property="og:|name="twitter:)[^>]*>\n', "", s)
+    title = html.unescape(re.search(r"<title>(.*?)</title>", s, re.S).group(1)).removesuffix(" · urzuahq").strip()
+    m = re.search(r'<meta name="description" content="([^"]*)">\n', s)
+    desc = html.unescape(m.group(1)) if m else ""
+    if page == "index.html":
+        title = "Routine agent changes pass; risky ones get people."  # ADR-4 headline
+    url = SITE + page.removesuffix("index.html")
+    img = f"assets/og/{name}.jpg"
+    if kicker:
+        card(title, kicker, img)
+    block = tags(title, desc, url, SITE + img, f"{title}, urzuahq")
+    anchor = m.end() if m else s.index("</title>\n") + len("</title>\n")
+    Path(page).write_text(s[:anchor] + block + s[anchor:], encoding="utf-8")
+    print(page, "->", img)
