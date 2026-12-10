@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A week of approving agent config by hand · urzuahq</title>
+<meta name="description" content="55 manual approvals of agent config in twelve days across seven repositories, what they were, and the spike we run next.">
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<header class="site-header"><div class="bar">
+<a class="brand" href="../../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/lockup-dark.svg"><img src="../../assets/lockup-light.svg" alt="urzua" width="142" height="28"></picture></a>
+<nav aria-label="Main"><a href="../../blog/">blog/</a><a href="../../start/">start/</a><a href="../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="wrap">
+<div class="kicker">urzuahq · guardrails · part 2 of 2</div>
+<h1>A week of approving agent config by hand</h1>
+<p class="lead"><a href="../guardrails-follow-risk/">Part 1</a> argued that a control should follow the risk it covers. This part tests that on one control we kept strict.</p>
+<p>Across the urzuahq repositories, the files that steer agents are protected. An agent may not change them. It prepares the patch, the maintainer applies it with one click, then approves the pull request. We ran that for twelve days and counted. It works, and it has made one person the bottleneck.</p>
+<p class="byline">Numbers from the orchestration log, 28 November to 10 December 2026.</p>
+
+<div class="tldr">
+  <b>TL;DR</b>
+  <ul>
+    <li><b class="k">55</b> Apply cards for protected-path changes across 7 repositories. Each one was a manual step for one person.</li>
+    <li>Most were low-risk and repetitive: one policy rolled out to every repository, a feature switched on, a generated file regenerated.</li>
+    <li>These files stay sensitive because they steer agents. A change to them can change the gate itself.</li>
+    <li>Next: a spike where a System 1 model scores each protected change, so a low-risk one can go through without the person. Results to follow.</li>
+  </ul>
+</div>
+
+<h2>The rule</h2>
+<p>These files are protected in every repository: urzua's config, garita's config, CODEOWNERS, the orchestration config, and the agent files generated from them. An agent that needs to change one does not write it. It prepares the patch and stops. The maintainer applies the patch from an Apply card in the orchestration tool, then approves the pull request that carries it.</p>
+<p>The point is simple. An agent should not widen its own permissions unseen, so a person looks at every such change.</p>
+
+<h2>What 12 days looked like</h2>
+<p>The log shows 55 Apply cards for protected-path changes, across 7 repositories. A card can touch more than one file, so the counts below add up to more than 55.</p>
+<div class="tbl"><table>
+  <tr><th>File</th><th>Cards touching it</th></tr>
+  <tr><td><code>.urzua/config.yaml</code></td><td data-label="Cards touching it" class="n">31</td></tr>
+  <tr><td><code>.garita/config.yaml</code></td><td data-label="Cards touching it" class="n">18</td></tr>
+  <tr><td><code>CODEOWNERS</code></td><td data-label="Cards touching it" class="n">17</td></tr>
+  <tr><td><code>.orch/config.yml</code></td><td data-label="Cards touching it" class="n">16</td></tr>
+  <tr><td>Generated agent files (<code>AGENTS.md</code>, <code>harness.lock</code>, <code>.claude/settings.json</code>, plugin <code>hooks.json</code>, <code>.claude/commands</code>)</td><td data-label="Cards touching it" class="n">about 10</td></tr>
+  <tr><td>CI workflows and templates</td><td data-label="Cards touching it" class="n">a few</td></tr>
+</table></div>
+
+<h2>What the cards were</h2>
+<p>Four patterns cover almost all of them.</p>
+<p><b>One policy, every repository.</b> The same change landed once per repository. Resizing the protected paths took 9 cards. Adding a roadmap relation took 5. A review gate took 7, including a redo after the policy changed. Guarded auto-merge took 3.</p>
+<p><b>Switching on a feature through config.</b> An Accept button and the record types behind it: 7 cards.</p>
+<p><b>Regenerated agent files.</b> A hook or a command changed, and the files generated from it had to follow. One such change took 2 cards.</p>
+<p><b>Rework and duplicates.</b> At least 3 pairs of cards where the second repeated or redid the first.</p>
+<p>Most of these were low-risk and repetitive. The check was not the slow part. The person was. The cards arrived across seven repositories, and every one waited for the same person.</p>
+
+<h2>Why these files stay sensitive</h2>
+<p>They steer agents. A config change can switch a check off, widen who may merge, or change what an agent is told to do. When an agent edits one of these, it is changing the rules it is held to. That is the gate changing itself.</p>
+<p>This is why garita puts <code>.garita</code> and the CI workflow files in the highest risk class by construction, whatever a repository's own rules say. Its <a href="https://github.com/urzuahq/garita/blob/main/docs/rfc/RFC-3-systems-and-risk-classes.md">RFC-3</a> gives the reason: a change to either can change the gate. The week did not weaken that reasoning. It showed what the rule costs when nothing sits between "an agent made a change" and "a person looked at it".</p>
+
+<h2>The next step</h2>
+<p>The data points one way: relax the policy, and take on a little more risk, cost and complexity.</p>
+<p>garita's RFC-3 names three systems. <a href="../system-0/">System 0</a> is fast deterministic checks: urzua, linters, tests. System 1 is a decision model. System 2 is LLM inference. So far a protected change has gone to a person, whatever its size.</p>
+<p>The idea is that a System 1 model scores each protected diff. A low-risk one goes through without the person. The rest still wait for them. We are spiking that in garita now, to see whether it holds up. We have not published a design, and we are not describing one here.</p>
+<p>The <a href="../../docs/guardrails/">guardrails guide</a> describes the gate as it stands today. The spike would change who looks at a protected change, which is why we are measuring it before turning it on.</p>
+
+<h2>What comes next</h2>
+<p>We will publish the spike's numbers, including what it let through and what it held back. If it lets through something it should have held, that goes in the post too.</p>
+</main>
+<footer class="site-footer">
+<span class="mode" aria-hidden="true">NORMAL</span>
+<span class="path">blog/a-week-of-protected-files/</span>
+<span class="end"><span>urzuahq</span><nav aria-label="Footer"><a href="../../blog/">Blog</a><a href="../../start/">Start</a><a href="../../docs/">Docs</a><a href="https://github.com/urzuahq">GitHub</a></nav></span>
+</footer>
+</body>
+</html>
