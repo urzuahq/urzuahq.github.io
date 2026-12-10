@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From protected paths to System 1: scaling agent output without losing control · urzuahq</title>
+<meta name="description" content="Protecting agent config by hand made one person the bottleneck. What we are doing about it: a System 1 classifier that sorts protected changes by risk, and garita's spike to test it.">
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<header class="site-header"><div class="bar">
+<a class="brand" href="../../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/lockup-dark.svg"><img src="../../assets/lockup-light.svg" alt="urzua" width="142" height="28"></picture></a>
+<nav aria-label="Main"><a href="../../blog/">blog/</a><a href="../../start/">start/</a><a href="../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="wrap">
+<div class="kicker">urzuahq · guardrails · part 3 of 3</div>
+<h1>From protected paths to System 1: scaling agent output without losing control</h1>
+<p class="lead">In part 2, <i>Why protected paths don&#39;t scale on their own</i>, one person approved 55 changes to agent config across 7 repositories in 12 days, most of them mechanical. Per-change human approval does not grow with agent output. Our answer is System 1: in garita's terms, a decision model, here a small model that scores each change so that a person sees the ones that need them.</p>
+<p>One commitment first. We will publish what the model let through, what it held back, how often the person overrode it, and every change it let through that it should have held.</p>
+
+<div class="tldr">
+  <b>TL;DR</b>
+  <ul>
+    <li>Protecting a whole file treats a typo and a switched-off check the same way.</li>
+    <li>Others who hit this wall moved to policies on kinds of change, with a classifier sorting them, tuned on outcomes.</li>
+    <li>Next: a model scores each protected change, so low-risk ones skip the queue and anything touching the gate itself still waits for a person. garita is spiking it now. Results to follow.</li>
+  </ul>
+</div>
+
+<h2>Three kinds of check</h2>
+<p>garita's <a href="https://github.com/urzuahq/garita/blob/main/docs/rfc/RFC-3-systems-and-risk-classes.md">RFC-3</a> names three systems, by the kind of compute that answers. <a href="../system-0/">System 0</a> is fast deterministic checks: urzua, linters, tests. System 1 is a decision model. System 2 is LLM inference. A repository's risk classes say how far up the systems a change must go. So far a protected change has skipped all of that and gone straight to a person.</p>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="systems.mobile.jpg" width="1080" height="1350">
+<img src="systems.jpg" width="1600" height="1400" alt="Three boxes stacked, with arrows pointing up from one to the next. At the bottom, System 0: fast deterministic checks (urzua, linters, tests). Above it, System 1: a decision model that scores each change. At the top, System 2: LLM inference. The title says risk classes set how far up a change goes." loading="lazy" decoding="async">
+</picture>
+</figure>
+
+<h2>Others hit the same wall</h2>
+<p>We are not the first. On 8 December 2026 the Claude Code team wrote up how their review kept up while pull requests for Claude Code and the Claude apps doubled roughly every 45 days: <a href="https://claude.dev/blog/our-prs-doubled-every-45-days/">Our PRs doubled every 45 days</a>. Three points line up with ours.</p>
+<ul>
+<li>Instead of saying a file is sensitive, they say what kinds of change a file allows. Classifiers detect specific changes, and an approval policy sits on top.</li>
+<li>Their first attempt, a decision tree over several risk factors, flagged too many safe changes. A simpler classifier, given a description of the system and where its risks are, worked better.</li>
+<li>They tuned the classifiers on outcome data (incidents, public issues, reverts, fix-forwards) with a held-out set, and look at those outcomes every day. Across their web and desktop, mobile and CLI repositories, reverts per 1,000 changes fell from 4.9 in June to 1.6 in October, while the changes merged each month grew more than sevenfold.</li>
+</ul>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="reverts.mobile.jpg" width="1080" height="1350">
+<img src="reverts.jpg" width="1600" height="1000" alt="Two bars of reverts per 1,000 changes: 4.9 in June and 1.6 in October, drawn to scale, the October bar in blue. A box beside them says that the changes merged each month grew more than sevenfold over the same period." loading="lazy" decoding="async">
+</picture>
+</figure>
+<p>Their numbers come from a far larger codebase than ours, and ours are 55 cards in twelve days. What carries over is the shape of the answer: say what kind of change a path allows, let a model sort the routine ones from the rest, and measure what it lets through.</p>
+
+<h2>The next step</h2>
+<p>So we are relaxing it, a little and on purpose: some protected changes will skip the person, at the price of a new model to run and trust.</p>
+<p>The idea is that a System 1 model scores each protected diff. A low-risk one goes through without the person. The rest still wait for them. We are spiking that in garita now, to see whether it holds up.</p>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="flow.mobile.jpg" width="1080" height="1350">
+<img src="flow.jpg" width="1600" height="1000" alt="A box for the System 1 decision model, which scores each protected diff. Two arrows lead from it. A blue one goes to the low-risk outcome, which goes through without the person. A black one goes to the rest, which still waits for the person." loading="lazy" decoding="async">
+</picture>
+</figure>
+<h2>What "without losing control" has to mean</h2>
+<p>Before any of it goes live, the spike has to meet three conditions, and we will report against each.</p>
+<ul>
+<li><b>It never decides the gate itself.</b> A change to garita's own configuration or the CI workflows stays with a person, whatever the score. garita already puts those in the highest class by construction.</li>
+<li><b>When it is unsure, it holds.</b> A change the model cannot score with confidence waits for the person, as every protected change does today.</li>
+<li><b>It is measured.</b> We count what it let through, what it held back, and how often the person overrode it.</li>
+</ul>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="conditions.mobile.jpg" width="1080" height="1350">
+<img src="conditions.jpg" width="1600" height="1400" alt="Three boxes, one per condition. It never decides the gate: a change to garita's own configuration or the CI workflows stays with a person, whatever the score. It holds when unsure: a change the model cannot score with confidence waits for the person. It is measured: we count what it let through, what it held back, and how often the person overrode it." loading="lazy" decoding="async">
+</picture>
+</figure>
+<p>The <a href="../../docs/guardrails/">guardrails guide</a> describes the gate as it stands today. The spike would change who looks at a protected change, which is why we are measuring it before turning it on.</p>
+
+<h2>What is fixed, and what we are testing</h2>
+<p>Fixed: the three conditions above, and that a person still approves anything the model holds. Being tested: whether a model can sort protected changes well enough to meet them, what it needs to see to do it, and where its threshold should sit. If it lets through something it should have held, that goes in the post too.</p>
+</main>
+<footer class="site-footer">
+<span class="mode" aria-hidden="true">NORMAL</span>
+<span class="path">blog/from-protected-paths-to-system-1/</span>
+<span class="end"><span>urzuahq</span><nav aria-label="Footer"><a href="../../blog/">Blog</a><a href="../../start/">Start</a><a href="../../docs/">Docs</a><a href="https://github.com/urzuahq">GitHub</a></nav></span>
+</footer>
+</body>
+</html>
