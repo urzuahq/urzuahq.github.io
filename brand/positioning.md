@@ -4,7 +4,7 @@ A proposal for the maintainer to approve. Nothing here is applied yet. Once it i
 
 ## Who we write for
 
-A CTO or engineering lead whose review queue is the bottleneck: agents open more pull requests than their people can read. Every line leads with what changes for that reader:
+A CTO or engineering lead whose review queue is the bottleneck: agents open more pull requests than their people can read. garita is the answer to that; urzua is the traceability under it. Every line leads with what changes for that reader:
 
 - fewer pull requests a person has to read;
 - the risky ones still reach a person;
@@ -40,14 +40,37 @@ The one-sentence version, for any page that uses the terms: "System 0 is the rul
 
 Words to drop from leads and taglines: "neurosymbolic", "governance plane", "control plane", "records" without saying what they are (decisions written down as files in the repository).
 
+## Roles: which tool answers which problem
+
+From the second reader test: only garita cuts review volume, so garita is the answer to the review bottleneck. urzua keeps every change traceable to a decision and its evidence. Lead with garita for the bottleneck, and with urzua for traceability. Categories, in the readers' words: garita is agent change triage; urzua is a decision-record policy gate.
+
+How they fit: garita decides what review a change needs and runs its checks; urzua can be one of those checks, beside your linters and tests. garita sits on top of CODEOWNERS and branch protection: it decides what review a change needs, and GitHub still enforces it.
+
 ## One-liners
+
+Tested on five reader agents (a CTO and four platform engineers): all five described both tools correctly in one line with this copy, and none could before the rewrite. Changes after the test are marked.
 
 | | GitHub description | README or page lead |
 |---|---|---|
-| **Org** (site, profile) | Agent changes must match decisions you wrote down. | Agents open more pull requests than people can read. urzuahq checks each one against the decisions and rules you wrote down, lets the low-risk ones through, and sends the risky ones to a person, with a record of what was checked. |
-| **urzua** | Fails agent pull requests that lack the decision and evidence your rules require. | urzua fails a pull request when the decisions and evidence your rules require are missing or broken: a decision that only a named person may accept, accepted by someone else; a test a decision cites that does not exist; a link that points nowhere. Decisions live in your repository as files, so the agent that writes the change can write the decision too, and urzua checks both. It checks that evidence exists and is linked, not that the code is right. |
-| **garita** | Risk-based policy control layer for agent-authored change. (chosen) | garita sorts each pull request by risk and requires the matching review before it merges: low-risk changes go through on green checks, risky ones wait for a person. You declare the classes; it reports which class a change fell into and why. |
-| **podio** | Run a team of agents and decide their work from one page, with a receipt for every check. | Keep the current lead: "Agents do the work. A person decides, on one page, with a receipt for every check." It already leads with the outcome. |
+| **Org** (site, profile) | Agent changes, held to decisions your team wrote down. | Agents open more pull requests than people can read. urzuahq decides how much review each change needs, so routine changes merge on green checks and risky ones go to people, and holds every change to the decisions your team wrote down. |
+| **garita** | Risk-based policy control layer for agent-authored change. (chosen) | garita decides how much review each change needs, from the paths it touches. Every change runs its checks; routine changes merge on green checks, risky ones need a person's approval. garita's own policy and your CI config always fall in the highest class you declare. Next, being tested: a risk score that lets routine agent changes through, with its misses published. (After the test: what works today first, the score last.) |
+| **urzua** | Decision records plus a policy gate, for any record type. Agent PRs fail CI when the decision or evidence they need is missing. | urzua is an ADR tool and a policy gate in one, but general-purpose. You define your record types (decisions, specs, incidents, a backlog) as files in your repo. urzua validates them, and fails a pull request when a decision or evidence your rules require is missing. It runs as a CLI, a git hook and a CI check, and returns JSON an agent can act on. (After the test: "fails a pull request when it doesn't link to an accepted decision" narrowed to what the rules require, which is what urzua does.) |
+| **podio** | Run a team of agents and decide their work from one page, with a receipt for every check. | Keep the current lead: "Agents do the work. A person decides, on one page, with a receipt for every check." |
+
+The CTO's tagline, for the org or the site headline if the maintainer prefers the bottleneck first: "Routine agent changes pass; risky ones get people."
+
+## Words to define near first use
+
+- **Accepted:** a decision whose status was set by the person your configuration names as its decider.
+- **Evidence:** the test, file or link a record names to show the work is done; urzua checks it exists and is linked, not that it is right.
+- **Routine:** the class your garita policy gives to low-risk paths, which merge on green checks.
+- **Policy:** the classes and paths in garita's configuration, and who must approve each.
+- **Control layer:** garita's place between a pull request and the merge: it decides the review, GitHub enforces it.
+
+## What each README still needs (for its domain)
+
+- urzua: one failing pull request with its JSON finding; who accepts a decision and where; what it does that a general policy engine over config files does not (it knows record types, their lifecycles and the links between records).
+- garita: measured misses once the score exists; how the score is calibrated; how a repository defines "routine".
 
 What urzua is, for the README body. The maintainer, 2026-12-10: "It is an ADR tool plus a policy gate, but it's more general purpose." So say it plainly: urzua is a decision log and a policy gate in one. The decisions are files in your repository, and the gate fails a pull request against them. It is more general than either: any record with a lifecycle (decisions, specs, a backlog, bugs) can be declared in configuration, and the rules that gate a merge are configuration too, not code.
 
