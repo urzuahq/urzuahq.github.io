@@ -1,7 +1,8 @@
 ---
 Stable-Id: 01M8STMZFQVBZANSNASY80CS4T
-Status: InProgress
+Status: Done
 Implements:
+Realized-by: code:docs/guardrails/index.html, code:docs/index.html
 ---
 # 14 — How the guardrails work docs page
 
@@ -25,3 +26,5 @@ The maintainer approved this org plan in central's thread on 2026-12-01: "in ter
 > |---|---|---|
 > | 2026-12-01 | Initial record. | **structural** |
 > | 2026-12-02 | Partly delivered by urzuahq/urzuahq.github.io#29: docs/guardrails/ exists, is linked from the docs index, names the flow and passes `make ci`. Remaining: today only the git hooks call garita, and urzua does not yet emit the group a change needs, so the page marks both as planned. The milestone stays open until they are true or the maintainer changes its scope. | **structural** |
+> | 2026-12-10 | The maintainer changed its scope on decision 2895 (status page, 2026-12-10: "Close as delivered"): the page is delivered (#29). The two items it marks as planned (CI and the harness calling garita; urzua emitting the group a change needs) belong to garita and urzua, and the page is updated when they land. Realized-by added so the status is computed from it (next row). | **structural** |
+> | 2026-12-10 | Tool-authored (by beauwilliams, identity: gh-verified, actor: agent): recomputed `Status` from `Realized-by computes to Implemented` -- stated `InProgress` disagreed with the computed value `Done`. | **structural** |
