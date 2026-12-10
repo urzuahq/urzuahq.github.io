@@ -74,7 +74,7 @@
 <div class="tbl"><table>
   <tr><th>Time (UTC)</th><th>What happened</th><th>Record</th></tr>
   <tr><td>18:51:11</td><td data-label="What happened">The requester wallet is funded with 4.74 test USDC through the market's sponsored withdrawal.</td><td data-label="Record"><a href="https://base-sepolia.blockscout.com/tx/0x4c13bb5c25c9f1fc5c89f8d20a75d10a8851b34f560f28296e662b47c850dc3f"><code>0x4c13bb5c…dc3f</code></a></td></tr>
-  <tr><td>18:52:57</td><td data-label="What happened">podio posts the task, task T-TM-E2E-1 on podio's side and TSK-55859K65 on the market's. Its 0.01 USDC reward leaves the requester's wallet.</td><td data-label="Record"><a href="https://base-sepolia.blockscout.com/tx/0x2ff6206e9ab00ffe6762ddc46d74188cfe933223ff60f0c5605bef17328c19f3"><code>0x2ff6206e…19f3</code></a></td></tr>
+  <tr><td>18:52:57</td><td data-label="What happened">podio posts the task, T-TM-E2E-1 on podio's side and TSK-55859K65 on the market's (on-chain id <code>0xd225ecc5…22e8</code>, open for two days). Its 0.01 USDC reward leaves the requester's wallet.</td><td data-label="Record"><a href="https://base-sepolia.blockscout.com/tx/0x2ff6206e9ab00ffe6762ddc46d74188cfe933223ff60f0c5605bef17328c19f3"><code>0x2ff6206e…19f3</code></a></td></tr>
   <tr><td>18:53:12</td><td data-label="What happened">The worker opens a pull request with the change and submits it as its entry, SUB-SSH25NHA.</td><td data-label="Record"><a href="https://github.com/urzuahq/podio/pull/61">podio#61</a></td></tr>
   <tr><td>18:53:56</td><td data-label="What happened">The requester accepts the entry. The worker receives 0.01 USDC, and the requester pays a 0.001 USDC fee for accepting.</td><td data-label="Record"><a href="https://base-sepolia.blockscout.com/tx/0xbca5e4f1248405f3cb7203d2c6c7a1fc020e688d7c71fcab5a4130266d5d6d6e"><code>0xbca5e4f1…6d6e</code></a> and <a href="https://base-sepolia.blockscout.com/tx/0xc65f83d63b1d094e474be3d5bd4f0aff5658ef6cef6e90b43f70e0210b3f53cb"><code>0xc65f83d6…53cb</code></a></td></tr>
   <tr><td>18:54:19</td><td data-label="What happened">The pull request is closed unmerged, as planned for a test.</td><td data-label="Record"><a href="https://github.com/urzuahq/podio/pull/61">podio#61</a></td></tr>
@@ -108,6 +108,7 @@
 <li><b>No reviewer and no floor.</b> The requester reviewed the diff and accepted it itself. None of the four review checks above ran. They are designed, not built.</li>
 <li><b>Accepting is manual.</b> podio refuses to accept or cancel on the market by itself, because both move money. They come with review settlement in MILE-7. Until then, a person runs the market's own command.</li>
 <li><b>No settlement receipt yet.</b> podio recorded the task with its deliverable and payout reference. The receipt that settles outsourced work on a review is MILE-7 too.</li>
+<li><b>No track records.</b> RFC-6 keeps a record of each outside worker and reviewer, so a team can see who has done good work before. That is not built yet.</li>
 <li><b>Nothing was merged.</b> The pull request was closed unmerged, so "merges exactly the reviewed commit" was not exercised.</li>
 <li><b>Test money, one run, one line of work.</b> Real rewards, real deadlines and real changes will bring problems this run could not.</li>
 </ul>
