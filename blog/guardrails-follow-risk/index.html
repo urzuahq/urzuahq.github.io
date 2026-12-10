@@ -35,7 +35,7 @@
 <p>We gave our agents their own GitHub App identity. We required code-owner review on protected paths. It still leaves one gap: an agent that runs as the developer's own user, on their machine, can reach their admin token.</p>
 <figure class="shot">
 <picture>
-<source media="(max-width: 640px)" srcset="gap.mobile.jpg">
+<source media="(max-width: 640px)" srcset="gap.mobile.jpg" width="1080" height="1350">
 <img src="gap.jpg" width="1600" height="1000" alt="Two columns. In the first, an agent has an identity of its own, then code-owner review applies on protected paths. In the second, an agent runs as the developer's user on their machine, and can reach the developer's admin token." loading="lazy" decoding="async">
 </picture>
 </figure>
@@ -55,7 +55,7 @@
 <p>If a mistake is small, caught fast and undone fast, a heavy control is cost without return. If any of the three is bad, the control earns its weight.</p>
 <figure class="shot">
 <picture>
-<source media="(max-width: 640px)" srcset="questions.mobile.jpg">
+<source media="(max-width: 640px)" srcset="questions.mobile.jpg" width="1080" height="1350">
 <img src="questions.jpg" width="1600" height="1400" alt="Three questions, each with its answer from the post. How much damage could it do: a typo in a draft post and a leaked signing key are not the same size. How fast is it caught: minutes with a check on every pull request, maybe never with none. How fast is it undone: one revert in git, but not a published release or a rotated secret." loading="lazy" decoding="async">
 </picture>
 </figure>
@@ -66,7 +66,7 @@
 <p>And we undo cheaply. Records and configuration live in git. A bad change is a revert.</p>
 <figure class="shot">
 <picture>
-<source media="(max-width: 640px)" srcset="layers.mobile.jpg">
+<source media="(max-width: 640px)" srcset="layers.mobile.jpg" width="1080" height="1350">
 <img src="layers.jpg" width="1600" height="1400" alt="Three layers. Guard the normal case: the harness refuses an edit that accepts a record or writes a protected path. Detect the rest: CI checks every pull request, and a shell command that changes a protected path is reported, not stopped. Undo cheaply: records and configuration live in git, so a bad change is a revert." loading="lazy" decoding="async">
 </picture>
 </figure>
@@ -76,7 +76,7 @@
 <p>Some things do not undo. A release goes out to people who install it. A secret, once exposed, stays exposed until it is rotated. Production data changed is not always recoverable. Here the three questions come out the other way, so the control is worth its friction: a person decides, and an agent does not hold the key.</p>
 <figure class="shot">
 <picture>
-<source media="(max-width: 640px)" srcset="lockdown.mobile.jpg">
+<source media="(max-width: 640px)" srcset="lockdown.mobile.jpg" width="1080" height="1350">
 <img src="lockdown.jpg" width="1600" height="1400" alt="Three things that do not undo: a release, which goes out to people who install it; a secret, which stays exposed until it is rotated; and production data, which is not always recoverable. Each points to one box: a person decides, and an agent does not hold the key." loading="lazy" decoding="async">
 </picture>
 </figure>
