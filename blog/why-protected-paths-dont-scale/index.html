@@ -31,8 +31,15 @@
     <li>The files stay sensitive because a change to them can change the gate itself.</li>
   </ul>
 </div>
+<p><b class="k">In this post</b></p>
+<ul>
+  <li><a href="#the-rule">The rule</a></li>
+  <li><a href="#twelve-days">What 12 days looked like</a></li>
+  <li><a href="#the-cards">What the cards were</a></li>
+  <li><a href="#why-sensitive">Why these files stay sensitive</a></li>
+</ul>
 
-<h2>The rule</h2>
+<h2 id="the-rule">The rule</h2>
 <p>These files are protected in every repository: urzua's config, garita's config, CODEOWNERS, the orchestration config, and the agent files generated from them. An agent that needs to change one does not write it. It prepares the patch and stops. The maintainer applies the patch from an Apply card in the orchestration tool, then approves the pull request that carries it.</p>
 <figure class="shot">
 <picture>
@@ -42,7 +49,7 @@
 </figure>
 <p>The point is simple. An agent should not widen its own permissions unseen, so a person looks at every such change.</p>
 
-<h2>What 12 days looked like</h2>
+<h2 id="twelve-days">What 12 days looked like</h2>
 <p>The log shows 55 Apply cards for protected-path changes, across 7 repositories. A card can touch more than one file, so the counts below add up to more than 55.</p>
 <div class="tbl"><table>
   <tr><th>File</th><th>Cards touching it</th></tr>
@@ -54,7 +61,7 @@
   <tr><td>CI workflows and templates</td><td data-label="Cards touching it" class="n">a few</td></tr>
 </table></div>
 
-<h2>What the cards were</h2>
+<h2 id="the-cards">What the cards were</h2>
 <p>24 of the 55 were one policy rolled out to repository after repository. Four patterns cover almost all of them.</p>
 <p><b>Rework and duplicates.</b> At least 3 pairs of cards where the second repeated or redid the first. A card filed before a policy settled had to be filed again after it.</p>
 <p><b>One policy, every repository.</b> The same change landed once per repository. Resizing the protected paths took 9 cards. Adding a roadmap relation took 5. A review gate took 7, including a redo after the policy changed. Guarded auto-merge took 3.</p>
@@ -74,7 +81,7 @@
 </picture>
 </figure>
 
-<h2>Why these files stay sensitive</h2>
+<h2 id="why-sensitive">Why these files stay sensitive</h2>
 <p>They steer agents. A config change can switch a check off, widen who may merge, or change what an agent is told to do. When an agent edits one of these, it is changing the rules it is held to. That is the gate changing itself.</p>
 <figure class="shot">
 <picture>

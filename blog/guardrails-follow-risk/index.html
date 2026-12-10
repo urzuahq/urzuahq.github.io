@@ -30,8 +30,18 @@
     <li><b class="k">Lock down</b> what you cannot undo: releases, secrets, production.</li>
   </ul>
 </div>
+<p><b class="k">In this post</b></p>
+<ul>
+  <li><a href="#what-we-hit">What we hit</a></li>
+  <li><a href="#not-adversaries">Agents are not adversaries</a></li>
+  <li><a href="#three-questions">Three questions for any control</a></li>
+  <li><a href="#guard-detect-undo">Guard, detect, undo</a></li>
+  <li><a href="#lockdown">Where lockdown still pays</a></li>
+  <li><a href="#how-we-say-it">How urzua and garita say it</a></li>
+  <li><a href="#take-away">What to take from it</a></li>
+</ul>
 
-<h2>What we hit</h2>
+<h2 id="what-we-hit">What we hit</h2>
 <p>We gave our agents their own GitHub App identity. We required code-owner review on protected paths. It still leaves one gap: an agent that runs as the developer's own user, on their machine, can reach their admin token.</p>
 <figure class="shot">
 <picture>
@@ -42,11 +52,11 @@
 <p>Closing that gap for real would take a GitHub App and a sandbox for every developer. It would also take stricter branch rules, and those would land on human collaborators too, not only on agents. That is a lot of friction aimed at a risk we had not yet seen happen.</p>
 <p>So we made two calls. We kept the organization admin bypass and wrote down that we accept the risk. And we deferred giving agents a separate Unix user. Both are written down as decisions, not left as oversights.</p>
 
-<h2>Agents are not adversaries</h2>
+<h2 id="not-adversaries">Agents are not adversaries</h2>
 <p>The realistic failure is a confident mistake, not an attack. An agent marks a task done that is not. It accepts a design decision it was only asked to draft. It edits a file the process says a person owns. It does these things in good faith, quickly and with a plausible explanation.</p>
 <p>A control built for an attacker is expensive, and it does little for that kind of failure. A control built for the confident mistake can be much lighter, because the mistake is visible once someone looks.</p>
 
-<h2>Three questions for any control</h2>
+<h2 id="three-questions">Three questions for any control</h2>
 <ul>
 <li><b>How much damage could it do?</b> A typo in a draft post and a leaked signing key are not the same size.</li>
 <li><b>How fast is it caught?</b> A check on every pull request catches a bad change in minutes. With no check, it may never be caught.</li>
@@ -60,7 +70,7 @@
 </picture>
 </figure>
 
-<h2>Guard, detect, undo</h2>
+<h2 id="guard-detect-undo">Guard, detect, undo</h2>
 <p>For the normal case we guard. The agent harness, installed by urzua (the tool that checks our decision records), refuses an agent's edit that accepts a record or writes a protected path, such as CI workflows or urzua's own configuration. The agent gets a refusal and fixes its work.</p>
 <p>For everything else we detect. CI checks every pull request. A shell command that changes a status or a protected path is reported after it runs. It is not stopped. <a href="../../docs/guardrails/">Our guardrails page</a> says what they do not do. They guard the normal case; they are not a security boundary. And where an agent works under the maintainer's token, GitHub cannot tell the two apart.</p>
 <p>And we undo cheaply. Records and configuration live in git. A bad change is a revert.</p>
@@ -72,7 +82,7 @@
 </figure>
 <p>None of this makes a change correct. A passing check says the records have the declared shape and that the evidence they name exists and is linked. It does not say the evidence is the right evidence.</p>
 
-<h2>Where lockdown still pays</h2>
+<h2 id="lockdown">Where lockdown still pays</h2>
 <p>Some things do not undo. A release goes out to people who install it. A secret, once exposed, stays exposed until it is rotated. Production data changed is not always recoverable. Here the three questions come out the other way, so the control is worth its friction: a person decides, and an agent does not hold the key.</p>
 <figure class="shot">
 <picture>
@@ -82,7 +92,7 @@
 </figure>
 <p>Spend friction where a mistake is costly or hard to reverse, and nowhere else.</p>
 
-<h2>How urzua and garita say it</h2>
+<h2 id="how-we-say-it">How urzua and garita say it</h2>
 <p>garita is the tool that decides who must approve a change. A repository declares risk classes and which paths fall into each. This site declares three:</p>
 <div class="tbl"><table>
   <tr><th>Class</th><th>Paths</th><th>Who approves</th></tr>
@@ -92,7 +102,7 @@
 </table></div>
 <p>The same idea shows up in how urzua treats a rule it cannot satisfy yet. It does not turn the rule off. A waiver is a record with a reason and an expiry. The finding still shows up in the output, and it stops blocking only until the date. When the date passes, the finding comes back.</p>
 
-<h2>What to take from it</h2>
+<h2 id="take-away">What to take from it</h2>
 <p>Write down what you guard, what you only detect, and what you accept. Put the accepted risks where a reader will find them. Revisit them when something changes. A control you can explain is worth more than one that only sounds strict.</p>
 <p class="fine">Part 1 of 3. Next: <a href="../why-protected-paths-dont-scale/">Why protected paths don&#39;t scale on their own</a>, then <a href="../from-protected-paths-to-system-1/">From protected paths to System 1</a>.</p>
 </main>

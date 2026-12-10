@@ -23,9 +23,28 @@
 <div class="note-box">
 <p><b>Not shipped.</b> This page describes work proposed for urzua's R2 release, targeted for 23 December 2026. It is not in any release yet. The two proposals it draws on are drafts, not decisions, and details may change before it ships.</p>
 </div>
+<div class="tldr">
+  <b>In short</b>
+  <ul>
+    <li><b class="k">Not shipped:</b> this is work proposed for urzua's R2 release, targeted for 23 December 2026. The two proposals behind it are drafts, not decisions.</li>
+    <li><b class="k">The idea:</b> a skill and a command are two more record types declared in configuration, with no code in the engine that knows what a skill is.</li>
+    <li><b class="k">The gap:</b> in 0.4.20 urzua cannot declare a record that is a folder or a record named instead of numbered. RFC-52 and RFC-54 propose both.</li>
+    <li><b class="k">What it would check:</b> a name over 64 characters or different from its folder, an XML tag in a description, a folder with no <code>SKILL.md</code>, a referenced attachment that is missing.</li>
+    <li><b class="k">Its limit:</b> it checks that a skill file has the declared shape and that its links resolve, not that the skill is good.</li>
+  </ul>
+</div>
+<p><b class="k">In this post</b></p>
+<ul>
+  <li><a href="#what-a-skill-is">What a skill file is</a></li>
+  <li><a href="#configuration">Configuration, not special code</a></li>
+  <li><a href="#profiles">The profiles, as proposed</a></li>
+  <li><a href="#what-it-checks">What it would check</a></li>
+  <li><a href="#what-it-would-not">What it would not do</a></li>
+  <li><a href="#where-this-stands">Where this stands</a></li>
+</ul>
 <p class="lead">Coding agents read instructions from files in your repository. Agents also edit those files. urzua already checks decision records against a declared configuration. Two proposals would let it check skill and command files the same way, as one more record type, with no code in the engine that knows what a skill is.</p>
 
-<h2>What a skill file is</h2>
+<h2 id="what-a-skill-is">What a skill file is</h2>
 <p>An agent skill is a folder named after the skill. It holds a <code>SKILL.md</code> file with a short header and instructions, and sometimes scripts beside it. The public Agent Skills format sets limits on that header: <code>name</code> must equal the folder name, use lowercase letters, digits and hyphens, and run to at most 64 characters. <code>description</code> runs to at most 1024 characters and holds no XML tags.</p>
 <p>A slash command file is simpler: one Markdown file with a frontmatter header, in a folder such as <code>.claude/commands/</code>. Its file name is the command a person or agent types. <code>done.md</code> is <code>/done</code>.</p>
 <figure class="shot">
@@ -36,7 +55,7 @@
 </figure>
 <p>Both are structured prose that agents run on, and nothing checks them unless someone writes a script. In urzua's own repository, four command files exist in two folders, identical for now, and nothing would report them drifting apart.</p>
 
-<h2>Configuration, not special code</h2>
+<h2 id="configuration">Configuration, not special code</h2>
 <p>urzua's founding claim is one config-driven engine instead of every team writing its own linter. A record type is declared in <code>.urzua/config.yaml</code>: where its files live, which fields they carry, which statuses exist, what counts as evidence, and who may decide. That file is an <a href="../system-0/#ontology">ontology in Gruber's sense</a>, an explicit specification of what the records are.</p>
 <p>RFC-52 proposes that a skill and a command are just two more declarations. The engine gains general options that any record type may use, and <code>urzua init</code> gains <code>skill</code> and <code>command</code> profiles written out as ordinary configuration. The RFC records the maintainer's answer on this point: "A: a 'skill' profile in urzua init, no skill-specific engine code".</p>
 <p>Two shapes cannot be declared in urzua 0.4.20:</p>
@@ -52,7 +71,7 @@
 </figure>
 <p>The third need, a field whose value is open but shaped, is already in 0.4.20 as <code>field_formats</code>, with <code>pattern</code>, <code>forbid_pattern</code> and <code>max_length</code>.</p>
 
-<h2>The profiles, as proposed</h2>
+<h2 id="profiles">The profiles, as proposed</h2>
 <p>Proposed syntax, copied from RFC-52. It is not accepted by any release. The RFC calls its field-pattern key names illustrative, and the shipped key is <code>field_formats</code>, so expect this to change.</p>
 <pre><code class="language-yaml">record_types:
   skill:
@@ -77,7 +96,7 @@
     field_shapes:
       description: {max_length: 1024, forbid_pattern: '&lt;[^&gt;]+&gt;'}</code></pre>
 
-<h2>What it would check</h2>
+<h2 id="what-it-checks">What it would check</h2>
 <p>Planned work in MILE-402 lists the findings a fixture skill corpus must produce:</p>
 <ul>
 <li>a <code>name</code> over 64 characters, or one that differs from its folder;</li>
@@ -94,7 +113,7 @@
 <p>Two files with the same name id in one type are a duplicate finding naming both paths. That is how the copied command files would surface: the repository has to say which copy is the source. A pointer to a skill or command resolves like any other, and <code>urzua graph</code> shows the edge.</p>
 <p>The rest already exists for every type, and a profile only configures it: a lifecycle with allowed status moves, a gate on who may make a move, a revision log, and evidence pinned to the files it names. A gate on a skill's <code>Active</code> status, the RFC notes, would let an agent draft a skill but not publish it.</p>
 
-<h2>What it would not do</h2>
+<h2 id="what-it-would-not">What it would not do</h2>
 <p>urzua would check that a skill file has the declared shape and that its links resolve. It would not check that the skill is good. A skill can pass every check and still give an agent bad instructions. RFC-52 lists "Judging what a record says" as a non-goal, along with running evals and calling a model.</p>
 <figure class="shot">
 <picture>
@@ -103,7 +122,7 @@
 </picture>
 </figure>
 
-<h2>Where this stands</h2>
+<h2 id="where-this-stands">Where this stands</h2>
 <div class="state">
   <div class="now"><b>Proposed</b>RFC-52, "Folder records and field patterns for any record type": <code>Status: Draft</code>. RFC-54, "A record type can take its ids from file or folder names": <code>Status: Draft</code>. Both record the maintainer's answers to their open questions; neither is accepted. An ADR still has to decide each.</div>
   <div class="next"><b>Planned</b>MILE-380 (folder records and name ids), MILE-402 (the profiles, and urzua declaring its own commands) and MILE-405 (declared evidence categories): each <code>Status: Planned</code>, Phase 1.</div>
