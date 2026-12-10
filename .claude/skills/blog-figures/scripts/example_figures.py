@@ -44,7 +44,7 @@ STEP_FRUIT = ("green", "yellow", "orange")
 def flow(path):
     c = C("wide")
     c.title(FLOW["title"], accent=FLOW["accent"])
-    w, gap, y, h = 420, 70, 320, 380
+    w, gap, y, h = 420, 70, 300, 440
     for i, (heading, name, rows) in enumerate(FLOW["steps"]):
         x = 110 + i * (w + gap)
         c.card(x, y, w, h, name, rows, heading=heading, fruit_name=STEP_FRUIT[i])
@@ -57,7 +57,7 @@ def flow(path):
 def flow_mobile(path):
     c = C("phone")
     top = c.title(FLOW["title"], accent=FLOW["accent"]) + 30
-    w, h, gap = 960, 250, 60
+    w, h, gap = 960, 270, 50
     for i, (heading, name, rows) in enumerate(FLOW["steps"]):
         y = top + i * (h + gap)
         c.card(60, y, w, h, name, rows, heading=heading, fruit_name=STEP_FRUIT[i])
@@ -71,7 +71,7 @@ def compare(path):
     c = C("wide")
     c.title(COMPARE["title"], accent=COMPARE["accent"])
     for i, (heading, name, rows) in enumerate((COMPARE["left"], COMPARE["right"])):
-        c.card(110 + i * 710, 320, 670, 380, name, rows, heading=heading, fruit_name=("orange", "green")[i])
+        c.card(110 + i * 710, 300, 670, 440, name, rows, heading=heading, fruit_name=("orange", "green")[i])
     c.source(COMPARE["source"])
     c.save(path)
 
@@ -80,7 +80,7 @@ def compare_mobile(path):
     c = C("phone")
     top = c.title(COMPARE["title"], accent=COMPARE["accent"]) + 30
     for i, (heading, name, rows) in enumerate((COMPARE["left"], COMPARE["right"])):
-        c.card(60, top + i * 440, 960, 400, name, rows, heading=heading, fruit_name=("orange", "green")[i])
+        c.card(60, top + i * 440, 960, 420, name, rows, heading=heading, fruit_name=("orange", "green")[i])
     c.source(COMPARE["source"])
     c.save(path)
 

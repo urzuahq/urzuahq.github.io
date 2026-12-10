@@ -25,6 +25,7 @@ if not THEME_PATH.exists():
     THEME_PATH = HERE / "theme.example.json"
 T = json.loads(THEME_PATH.read_text())
 K = 2  # supersampling factor
+BAND = 16  # height of a card's fruit band; card() moves its content down by the same amount
 
 SIZES = {"wide": (1600, 1000), "tall": (1600, 1400), "phone": (1080, 1350)}
 # Minimum text sizes at publish size, so a figure stays readable on a 390px phone.
@@ -131,12 +132,13 @@ class C:
 
     def box(self, x, y, w, h, fill=None, outline=None, width=3, radius=22, stripe=None):
         """A rounded box; stripe names a fruit colour drawn as a band along its top edge."""
-        self.d.rounded_rectangle([x * K, y * K, (x + w) * K, (y + h) * K], radius=radius * K, fill=fill or rgb("box"), outline=outline or rgb("ink"), width=width * K)
+        rect = [x * K, y * K, (x + w) * K, (y + h) * K]
+        self.d.rounded_rectangle(rect, radius=radius * K, fill=fill or rgb("box"))
         if stripe:
-            band = 16
-            self.d.rounded_rectangle([x * K, y * K, (x + w) * K, (y + band + radius) * K], radius=radius * K, fill=fruit(stripe), outline=outline or rgb("ink"), width=width * K)
-            self.d.rectangle([(x + width) * K, (y + band) * K, (x + w - width) * K, (y + band + radius) * K], fill=fill or rgb("box"))
-            self.d.line([x * K, (y + band) * K, (x + w) * K, (y + band) * K], fill=outline or rgb("ink"), width=width * K)
+            self.d.rounded_rectangle([x * K, y * K, (x + w) * K, (y + BAND + radius) * K], radius=radius * K, fill=fruit(stripe))
+            self.d.rectangle([x * K, (y + BAND) * K, (x + w) * K, (y + BAND + radius + 2) * K], fill=fill or rgb("box"))
+            self.d.line([x * K, (y + BAND) * K, (x + w) * K, (y + BAND) * K], fill=outline or rgb("ink"), width=width * K)
+        self.d.rounded_rectangle(rect, radius=radius * K, outline=outline or rgb("ink"), width=width * K)
 
     def card(self, x, y, w, h, name, rows=(), heading=None, accent=False, fruit_name=None):
         """A named object: optional mono heading, a display-face name, then wrapped sans rows.
@@ -146,7 +148,7 @@ class C:
         accent=True outlines the card in ink at a heavier weight, for the one card the figure is about.
         """
         self.box(x, y, w, h, outline=rgb("ink"), width=5 if accent else 3, stripe=fruit_name)
-        cy = y + (44 if fruit_name else 28)
+        cy = y + 28 + (BAND if fruit_name else 0)
         if heading:
             self.label(x + 30, cy, heading, fill=fruit(fruit_name, text=True) if fruit_name else rgb("muted"))
             cy += self.px["mono"] + 14
