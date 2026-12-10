@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / ".claude" / "skills" / "blog-figures" / "scripts"))
 
-from figure import C, K, font, rgb  # noqa: E402
+from figure import C, K, font, fruit, rgb  # noqa: E402
 
 OUT = ROOT / "blog" / "why-protected-paths-dont-scale"
 LOG = "Source: orchestration log, 28 November to 10 December 2026"
@@ -24,7 +24,7 @@ FLOW = {
         ("Step 2", "Apply card", ["The maintainer applies the patch"]),
         ("Step 3", "Approval", ["The maintainer approves the pull request"]),
     ],
-    "source": "Illustrative",
+    "source": "",
 }
 
 ROLLOUT = {
@@ -61,8 +61,13 @@ LOOP = {
         ("Rules", ["The ones the agent is held to"]),
     ],
     "back": "The gate changing itself",
-    "source": "Illustrative",
+    "source": "",
 }
+
+
+# Colour by meaning: blue is the agent, orange is what waits for the person, red is the open gap.
+STEP_FRUIT = ("blue", "orange", "orange")
+LOOP_FRUIT = ("blue", "orange", "orange")
 
 
 def rect(c, x, y, w, h, fill):
@@ -81,10 +86,10 @@ def line(c, pts, fill, width=4):
 def apply_flow(path):
     c = C("wide")
     c.title(FLOW["title"], accent=FLOW["accent"])
-    w, gap, y, h = 420, 60, 360, 420
+    w, gap, y, h = 420, 60, 360, 444
     for i, (heading, name, rows) in enumerate(FLOW["steps"]):
         x = 110 + i * (w + gap)
-        c.card(x, y, w, h, name, rows, heading=heading)
+        c.card(x, y, w, h, name, rows, heading=heading, fruit_name=STEP_FRUIT[i])
         if i < 2:
             c.arrow([(x + w + 8, y + h / 2), (x + w + gap - 8, y + h / 2)])
     c.source(FLOW["source"])
@@ -96,8 +101,8 @@ def apply_flow_mobile(path):
     top = c.title(FLOW["title"], accent=FLOW["accent"]) + 40
     w, gap = 960, 56
     y = top
-    for i, ((heading, name, rows), h) in enumerate(zip(FLOW["steps"], (205, 205, 265))):
-        c.card(60, y, w, h, name, rows, heading=heading)
+    for i, ((heading, name, rows), h) in enumerate(zip(FLOW["steps"], (221, 221, 281))):
+        c.card(60, y, w, h, name, rows, heading=heading, fruit_name=STEP_FRUIT[i])
         if i < 2:
             c.arrow([(540, y + h + 6), (540, y + h + gap - 6)])
         y += h + gap
@@ -113,7 +118,7 @@ def rollout(path):
     for i, (name, n) in enumerate(ROLLOUT["rows"]):
         y = top + i * 130
         c.text(110, y, name, px=48)
-        rect(c, 110, y + 62, n * unit, 44, rgb("accent"))
+        rect(c, 110, y + 62, n * unit, 44, fruit("orange"))
         num(c, 110 + n * unit + 24, y + 56, str(n), 56)
     c.source(ROLLOUT["source"])
     c.save(path)
@@ -126,7 +131,7 @@ def rollout_mobile(path):
     for i, (name, n) in enumerate(ROLLOUT["rows"]):
         y = top + i * 175
         c.text(60, y, name, px=42)
-        rect(c, 60, y + 58, n * unit, 50, rgb("accent"))
+        rect(c, 60, y + 58, n * unit, 50, fruit("orange"))
         num(c, 60 + n * unit + 20, y + 56, str(n), 52)
     c.source(ROLLOUT["source"])
     c.save(path)
@@ -135,7 +140,7 @@ def rollout_mobile(path):
 # -- figure 3: the cost was interruptions ----------------------------------------------
 def tally(c, x, y, per_row, size, gap):
     for i in range(COST["total"]):
-        rect(c, x + (i % per_row) * (size + gap), y + (i // per_row) * (size + gap), size, size, rgb("accent"))
+        rect(c, x + (i % per_row) * (size + gap), y + (i // per_row) * (size + gap), size, size, fruit("orange"))
     rows = -(-COST["total"] // per_row)
     return y + rows * (size + gap)
 
@@ -144,7 +149,7 @@ def time_bars(c, x, y, width, label_px, bar_h, pitch):
     for i, (label, minutes) in enumerate(COST["bars"]):
         by = y + i * pitch
         c.text(x, by, label, px=label_px)
-        rect(c, x, by + label_px + 22, minutes / COST["axis_max"] * width, bar_h, rgb("ink"))
+        rect(c, x, by + label_px + 22, minutes / COST["axis_max"] * width, bar_h, fruit("orange"))
     ay = y + len(COST["bars"]) * pitch
     line(c, [(x, ay), (x + width, ay)], rgb("muted"), 3)
     for minutes, tick in COST["axis"]:
@@ -187,19 +192,19 @@ def cost_mobile(path):
 def loop(path):
     c = C("tall")
     top = c.title(LOOP["title"], accent=LOOP["accent"]) + 50
-    w, gap, h = 420, 60, 560
-    hs = (300, 560, 300)
+    w, gap, h = 420, 60, 576
+    hs = (316, 576, 316)
     for i, (name, rows) in enumerate(LOOP["cards"]):
         x = 110 + i * (w + gap)
-        c.card(x, top, w, hs[i], name, rows)
+        c.card(x, top, w, hs[i], name, rows, fruit_name=LOOP_FRUIT[i])
         if i < 2:
             c.arrow([(x + w + 8, top + 90), (x + w + gap - 8, top + 90)])
-    acc = rgb("accent")
+    acc = fruit("red")
     by = top + h + 70
     x1, x3 = 110 + w / 2, 110 + 2 * (w + gap) + w / 2
     line(c, [(x3, top + hs[2] + 8), (x3, by), (x1, by)], acc)
     c.arrow([(x1 + 10, by), (x1, by), (x1, top + hs[0] + 8)], fill=acc)
-    c.label(x1 + 40, by + 24, LOOP["back"], fill=acc)
+    c.label(x1 + 40, by + 24, LOOP["back"], fill=fruit("red", text=True))
     c.source(LOOP["source"])
     c.save(path)
 
@@ -208,16 +213,16 @@ def loop_mobile(path):
     c = C("phone")
     top = c.title(LOOP["title"], accent=LOOP["accent"]) + 40
     w, gap = 800, 56
-    hs = [165, 275, 165]
+    hs = [181, 291, 181]
     y = top
     ys = []
     for (name, rows), h in zip(LOOP["cards"], hs):
-        c.card(60, y, w, h, name, rows)
+        c.card(60, y, w, h, name, rows, fruit_name=LOOP_FRUIT[len(ys)])
         ys.append((y, h))
         y += h + gap
     for (y0, h0) in ys[:2]:
         c.arrow([(460, y0 + h0 + 6), (460, y0 + h0 + gap - 6)])
-    acc = rgb("accent")
+    acc = fruit("red")
     rx = 60 + w + 80
     y_mid3 = ys[2][0] + ys[2][1] / 2
     y_mid1 = ys[0][0] + ys[0][1] / 2

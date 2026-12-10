@@ -12,25 +12,27 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / ".claude/skills/blog-figures/scripts"))
 
-from figure import C, font  # noqa: E402
+from figure import BAND, C, font  # noqa: E402
 
 OUT = ROOT / "blog/skills-are-record-types"
 
 
-def card_h(c, w, name, rows, heading=None):
-    cy = 28 + (c.px["mono"] + 14 if heading else 0)
+# Colour by meaning, a card is (name, rows, heading, fruit): orange is a proposal that waits for a person's
+# decision, yellow what is declared or checked, plain ink what is today or only a finding or not yet shipped.
+def card_h(c, w, name, rows, heading=None, fruit_name=None, pad=24):
+    cy = 28 + (BAND if fruit_name else 0) + (c.px["mono"] + 14 if heading else 0)
     cy += max(c.px["body"] + 8, 52 if c.shape != "phone" else 46) * 1.25
     body = font("sans", c.px["body"])
     for row in rows:
         cy += len(c.wrap(row, body, w - 60)) * c.px["body"] * 1.3
-    return int(cy + 24)
+    return int(cy + pad)
 
 
-def stack(c, y, cards, x, w, gap):
+def stack(c, y, cards, x, w, gap, pad=24):
     """Equal-width cards stacked down the canvas; returns the y below the last one."""
-    for name, rows, heading in cards:
-        h = card_h(c, w, name, rows, heading)
-        c.card(x, y, w, h, name, rows, heading=heading)
+    for name, rows, heading, fruit_name in cards:
+        h = card_h(c, w, name, rows, heading, fruit_name, pad)
+        c.card(x, y, w, h, name, rows, heading=heading, fruit_name=fruit_name)
         y += h + gap
     return y - gap
 
@@ -38,16 +40,16 @@ def stack(c, y, cards, x, w, gap):
 def pair(c, y, left, right, x, wl, wr, gap):
     """Two cards on one row, equal height, an arrow between; returns the row height."""
     h = max(card_h(c, wl, *left), card_h(c, wr, *right))
-    c.card(x, y, wl, h, left[0], left[1], heading=left[2])
-    c.card(x + wl + gap, y, wr, h, right[0], right[1], heading=right[2])
+    c.card(x, y, wl, h, left[0], left[1], heading=left[2], fruit_name=left[3])
+    c.card(x + wl + gap, y, wr, h, right[0], right[1], heading=right[2], fruit_name=right[3])
     c.arrow([(x + wl + 8, y + h / 2), (x + wl + gap - 8, y + h / 2)])
     return h
 
 
 def side_by_side(c, y, cards, x, w, gap):
     h = max(card_h(c, w, *k) for k in cards)
-    for i, (name, rows, heading) in enumerate(cards):
-        c.card(x + i * (w + gap), y, w, h, name, rows, heading=heading)
+    for i, (name, rows, heading, fruit_name) in enumerate(cards):
+        c.card(x + i * (w + gap), y, w, h, name, rows, heading=heading, fruit_name=fruit_name)
     return y + h
 
 
@@ -66,10 +68,10 @@ KINDS = {
     "title": "A skill is a",
     "accent": "folder",
     "cards": [
-        ("Skill", ["A folder named after the skill", "SKILL.md: a header and instructions", "Sometimes scripts beside it"], "A folder"),
-        ("Slash command", ["One Markdown file", "A frontmatter header", "In a folder such as .claude/commands/", "done.md is /done"], "A file"),
+        ("Skill", ["A folder named after the skill", "SKILL.md: a header and instructions", "Sometimes scripts beside it"], "A folder", None),
+        ("Slash command", ["One Markdown file", "A frontmatter header", "In a folder such as .claude/commands/", "done.md is /done"], "A file", None),
     ],
-    "source": "Illustrative",
+    "source": "",
 }
 
 
@@ -107,22 +109,22 @@ SHAPES = {
 
 def shapes(path, shape):
     c = C(shape)
-    top = c.title(SHAPES["title"], accent=SHAPES["accent"], px=76 if shape == "phone" else None) + (25 if shape != "phone" else 35)
+    top = c.title(SHAPES["title"], accent=SHAPES["accent"], px=76 if shape == "phone" else None) + (25 if shape != "phone" else 15)
     if shape != "phone":
         c.label(110, top, "Today, 0.4.20")
         c.label(770, top, "Proposed")
         y = top + c.px["mono"] + 30
         for r in SHAPES["rows"]:
             c.label(110, y, r["label"] + " (" + r["ref"] + ")")
-            y += c.px["mono"] + 22
-            y += pair(c, y, (*r["today"], None), (*r["proposed"], None), 110, 560, 770, 60) + 28
-        bottom = y - 28
+            y += c.px["mono"] + 14
+            y += pair(c, y, (*r["today"], None, None), (*r["proposed"], None, "orange"), 110, 560, 770, 60) + 14
+        bottom = y - 14
     else:
         cards = [
-            (r["proposed"][0], ["Today: " + r["today"][1][0].lower(), "Proposed: " + r["proposed"][1][0][0].lower() + r["proposed"][1][0][1:]] + r["proposed"][1][1:], r["label"] + " " + r["ref"])
+            (r["proposed"][0], ["Today: " + r["today"][1][0].lower(), "Proposed: " + r["proposed"][1][0][0].lower() + r["proposed"][1][0][1:]] + r["proposed"][1][1:], r["label"] + " " + r["ref"], "orange")
             for r in SHAPES["rows"]
         ]
-        bottom = stack(c, top, cards, 60, 960, 16)
+        bottom = stack(c, top, cards, 60, 960, 20, pad=12)
     finish(c, bottom, SHAPES["source"], path)
 
 
@@ -147,11 +149,11 @@ def findings(path, shape):
         c.label(770, top, "Finding")
         y = top + c.px["mono"] + 30
         for name, declared, found in FINDINGS["rows"]:
-            y += pair(c, y, (name, declared, None), ("Finding", found, None), 110, 560, 770, 60) + 40
+            y += pair(c, y, (name, declared, None, "yellow"), ("Finding", found, None, None), 110, 560, 770, 60) + 40
         bottom = y - 40
     else:
-        cards = [(name, [", ".join(declared)] + ["Finding: " + f[0].lower() + f[1:] for f in found], None) for name, declared, found in FINDINGS["rows"]]
-        bottom = stack(c, top + 20, cards, 60, 960, 14)
+        cards = [(name, [", ".join(declared)] + ["Finding: " + f[0].lower() + f[1:] for f in found], None, "yellow") for name, declared, found in FINDINGS["rows"]]
+        bottom = stack(c, top + 20, cards, 60, 960, 16, pad=12)
     finish(c, bottom, FINDINGS["source"], path)
 
 
@@ -160,8 +162,8 @@ LIMIT = {
     "title": "A check sees shape, not",
     "accent": "whether a skill is good",
     "cards": [
-        ("Shape and links", ["The declared header shape", "Links resolve"], "Would check"),
-        ("Whether it is good", ["A skill can pass every check and still give an agent bad instructions", "RFC-52 non-goals: judging what a record says, running evals, calling a model"], "Would not check"),
+        ("Shape and links", ["The declared header shape", "Links resolve"], "Would check", "yellow"),
+        ("Whether it is good", ["A skill can pass every check and still give an agent bad instructions", "RFC-52 non-goals: judging what a record says, running evals, calling a model"], "Would not check", "orange"),
     ],
     "source": "Source: RFC-52, as described in the post.",
 }
@@ -182,9 +184,9 @@ STANDS = {
     "title": "Nothing here has",
     "accent": "shipped",
     "cards": [
-        ("RFC-52 and RFC-54", ["Status: Draft. Neither is accepted; an ADR still has to decide each."], "Proposed"),
-        ("MILE-380, 402, 405", ["Status: Planned, Phase 1."], "Planned"),
-        ("Not in any release", ["Targeted for urzua's R2 release, 23 December 2026."], "Shipped"),
+        ("RFC-52 and RFC-54", ["Status: Draft. Neither is accepted; an ADR still has to decide each."], "Proposed", "orange"),
+        ("MILE-380, 402, 405", ["Status: Planned, Phase 1."], "Planned", "yellow"),
+        ("Not in any release", ["Targeted for urzua's R2 release, 23 December 2026."], "Shipped", None),
     ],
     "source": "Source: the proposals, urzuahq/urzua pull request 722.",
 }
