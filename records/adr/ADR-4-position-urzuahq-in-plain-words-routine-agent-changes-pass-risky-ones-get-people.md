@@ -4,6 +4,7 @@ Status: Accepted
 Date: 2026-12-10
 Author: beauwilliams
 Deciders: beauwilliams
+Supersedes: ADR-2
 ---
 # 4 — Position urzuahq in plain words: routine agent changes pass, risky ones get people
 
@@ -47,3 +48,4 @@ If accepted, this record replaces ADR-2's positioning and copy decisions; whethe
 > |---|---|---|
 > | 2026-12-10 | Initial record. | **structural** |
 > | 2026-12-10 | Accepted by the maintainer in conversation ("I agree with the adr4 … and I accept it"), with one addition: technical words such as neurosymbolic and ontology may appear lightly in the body. Status moved from Proposed to Accepted by an agent through the shell. | **structural** |
+> | 2026-12-10 | Supersedes: ADR-2 added to the header, following decision 2896. | **structural** |

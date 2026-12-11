@@ -94,11 +94,11 @@ db30d87957d08e32d655c8506807dc9ea79cbdb9cd24acc56a84f094e43c3e1c  blog/system-1-
 f9e5fa374b59baeda961d90cf25907b3dced855f519298457c987ee62a66a029  blog/system-1-trial/sweep.jpg
 cae4f7f628e1db8670e2e5394890ee3223e1d471cc3ac795954160e0c552381e  blog/system-1-trial/sweep.mobile.jpg
 770135e25dad0b28b348d1b8b60fa27b7fd60095c0f95cb8d3697515f8e045f3  blog/system-1-vs-system-2/cost.jpg
-71de812d6354954f36681433fd35ec9d850955be58c54e627bd42d0635d49f13  blog/system-1-vs-system-2/cost.mobile.jpg
+b7c89fb9ae182d349cd8210760bcc4f4df8edbd2426408a2960feddbf74cb91e  blog/system-1-vs-system-2/cost.mobile.jpg
 c4c7798ac31abd0b40304e803eebfbbf4de0cc5ddb2f16f8465267f442bcb4f0  blog/system-1-vs-system-2/measures.jpg
 ab518d32d229f1a31ebbaa28644f48c5cfae3b272435e190cf96f6ab7e8df7e8  blog/system-1-vs-system-2/measures.mobile.jpg
 71cbce949f2888322419dccc759841db56744ebb1c9881d2838392d83ac5f490  blog/system-1-vs-system-2/speed.jpg
-547e115e1d02bfa81333fb1374bed71a239df16aac5a3f663252f61aa6bf1124  blog/system-1-vs-system-2/speed.mobile.jpg
+8e24725f7c06909980dff804f2baf71f84dc12bb5279b1072703b5e7a0aab9a1  blog/system-1-vs-system-2/speed.mobile.jpg
 52e9a143d32265bcbbe90b991044ba8b7b00ec0e9bb4a5632c86271cd8fb7906  blog/task-market-first-run/run.jpg
 ea02baf010a7c14a0bf308a5528920cc67a882d1da72a2c628e29a5da0cb4389  blog/task-market-first-run/run.mobile.jpg
 c0606bcc23e8192c6da22508936150a5ff77767bd8e9bc3c4b6c28526fc10496  blog/urzua-0-4-20/check-at-commit.jpg
