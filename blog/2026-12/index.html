@@ -5,11 +5,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What changed in December 2026 · urzuahq</title>
-<meta name="description" content="The month in urzuahq: urzua v0.4.18 to v0.4.20, garita v0.3.0 to v0.5.0, the first decision-agent-kit release, and podio in development.">
+<meta name="description" content="The month in urzuahq: urzua v0.4.18 to v0.4.22, garita v0.3.0 to v0.6.1, the first decision-agent-kit release, platform v0.10.0 to v0.11.1, and podio in development.">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="urzuahq">
 <meta property="og:title" content="What changed in December 2026">
-<meta property="og:description" content="The month in urzuahq: urzua v0.4.18 to v0.4.20, garita v0.3.0 to v0.5.0, the first decision-agent-kit release, and podio in development.">
+<meta property="og:description" content="The month in urzuahq: urzua v0.4.18 to v0.4.22, garita v0.3.0 to v0.6.1, the first decision-agent-kit release, platform v0.10.0 to v0.11.1, and podio in development.">
 <meta property="og:url" content="https://urzuahq.github.io/blog/2026-12/">
 <meta property="og:image" content="https://urzuahq.github.io/assets/og/2026-12.jpg">
 <meta property="og:image:width" content="1200">
@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="What changed in December 2026">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="What changed in December 2026">
-<meta name="twitter:description" content="The month in urzuahq: urzua v0.4.18 to v0.4.20, garita v0.3.0 to v0.5.0, the first decision-agent-kit release, and podio in development.">
+<meta name="twitter:description" content="The month in urzuahq: urzua v0.4.18 to v0.4.22, garita v0.3.0 to v0.6.1, the first decision-agent-kit release, platform v0.10.0 to v0.11.1, and podio in development.">
 <meta name="twitter:image" content="https://urzuahq.github.io/assets/og/2026-12.jpg">
 <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,31 +36,34 @@
 <div class="tldr">
   <b>In short</b>
   <ul>
-    <li><b class="k">urzua</b> (v0.4.18 to v0.4.20): records can live in folders by year or team, a field’s value can have a declared shape, and a proposed record can be judged against a commit. <code>urzua explain</code> now lists what cites a record.</li>
-    <li><b class="k">garita</b> (v0.3.0 to v0.5.0): it matches paths whatever their letter case or Unicode form, and a CI run is measured only against the remote’s main branch. Three of the four releases list breaking changes.</li>
+    <li><b class="k">urzua</b> (v0.4.18 to v0.4.22): records can live in folders by year or team, a record can be a whole folder or take its id from a name instead of a number, a field’s value can have a declared shape, and a proposed record can be judged against a commit. <code>urzua explain</code> now lists what cites a record. The Linux binary runs on older distributions, and a git hook that cannot get a verdict now reports it and lets the commit through.</li>
+    <li><b class="k">garita</b> (v0.3.0 to v0.6.1): it matches paths whatever their letter case or Unicode form, a CI run is measured only against the remote’s main branch, a required check that is not met now fails an enforced run, and <code>garita doctor</code> checks that GitHub enforces the reviews your policy asks for. Four of the seven releases (v0.3.0, v0.4.0, v0.5.0 and v0.6.0) list breaking changes.</li>
     <li><b class="k">decision-agent-kit</b> (v0.1.0, its first release): a stop check for Claude Code and Codex that asks a decision model only about what rules cannot settle. It blocks nothing by default.</li>
+    <li><b class="k">platform</b> (v0.10.0 to v0.11.1, four tags with one-line messages and no release notes): actions that install urzua and garita, a default template that runs garita’s records check, merge-queue lanes and a Claude review workflow.</li>
     <li><b class="k">podio:</b> in development. No release yet.</li>
   </ul>
 </div>
 <figure class="shot">
 <picture>
 <source media="(max-width: 640px)" srcset="timeline.mobile.jpg" width="1080" height="1350">
-<img src="timeline.jpg" width="1600" height="1400" alt="A timeline of December 2026, one row per tool. urzua: v0.4.18 on 1 December, v0.4.19 on 2 December, v0.4.20 on 7 December, none with a breaking change in its notes, and R2 planned for 23 December. garita: v0.3.0 on 1 December, v0.3.1 on 2 December, v0.4.0 on 8 December and v0.5.0 on 10 December, with v0.3.0, v0.4.0 and v0.5.0 listing breaking changes. decision-agent-kit: v0.1.0 on 9 December. podio: in development, no release yet." loading="lazy" decoding="async">
+<img src="timeline.jpg" width="1600" height="1400" alt="A timeline of December 2026, one row per tool. urzua: v0.4.18 on 1 December, v0.4.19 on 2 December, v0.4.20 on 7 December, v0.4.21 and v0.4.22 on 10 December, none with a breaking change in its notes, and R2 planned for 23 December. garita: v0.3.0 on 1 December, v0.3.1 on 2 December, v0.4.0 on 8 December, and v0.5.0, v0.5.1, v0.6.0 and v0.6.1 on 10 December, with v0.3.0, v0.4.0, v0.5.0 and v0.6.0 listing breaking changes. decision-agent-kit: v0.1.0 on 9 December. platform: tags v0.10.0 on 8 December, v0.10.1 and v0.11.0 on 9 December and v0.11.1 on 11 December, with no release notes. podio: in development, no release yet." loading="lazy" decoding="async">
 </picture>
 </figure>
 <p><b class="k">In this post</b></p>
 <ul>
-  <li><a href="#urzua">urzua: folders, field formats and judging against a commit</a></li>
-  <li><a href="#garita">garita: stricter path matching and a firmer CI base</a></li>
+  <li><a href="#urzua">urzua: folders, field formats, folder records and judging against a commit</a></li>
+  <li><a href="#garita">garita: stricter path matching, a firmer CI base and a review check</a></li>
   <li><a href="#decision-agent-kit">decision-agent-kit: the first release</a></li>
+  <li><a href="#platform">platform: shared CI and release standards</a></li>
   <li><a href="#podio">podio: in development</a></li>
   <li><a href="#next">Next month</a></li>
 </ul>
-<p class="lead">Eight releases in the first ten days: three from urzua, four from garita and the first from decision-agent-kit. This page is a roundup, not a changelog. Each section starts with what changed for a team, then gives the detail: flags, config keys and rule ids.</p>
-<p class="byline">Written on 10 December 2026 from the GitHub release notes of each project. Releases after that date are not in it yet. Every urzua example below was run against the v0.4.20 binary in a throwaway git repository; long JSON is trimmed, and the cuts are marked with “…”.</p>
+<p class="lead">Thirteen releases and four tags in the first eleven days: five releases from urzua, seven from garita, the first from decision-agent-kit, and four tags from platform, which publishes no release notes. This page is a roundup, not a changelog. Each section starts with what changed for a team, then gives the detail: flags, config keys and rule ids.</p>
+<p class="byline">Written on 10 December 2026 and updated on 11 December 2026, from the GitHub release notes of each project and, for platform, its tag messages. Releases after that date are not in it yet. Each urzua example below was run in a throwaway git repository. The examples under v0.4.18 to v0.4.20 ran against the v0.4.20 binary. The examples under v0.4.21 and v0.4.22 ran against the v0.4.22 binary (<code>urzua --version</code> printed <code>urzua 0.4.22</code>). Long JSON is trimmed, and the cuts are marked with “…”.</p>
 
-<h2 id="urzua">urzua: folders, field formats and judging against a commit</h2>
+<h2 id="urzua">urzua: folders, field formats, folder records and judging against a commit</h2>
 <p><b>What changed for a team.</b> Your records no longer have to sit in one flat folder: a record type can keep them in folders by year or team. A type can say what shape a field’s value must have, and <code>check</code> reports a value that breaks it. A pull request can be judged against any commit, not just the work tree. And you can now ask which tests or files cite a record, and, if you turn the rule on, be told about an accepted record that nothing cites. urzua checks that a record has the shape you declared and that its evidence exists and is linked. It does not check that the evidence is the right evidence.</p>
+<p>Two later releases, v0.4.21 and v0.4.22, widen what a record can be. A record can be a whole folder with attachments, such as an agent skill, or be named instead of numbered, and urzua <code>init</code> has ready-made <code>skill</code> and <code>command</code> types. A repository can plan with target dates, estimates and priorities, and read its roadmap as a web page or across several repositories. A hook that cannot get a verdict from urzua now says so and lets the action through, where before an editing session could be refused. The Linux binary now starts on older distributions.</p>
 
 <h3>v0.4.18: what cites a record</h3>
 <p><code>urzua explain</code>, run on a record file or on a record id such as <code>ADR-12</code>, now lists <code>evidenced_by</code>. So does each record in <code>urzua export --format json</code>. It is every test or file that cites the record, from the record’s own <code>Realized-by</code> locators and from <code>Verifies:</code> comments under <code>test_paths</code> that name it. Each entry has its path, line, tier (the kind of evidence: test, code, spec or record) and source.</p>
@@ -144,7 +147,7 @@ urzua new adr "Second record" --in docs/adr/2026</code></pre>
 <img src="urzua-format.jpg" width="1600" height="1400" alt="One declared shape, two outcomes. For type skill, field_formats.name declares a pattern of lowercase words joined by hyphens, and a max_length of 64. A value that fits is not reported. A name of PDF_Tools gets a field.value-format error: field name holds PDF_Tools, which does not match the pattern." loading="lazy" decoding="async">
 </picture>
 </figure>
-<p>Look at what the first message quotes: <code>&lt;b&gt;merge&lt;/b&gt; files</code>, not the whole description. A comma splits a value into elements, and each element of a comma-separated or list value is judged on its own. So a length limit on prose that holds a comma applies to each part, not to the whole value.</p>
+<p>Look at what the first message quotes: <code>&lt;b&gt;merge&lt;/b&gt; files</code>, not the whole description. A comma splits a value into elements, and each element of a comma-separated or list value is judged on its own. So a length limit on prose that holds a comma applies to each part, not to the whole value. v0.4.22 adds a way to judge the whole value (see below).</p>
 <p>The rule is on at <code>error</code> wherever a type declares <code>field_formats</code> and reports <code>not-enabled</code> elsewhere, so a config without the key reports as before. A blank, placeholder or pending value is left to <code>field.quality</code> and <code>field.pending</code>. An invalid pattern, or a field the type does not declare, is a load error that names it. The rule checks that a value has the shape you declared. It says nothing about whether the value is right. See <a href="../../docs/urzua/config/">config</a> and <a href="../../docs/urzua/check/">check</a>.</p>
 
 <h3>v0.4.20: judge a proposal against a commit</h3>
@@ -176,11 +179,106 @@ urzua new adr "Second record" --in docs/adr/2026</code></pre>
 <li><b>Dependency updates.</b> <code>serde_json</code> is now 1.0.157, for its published stack-overflow advisory on deeply nested input. The yanked <code>pin-project-lite</code> 0.2.17 is now 0.2.19.</li>
 </ul>
 
-<h3>Get urzua v0.4.20</h3>
-<p>The release has binaries for Linux (x86_64) and macOS (aarch64): <a href="https://github.com/urzuahq/urzua/releases/tag/v0.4.20">v0.4.20 on GitHub</a>. The reference pages for <a href="../../docs/urzua/config/">config</a>, <a href="../../docs/urzua/check/">check</a> and <a href="../../docs/urzua/commands/">commands</a> cover each option in full. The same examples are on their own page, <a href="../urzua-0-4-20/">What’s new in urzua v0.4.20</a>.</p>
 
-<h2 id="garita">garita: stricter path matching and a firmer CI base</h2>
-<p><b>What changed for a team.</b> garita decides how much review a change needs, from the paths it touches. This month it got harder to slip a protected path past it: paths are matched whatever their letter case or Unicode form. A CI run is measured only against the remote’s main branch, never a local one. It also gained checks, and a way to judge what an agent proposes to write before the write lands. Three of the four releases (v0.3.0, v0.4.0 and v0.5.0) list breaking changes: a run that passed on the version before can fail, get a higher class (how much review a change needs) or need a person. Read their notes before you upgrade.</p>
+<h3>v0.4.21: a record can be a folder</h3>
+<p>Until now every record was one file. A type can now declare <code>layout: folder</code> and an <code>entry</code> file name: a folder that holds the entry file is one record, read from that file, and every other file in the folder is an attachment. The id is read from the folder name. This is how an agent skill is shaped: a folder named after the skill, with a <code>SKILL.md</code> and sometimes notes or scripts beside it. <code>urzua init --types skill,command</code> writes two ready-made types. A <code>skill</code> is a folder read from <code>SKILL.md</code>, whose <code>name</code> is its id, is lowercase and hyphenated, is at most 64 characters, and equals the folder name, with a <code>description</code> of at most 1024 characters and no markup tag. A <code>command</code> is one markdown file named by its <code>name</code>, with a required <code>description</code>. Here is the start of the <code>skill</code> type that <code>init</code> wrote:</p>
+<pre><code class="language-yaml">record_types:
+  skill:
+    dir: docs/skill
+    prefix: SKILL
+    layout: folder
+    entry: SKILL.md
+    identity:
+      from: name
+      field: name
+    # …</code></pre>
+<p>A record named, not numbered, is a second change: <code>identity: {from: name}</code> takes the id from the name, so <code>done.md</code> in a type whose prefix is <code>CMD</code> is <code>CMD-done</code>. <code>urzua new</code> takes <code>--name</code> for such a type. It writes <code>&lt;dir&gt;/&lt;name&gt;/&lt;entry&gt;</code> for a folder type, and without <code>--name</code> it derives the name from the title and says so in its report. It refuses a name the type already holds.</p>
+<pre><code class="language-bash">urzua new skill "PDF tools" --name pdf-tools</code></pre>
+<pre><code class="language-json">{
+  "status": "ok",
+  "path": "docs/skill/pdf-tools/SKILL.md",
+  "display_number": null,
+  "name": {
+    "id": "pdf-tools",
+    "source": "given"
+  },
+  …
+  "schema_version": 1,
+  …
+}</code></pre>
+<p>Three rules run once a type declares the folder layout. <code>folder.entry-missing</code> names a folder with no entry file, <code>folder.attachment-missing</code> a markdown link to a file in the folder that is not there, and <code>folder.attachment-unreferenced</code>, a warning, an attachment that nothing in the folder links or names. In the example, <code>SKILL.md</code> links to <code>forms.md</code>, which exists, and to <code>cheatsheet.md</code>, which does not, and the folder also holds an <code>old-notes.md</code> that nothing links. <code>urzua check</code> reports:</p>
+<pre><code class="language-json">{
+  "rule": "folder.attachment-missing",
+  "severity": "error",
+  "file": "docs/skill/pdf-tools/SKILL.md",
+  "line": null,
+  "message": "references the attachment `cheatsheet.md`, which is not a tracked file in the record's folder docs/skill/pdf-tools; add it or correct the link"
+}
+{
+  "rule": "folder.attachment-unreferenced",
+  "severity": "warning",
+  "file": "docs/skill/pdf-tools/SKILL.md",
+  "line": null,
+  "message": "has the attachment `old-notes.md`, which no file in its folder docs/skill/pdf-tools links or names; reference it from the record or remove it"
+}</code></pre>
+<p><code>check</code> also reports <code>examined.attachments</code> (2 here) and, for name ids, <code>examined.name_ids</code>. The editor hook judges the entry file, not an attachment, so a broken link added in an attachment is found by a full <code>check</code>. A configuration that declares no folder layout reads as before. The command type works the same way without a folder: <code>urzua new command "Done" --name done</code> wrote <code>docs/command/done.md</code>, named <code>done</code>.</p>
+
+<h3>v0.4.21: evidence, planning and the roadmap</h3>
+<ul>
+<li><b>More kinds of evidence.</b> A configuration can name an evidence category beyond <code>test</code>, <code>code</code>, <code>spec</code> and <code>record</code> as a tier’s <code>evidence</code> under <code>embodiment.tiers</code>, for example <code>- {state: Evaluated, evidence: result, claims_built: true}</code>. A record can then cite <code>result:results/eval.json</code> in <code>Realized-by</code>, and it is pinned like any locator. urzua reads the file without running it. A locator whose prefix no category names is now an <code>embodiment.locator-exists</code> finding that names the prefix. Before, it ran into the previous locator’s path.</li>
+<li><b>Commit trailers.</b> <code>claim.status-agreement</code> takes an optional <code>trailers</code> list of commit-message keys a repository declares as claims. Under <code>check --base</code>, a commit whose declared trailer names a record that is not at a closing status is a finding. <code>urzua fix --from-commit &lt;rev&gt;</code> adds and pins the files such a commit changed as evidence on each record a declared trailer names. It never changes a <code>Status</code>.</li>
+<li><b>Target, estimate, priority.</b> A type declares <code>schedule: {target, estimate, priority, priority_order}</code>, each naming a field it already has. <code>urzua roadmap</code> then orders each wave by priority, target date and id. The new rule <code>schedule.past-target</code>, on at <code>info</code> where a type declares <code>target</code>, reports a record whose date has passed while its status is not a finishing one.</li>
+<li><b>Roadmap as a page, across repositories.</b> <code>urzua roadmap --format html</code> writes one self-contained page, to <code>.urzua/cache/roadmap.html</code> or the <code>--out</code> path, or serves it with <code>--serve</code>. <code>urzua roadmap --repo &lt;path&gt;</code>, repeatable, reads several repositories under their own configurations and merges them into one roadmap. Ids are qualified by the directory name (<code>alpha:MILE-1</code>), and a dependency written <code>&lt;name&gt;:&lt;id&gt;</code> orders work across them.</li>
+<li><b>Finding detail.</b> A <code>check</code> finding may carry <code>detail</code>, an object of the values its rule computed. <code>status.delivery-agreement</code> and <code>claim.status-agreement</code> report the record, its stated and computed status and the repair command as separate fields.</li>
+</ul>
+
+<h3>v0.4.21: hooks, reports and <code>init</code></h3>
+<ul>
+<li><b>A hook with no verdict lets the action through.</b> The git hooks <code>urzua hooks install</code> writes, and <code>urzua hooks run</code>, now print a <code>not-run</code> report as one JSON object on stderr when urzua is missing, cannot start or dies without a report, and let the commit or push through under <code>hooks.on_not_run: warn</code>, the default. The editor hook, when urzua cannot run in a governed session, lets the edit through with that report instead of refusing every edit. CI’s gate is unchanged and still fails closed.</li>
+<li><b>Which protected edits are refused on the spot.</b> <code>harness.guardrails.protected-paths.refuse_at_edit</code> names the protected paths an agent’s edit is refused at. An edit to any other protected path is allowed and reported afterwards, and <code>diff.decider-required</code> still asks a decider before merge. Undeclared, every protected path is refused as before.</li>
+<li><b>Every JSON report carries <code>schema_version</code>,</b> the integer <code>1</code>, beside the <code>next_action</code> keys. It is raised only when an existing key changes meaning, never for a key added. <code>urzua harness record</code> now prints one JSON report and writes nothing on stderr; a refused step is <code>status: not-run</code> with exit 2, where it was exit 1 with text on stderr. Run <code>urzua harness update</code> to pick up the commands that read the report.</li>
+<li><b><code>init</code> never prompts.</b> Without <code>--types</code>, in a repository with no record directory, it refuses whether or not a terminal is attached. The menu is gone. The same run in an empty repository, with exit code 2, gave:
+<pre><code class="language-bash">urzua init &lt;/dev/null</code></pre>
+<pre><code class="language-json">{
+  "status": "not-run",
+  "error": "no record directory found in the tracked set -- nothing to adopt. To start governing records in this repository, choose the record types with --types: `urzua init --types adr` (built-in profiles: adr, rfc, spec, prd, skill, command; comma-separated)",
+  "error_kinds": [
+    "environment"
+  ],
+  "schema_version": 1,
+  "next_action": "urzua init --types adr",
+  …
+}</code></pre></li>
+<li><b>Notices only in the report.</b> <code>urzua waive</code> and <code>urzua new</code> no longer copy their notices to stderr. They are in the report’s <code>notices</code>, as before, so a script that read stderr should read that.</li>
+</ul>
+<p>v0.4.21 lists no breaking changes, but the exit code of <code>harness record</code>, the removed menu and the empty stderr are changes a script can notice.</p>
+
+<h3>v0.4.21: fixes</h3>
+<ul>
+<li><b>Older Linux.</b> The <code>x86_64-unknown-linux-gnu</code> binary is built against glibc 2.31, so it runs on Ubuntu 20.04, Debian 11 and RHEL 9 and later. Earlier releases needed glibc 2.39. The archive name is unchanged.</li>
+<li><b>Merges.</b> <code>urzua check --base MERGE_HEAD</code> during a pending merge now charges the merge only with the files whose content differs from every parent. A protected path the branch already had judged no longer fails <code>diff.decider-required</code> or <code>diff.pin-changed-unattested</code> when main is merged into it. <code>urzua fix --conflicts --apply</code> keeps the revision-log rows of the side the commit is judged against and adds the other side’s after them, so a merge commit is no longer blocked by <code>section.decided-body-changed</code>.</li>
+<li><b>Smaller ones.</b> A header value made only of commas reads as blank. <code>urzua hooks install</code> says how to keep a <code>core.hooksPath</code> it did not set. <code>urzua fix --pin --apply --remove</code> can retire the only evidence of a waived item. <code>urzua roadmap --format html</code> shows a repository’s note in its own entry.</li>
+</ul>
+
+<h3>v0.4.22: the whole value, a ref and a warning</h3>
+<ul>
+<li><b>Judge a field as one string.</b> A <code>field_formats</code> entry can declare <code>whole_value: true</code>, so a <code>max_length</code> on a prose <code>description</code> counts the whole text and a <code>pattern</code> is not broken by the part after a comma. Fields without it keep per-element judging. Here a <code>skill</code> record’s description is <code>Fill forms, merge files and split pages</code> (39 characters) and the limit is 30. With the limit alone, <code>check</code> reported no <code>field</code> finding, because each comma-separated part is under 30. With <code>whole_value: true</code> under <code>field_formats.description</code> it reports:
+<pre><code class="language-json">{
+  "rule": "field.value-format",
+  "severity": "error",
+  "message": "field 'description' holds 'Fill forms, merge files and split pages', 39 characters long, over `max_length` 30 declared in `field_formats.description` for type 'skill'"
+  …
+}</code></pre></li>
+<li><b>Read the roadmap at a revision.</b> <code>urzua roadmap</code> and <code>urzua board</code> take <code>--ref &lt;rev&gt;</code>: they read the records and configuration from git objects at that revision instead of the working tree, and under <code>--serve</code> they resolve it again on every request. The JSON names the revision and the commit it resolved to (<code>read_at</code>). urzua never fetches, so to follow a remote, run <code>git fetch</code> on a schedule outside it and serve <code>--ref origin/main</code>.</li>
+<li><b>A warning for a gate nobody can clear.</b> <code>urzua doctor</code> warns when a workflow opens pull requests under an App token or the workflow’s own token while <code>authority</code> declares gates and <code>evidence</code> accepts only <code>pr-author</code>. A gated change in such a pull request can never be cleared by a decider’s approval. The warning names the workflow file, job and step and both remedies: add <code>pr-approver</code> to <code>evidence</code>, or open those pull requests under a person’s identity. It reads only files in the repository.</li>
+<li><b>Smaller ones.</b> The rows <code>urzua fix --pin</code> writes now name each locator with its tier, such as <code>code:src/a.rs</code>, so a record that cites one file as <code>code:</code> and <code>test:</code> evidence needs a row for each tier. <code>urzua harness record finish</code> can be run again on the same record. An unknown key in <code>.urzua/config.yaml</code> now says a newer urzua may understand it and names the running version, so a repository a release ahead of one person’s binary can tell that from a misspelt key.</li>
+</ul>
+
+<h3>Get urzua v0.4.22</h3>
+<p>The release has binaries for Linux (x86_64) and macOS (aarch64): <a href="https://github.com/urzuahq/urzua/releases/tag/v0.4.22">v0.4.22 on GitHub</a>. The release notes for <a href="https://github.com/urzuahq/urzua/releases/tag/v0.4.21">v0.4.21</a> list the rest. The reference pages for <a href="../../docs/urzua/config/">config</a>, <a href="../../docs/urzua/check/">check</a> and <a href="../../docs/urzua/commands/">commands</a> cover each option in full. The v0.4.20 examples are on their own page, <a href="../urzua-0-4-20/">What’s new in urzua v0.4.20</a>.</p>
+
+<h2 id="garita">garita: stricter path matching, a firmer CI base and a review check</h2>
+<p><b>What changed for a team.</b> garita decides how much review a change needs, from the paths it touches. This month it got harder to slip a protected path past it: paths are matched whatever their letter case or Unicode form. A CI run is measured only against the remote’s main branch, never a local one. It also gained checks, and a way to judge what an agent proposes to write before the write lands. Since v0.6.0 an enforced run fails when a required check is not met, whatever the reason, and <code>garita doctor</code> can check that GitHub itself enforces the reviews your policy asks for. Four of the seven releases (v0.3.0, v0.4.0, v0.5.0 and v0.6.0) list breaking changes: a run that passed on the version before can fail, get a higher class (how much review a change needs) or need a person. Read their notes before you upgrade.</p>
 
 <h3>v0.4.0: case and Unicode no longer hide a path</h3>
 <p>Path matching folds case and Unicode normalisation, in <code>garita risk</code> and <code>garita policy</code> alike. Each path is matched against <code>match</code>, <code>protected</code> and the built-in protected patterns twice: exactly, and with path and pattern NFC-normalised and fully case-folded, which writes both in one standard form so letters that look the same match. So <code>.Agent/x</code> matches <code>.agent/**</code>, <code>é</code> matches whether precomposed or decomposed, <code>K</code> (KELVIN SIGN) matches <code>k</code>, and <code>ß</code> matches <code>ss</code> and <code>SS</code>.</p>
@@ -216,12 +314,36 @@ urzua new adr "Second record" --in docs/adr/2026</code></pre>
 <li>A receipt (proof that a check ran against an exact git tree) demotes a check only when it belongs to this repository’s history. A receipt that fails is not used: the check runs, and the run reports a <code>receipt-ignored</code> finding at <code>info</code>.</li>
 </ul>
 
+
+<h3>v0.5.1: skip a check with no matching files, and a score that holds a change</h3>
+<ul>
+<li><b>Globs skip a check.</b> A check that declares <code>globs</code> is now skipped with a <code>no-input</code> finding when no file in the trigger’s scope matches them, whether or not its command takes <code>{files}</code>. A required check skipped this way counts as met under the same conditions as one with <code>{files}</code>. A check with no <code>globs</code> still always runs. <code>ci</code> and <code>merge</code> use scope <code>all</code> by default, so they run it whenever a matching file exists.</li>
+<li><b>System 1 checks.</b> A check can declare <code>system: 1</code>, with a <code>threshold</code> from 0 to 1 and <code>observe</code> (<code>true</code> when omitted). Its <code>run</code> command prints one JSON object with a <code>score</code> from 0 to 1, exits 0 whatever the score and 2 when it cannot score. A score at or above the threshold holds the change. In observe mode garita reports a <code>system1/observed</code> finding at <code>info</code> with the score, threshold, would-be decision, provider and model, and never blocks. With <code>observe: false</code> a hold is a <code>system1/hold</code> error where the change’s class <code>requires: 1</code>, and a warning elsewhere. A scorer that cannot score is a <code>crash</code>. A risk class may now declare <code>requires: 1</code> when an enforced, non-advisory System 1 check runs at <code>ci</code> or <code>merge</code>; <code>requires: 2</code> is still refused.</li>
+</ul>
+
+<h3>v0.6.0: a required check that is not met now fails the run</h3>
+<p>This release lists breaking changes. A run whose risk class is enforced now fails when a required check does not meet the class, whatever the reason. Runs that passed before with <code>risk.met: false</code> now fail, with exit 1 and a <code>FAILED</code> receipt. The cases are a required check demoted for going over its budget at <code>ci</code> or <code>merge</code>; a <code>no-input</code> skip that does not count as met (under an explicit <code>--files</code>, or after a change that deletes, renames or retypes the files the check covers); and a crash reported at <code>warning</code> under <code>on_crash: warn</code>. Each such check gets a <code>risk</code> finding at <code>error</code> that names it, and <code>next_action</code> re-runs it by name at the same trigger. A required check demoted at <code>commit</code> or <code>push</code> is left to its later trigger and blocks nothing there. An observed class (<code>enforce: false</code>) still reports one <code>risk</code> finding at <code>info</code>.</p>
+<p>The second breaking change is about generated files. A <code>regenerated</code> check now stops as <code>not-run</code>, with a <code>regenerated/too-large</code> finding naming the file, when a committed blob or a file the generator writes under <code>paths</code> is over 100 MiB. A <code>GIT_*</code> name in such a check’s <code>env</code> is now a configuration error, where it was dropped without a word.</p>
+<ul>
+<li><b>garita doctor checks GitHub’s side.</b> When a class at the tip of the target branch asks for one approval or more, <code>garita doctor</code> reads the branch’s rulesets, branch protection, CODEOWNERS and repository settings through <code>gh api</code> and reports what would let a review be skipped. Seventeen findings sit under <code>doctor/</code>, among them <code>review-pr-not-required</code>, <code>review-count-low</code>, <code>review-bypassable</code>, <code>branch-rewritable</code>, <code>codeowners-gap</code> and <code>actions-can-approve</code>; <code>garita describe</code> lists every id. They are <code>error</code> under <code>enforce: true</code> and <code>warning</code> under <code>enforce: false</code>, except where the notes give a level. A source it cannot read, such as a missing <code>gh</code> or a remote that is not on GitHub, is <code>doctor/rulesets-unreadable</code> at <code>error</code>, and the other checks still report.</li>
+<li><b>Who may bypass.</b> The <code>risk</code> section takes a <code>people</code> key: the ruleset bypass actors the repository names as people, each <code>{ actor_type, actor_id }</code>, where <code>actor_type</code> is <code>Team</code> (with its numeric id) or <code>OrganizationAdmin</code>. An empty or missing list accepts no bypass.</li>
+<li><b>Fewer ways to weaken a test unseen.</b> The <code>test-weakening</code> check now reports Rust <code>#[should_panic]</code> and JavaScript or TypeScript <code>test.failing(</code> or <code>it.fails(</code> as <code>test-weakening/skip-added</code>, a commented-out JavaScript or TypeScript test and a Python test moved out of its class as <code>test-weakening/deleted-test</code>, and adding <code>if False:</code>, <code>if 0:</code>, <code>while False:</code> or <code>while 0:</code> to a Python test file as <code>skip-added</code>. In a partial clone it no longer fetches missing objects; a changed test file whose blob is not local escalates as <code>test-weakening/unavailable</code>.</li>
+<li><b>Turbo.</b> A turbo task that names no log file and exited 0 now counts as a unit that examined nothing it can count, so a required check where one task ran without a log no longer fails with <code>no-op</code> when another has no execution record.</li>
+</ul>
+
+<h3>v0.6.1: a status for changes that need a person</h3>
+<ul>
+<li><b><code>garita needs-person --pr N --target origin/&lt;branch&gt;</code></b> judges the required <code>garita/needs-person</code> status of a pull request, and <code>--post</code> posts it to the head commit through <code>gh</code>. It is <code>success</code> only when every need it covers is met. A “needs group X” finding in the report given as <code>--needs</code> is met by an approval GitHub reports at the head from a member of team X, other than the author, a bot or the pusher of the head. Any read that fails keeps the status failing, and a status that cannot be posted makes the run <code>not-run</code> (exit 2). <code>--only-failure</code> posts only a failure. The head is read from git objects with nothing checked out and none of its code run, and the target comes from <code>--target</code>, never from the triggering event.</li>
+<li><b>A new doctor finding.</b> <code>doctor/status-unpinned</code>, a <code>warning</code>, reports a required garita status pinned to no App or to GitHub Actions, and a missing or too-wide <code>garita-needs-person</code> environment.</li>
+<li><b>Set a finding’s level.</b> <code>.garita/config.yaml</code> takes a <code>doctor</code> section with a <code>levels</code> mapping: <code>doctor: { levels: { codeowners-drift: warning } }</code>, where the value is <code>info</code>, <code>warning</code> or <code>error</code>. Only <code>codeowners-drift</code> can be set for now; naming anything else is a configuration error that names the key.</li>
+</ul>
+
 <h3>v0.3.0 and v0.3.1: the first week</h3>
 <ul>
 <li><b>v0.3.0 (breaking).</b> A required, enforced check that examined nothing is an error. Under a <code>risk</code> policy, a change touching a <code>.tla</code> or <code>.qnt</code> file gets the highest class, and a change that weakens tests escalates its class when a <code>risk.escalate</code> entry matches it. A <code>builtin: regenerated</code> check fails when a committed generated file is not what its generator writes from the tree. A top-level <code>stages</code> list runs checks in stages, and a failed stage skips the stages after it. A config using <code>stages</code>, <code>risk.escalate</code> or <code>builtin: regenerated</code> is refused by 0.2.</li>
 <li><b>v0.3.1.</b> A <code>clean-tree</code> check fails when the working files are not the tree being judged, one <code>clean-tree/dirty</code> finding per path. A <code>test-weakening</code> check runs the escalation’s pass on its own settings. A change is judged by the policy at its merge base and the policy at the target branch’s tip, so where a branch was cut from no longer picks a weaker policy; in CI, pass the pull request’s target branch as <code>--base</code>.</li>
 </ul>
-<p>See the release notes for <a href="https://github.com/urzuahq/garita/releases/tag/v0.3.0">v0.3.0</a>, <a href="https://github.com/urzuahq/garita/releases/tag/v0.3.1">v0.3.1</a>, <a href="https://github.com/urzuahq/garita/releases/tag/v0.4.0">v0.4.0</a> and <a href="https://github.com/urzuahq/garita/releases/tag/v0.5.0">v0.5.0</a>.</p>
+<p>See the release notes for <a href="https://github.com/urzuahq/garita/releases/tag/v0.3.0">v0.3.0</a>, <a href="https://github.com/urzuahq/garita/releases/tag/v0.3.1">v0.3.1</a>, <a href="https://github.com/urzuahq/garita/releases/tag/v0.4.0">v0.4.0</a> and <a href="https://github.com/urzuahq/garita/releases/tag/v0.5.0">v0.5.0</a>, <a href="https://github.com/urzuahq/garita/releases/tag/v0.5.1">v0.5.1</a>, <a href="https://github.com/urzuahq/garita/releases/tag/v0.6.0">v0.6.0</a> and <a href="https://github.com/urzuahq/garita/releases/tag/v0.6.1">v0.6.1</a>.</p>
 
 <h2 id="decision-agent-kit">decision-agent-kit: the first release</h2>
 <p><b>What changed for a team.</b> <a href="https://github.com/urzuahq/decision-agent-kit">decision-agent-kit</a> v0.1.0, published on 9 December, is its first release. It lets a coding agent’s harness ask a decision model about the session, starting with whether a turn is really done. At the end of each turn it settles what it can with rules and asks a model only about what is left. By default it runs in shadow: it records its verdict and blocks nothing.</p>
@@ -241,13 +363,23 @@ urzua new adr "Second record" --in docs/adr/2026</code></pre>
 </ul>
 <p>See the <a href="https://github.com/urzuahq/decision-agent-kit/releases/tag/v0.1.0">v0.1.0 release notes</a>.</p>
 
+<h2 id="platform">platform: shared CI and release standards</h2>
+<p><b>What changed for a team.</b> <a href="https://github.com/urzuahq/platform">platform</a> holds the shared CI and release standards of the organisation. It has no GitHub release notes, only a one-line message on each tag, so this section says no more than those four lines do. A team that follows it can now install urzua and garita in CI with actions made for that, and its default template runs garita’s records check. It also has merge-queue lanes and a Claude review workflow.</p>
+<ul>
+<li><b>v0.10.0</b> (8 December): <code>install-garita</code> (0.4.0), <code>install-urzua</code> (0.4.20) and records actions. The default template runs garita’s records check. The versions in brackets are as the tag message gives them.</li>
+<li><b>v0.10.1</b> (9 December): the records gate now passes a change that touches no record when the run over every record passed.</li>
+<li><b>v0.11.0</b> (9 December): merge-queue lanes and the Claude review workflow. The tag message says nothing more about either.</li>
+<li><b>v0.11.1</b> (11 December): per-job concurrency groups now spell out the job id, and the message lists urzua 0.4.21.</li>
+</ul>
+<p>The tags are listed on the <a href="https://github.com/urzuahq/platform/tags">platform tags page</a>. The dates are those of the tags.</p>
+
 <h2 id="podio">podio: in development</h2>
 <p><a href="https://github.com/urzuahq/podio">podio</a> has no release yet. Agents do the work. A person decides, on one page, with a receipt (proof that a check ran against an exact git tree) for every check.</p>
 
 <h2 id="next">Next month</h2>
-<p>Only what is already published as planned. Nothing here has shipped.</p>
+<p>Only what is already published as planned. Nothing listed here as planned has shipped as a release of its own.</p>
 <ul>
-<li><b>urzua R2.</b> R2 is a planned urzua release, targeted for 23 December 2026 in the <a href="../skills-are-record-types/">skills explainer</a>. It proposes declaring agent skill and command files as ordinary record types, checked for shape and links by configuration, with no skill-specific engine code. It is not in any release yet, and its details may change before it ships.</li>
+<li><b>urzua R2.</b> R2 is a planned urzua release, targeted for 23 December 2026 in the <a href="../skills-are-record-types/">skills explainer</a>. That page proposes declaring agent skill and command files as ordinary record types, checked for shape and links by configuration, with no skill-specific engine code. Much of it is already in v0.4.21: the folder layout, ids taken from names, the <code>skill</code> and <code>command</code> types and declared evidence categories. The explainer has not been updated for that, and the release notes do not say what is left for R2 or whether its date holds.</li>
 <li><b>garita.</b> The landing page lists, as next and being tested, a risk score that lets routine agent changes through, with its misses published.</li>
 </ul>
 </main>
