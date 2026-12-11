@@ -16,9 +16,10 @@ sys.path.insert(0, str(ROOT / ".claude" / "skills" / "blog-figures" / "scripts")
 from figure import C, fruit, rgb  # noqa: E402
 
 OUT = ROOT / "blog" / "2026-12"
-SOURCE = "Source: GitHub release notes, read 10 Dec 2026"
+SOURCE = "Source: release notes and tags, read 11 Dec 2026"
 
-# (day, tool, version, breaking). Breaking is True where the release notes carry a Breaking Changes section.
+# (day, tool, version, breaking). Breaking is True where the release notes carry a Breaking Changes section;
+# None where there are no release notes to read (platform tags).
 RELEASES = [
     (1, "urzua", "v0.4.18", False),
     (1, "garita", "v0.3.0", True),
@@ -27,13 +28,28 @@ RELEASES = [
     (7, "urzua", "v0.4.20", False),
     (8, "garita", "v0.4.0", True),
     (9, "decision-agent-kit", "v0.1.0", False),
+    (8, "platform", "v0.10.0", None),
+    (9, "platform", "v0.10.1", None),
+    (9, "platform", "v0.11.0", None),
+    (10, "urzua", "v0.4.21", False),
+    (10, "urzua", "v0.4.22", False),
     (10, "garita", "v0.5.0", True),
+    (10, "garita", "v0.5.1", False),
+    (10, "garita", "v0.6.0", True),
+    (10, "garita", "v0.6.1", False),
+    (11, "platform", "v0.11.1", None),
 ]
-TOOLS = ["urzua", "garita", "decision-agent-kit", "podio"]
+ONE_LABEL = {"platform"}
+TOOLS = ["urzua", "garita", "decision-agent-kit", "platform", "podio"]
 TIMELINE = {
-    "title": "Eight releases in the",
-    "accent": "first ten days",
-    "legend": [("green", "No breaking change"), ("orange", "Breaking change"), (None, "Planned")],
+    "title": "Seventeen versions in the",
+    "accent": "first eleven days",
+    "legend": [
+        ("green", "No breaking change"),
+        ("orange", "Breaking change"),
+        ("yellow", "Tag, no notes"),
+        (None, "Planned"),
+    ],
     "podio": "In development. No release yet",
     "r2": (23, "R2"),
 }
@@ -48,13 +64,43 @@ def dot(c, x, y, r, name, ring=False):
         d.ellipse(box, fill=fruit(name), outline=rgb("ink"), width=5)
 
 
+def colour(brk):
+    return "yellow" if brk is None else "orange" if brk else "green"
+
+
+def clusters(tool, xd, spacing=30):
+    """Releases of one tool whose dots would touch share one label: (xs, versions, colours)."""
+    out = []
+    placed = {}
+    last_day = None
+    for day, t, ver, brk in sorted((r for r in RELEASES if r[1] == tool), key=lambda r: r[0]):
+        i = placed.get(day, 0)
+        placed[day] = i + 1
+        x = xd(day) + i * spacing
+        if out and (tool in ONE_LABEL or day == last_day):
+            out[-1][0].append(x)
+            out[-1][1].append(ver)
+            out[-1][2].append(colour(brk))
+        else:
+            out.append(([x], [ver], [colour(brk)]))
+        last_day = day
+    return out
+
+
+def cluster_label(versions):
+    return versions[0] if len(versions) == 1 else f"{versions[0]} to {versions[-1]}"
+
+
 def timeline():
+    import figure
+
     c = C("tall")
     top = c.title(TIMELINE["title"], accent=TIMELINE["accent"])
     x0, day_w = 720, 33.5
     xd = lambda day: x0 + (day - 1) * day_w
-    row_h, y0 = 190, top + 60
+    row_h, y0 = 166, top + 40
     right = xd(24)
+    f33 = figure.font("mono", 33)
     for i, tool in enumerate(TOOLS):
         cy = y0 + i * row_h + row_h / 2
         c.box(110, cy - 50, 520, 100, stripe=None)
@@ -64,64 +110,84 @@ def timeline():
             c.text(x0 - 40, cy - 22, TIMELINE["podio"], role="mono", px=40, fill=rgb("muted"))
         else:
             c.d.line([x0 * 2, cy * 2, right * 2, cy * 2], fill=rgb("rule"), width=6)
-    rel = {t: [r for r in RELEASES if r[1] == t] for t in TOOLS}
     for i, tool in enumerate(TOOLS):
         cy = y0 + i * row_h + row_h / 2
-        for k, (day, _, ver, brk) in enumerate(rel[tool]):
-            x = xd(day)
-            dot(c, x, cy, 15, "orange" if brk else "green")
-            above = k % 2 == 0
-            ly = cy - 80 if above else cy + 36
-            w = c.d.textlength(ver, font=__import__("figure").font("mono", 33)) / 2
-            c.text(x - w / 2, ly, ver, role="mono", px=33, fill=rgb("ink"))
+        for k, (xs, vers, cols) in enumerate(clusters(tool, xd)):
+            for x, col in zip(xs, cols):
+                dot(c, x, cy, 15 if len(xs) == 1 else 12, col)
+            label = cluster_label(vers)
+            w = c.d.textlength(label, font=f33) / 2
+            mid = (xs[0] + xs[-1]) / 2
+            below = k % 2 == 1
+            c.text(mid - w / 2, cy + 36 if below else cy - 80, label, role="mono", px=33, fill=rgb("ink"))
         if tool == "urzua":
             day, name = TIMELINE["r2"]
             x = xd(day)
             dot(c, x, cy, 15, None, ring=True)
-            w = c.d.textlength(name, font=__import__("figure").font("mono", 33)) / 2
+            w = c.d.textlength(name, font=f33) / 2
             c.text(x - w / 2, cy - 80, name, role="mono", px=33, fill=rgb("muted"))
-    ay = y0 + 4 * row_h + 10
+    ay = y0 + (len(TOOLS) - 1) * row_h + 140
     c.d.line([x0 * 2, ay * 2, right * 2, ay * 2], fill=rgb("ink"), width=4)
     for day in (1, 8, 15, 22):
         x = xd(day)
         c.d.line([x * 2, ay * 2, x * 2, (ay + 14) * 2], fill=rgb("ink"), width=4)
         s = f"DEC {day}"
-        w = c.d.textlength(s, font=__import__("figure").font("mono", 33)) / 2
+        w = c.d.textlength(s, font=f33) / 2
         c.text(x - w / 2, ay + 24, s, role="mono", px=33, fill=rgb("muted"))
     ly = ay + 100
     x = 110
     for name, text in TIMELINE["legend"]:
+        width = 50 + int(c.d.textlength(text, font=f33) / 2)
+        if x + width > 1490:
+            x, ly = 110, ly + 52
         dot(c, x + 20, ly + 20, 14, name, ring=name is None)
         c.text(x + 50, ly + 2, text, role="mono", px=33, fill=rgb("ink"))
-        x += 50 + int(c.d.textlength(text, font=__import__("figure").font("mono", 33)) / 2) + 40
+        x += width + 40
     c.source(SOURCE)
     c.save(OUT / "timeline.jpg")
 
 
 def timeline_mobile():
+    import figure
+
     c = C("phone")
     top = c.title(TIMELINE["title"], accent=TIMELINE["accent"])
-    rows = [(d, t, v, "orange" if b else "green") for d, t, v, b in RELEASES]
-    rows.append((23, "urzua", "R2", None))
-    rows.sort(key=lambda r: r[0])
-    rows.append((None, "podio", TIMELINE["podio"], "none"))
-    y, h = top + 20, 74
-    for day, tool, ver, col in rows:
+    rows = []
+    for tool in TOOLS[:-1]:
+        by_day = {}
+        for day, t, ver, brk in RELEASES:
+            if t == tool:
+                by_day.setdefault(day, []).append((ver, brk))
+        if tool in ONE_LABEL:
+            by_day = {min(by_day): [item for day in sorted(by_day) for item in by_day[day]]}
+            span = f"{min(d for d, t, *_ in RELEASES if t == tool)} to {max(d for d, t, *_ in RELEASES if t == tool)}"
+        for day, items in by_day.items():
+            vers = [v for v, _ in items]
+            brks = [b for _, b in items]
+            col = "yellow" if brks[0] is None else "orange" if any(brks) else "green"
+            rows.append((day, tool, cluster_label(vers), col, span if tool in ONE_LABEL else None))
+    rows.append((23, "urzua", "R2", None, None))
+    rows.sort(key=lambda r: (r[0], TOOLS.index(r[1])))
+    rows.append((None, "podio", TIMELINE["podio"], "none", None))
+    y, h = top + 30, 60
+    for day, tool, ver, col, span in rows:
         cy = y + h / 2
         if col == "none":
             c.text(60, cy - 22, "podio", role="sans_bold", px=40)
             c.text(60 + 170, cy - 22, ver, px=40, fill=rgb("muted"))
         else:
             dot(c, 80, cy, 18, col, ring=col is None)
-            c.text(125, cy - 20, f"DEC {day}", role="mono", px=33, fill=rgb("muted"))
-            c.text(290, cy - 22, tool, role="sans_bold", px=40)
-            c.text(790, cy - 20, ver, role="mono", px=36, fill=rgb("ink") if col else rgb("muted"))
+            c.text(125, cy - 20, f"DEC {span or day}", role="mono", px=33, fill=rgb("muted"))
+            c.text(360, cy - 22, tool, role="sans_bold", px=40)
+            vw = c.d.textlength(ver, font=figure.font("mono", 33)) / 2
+            c.text(1020 - vw, cy - 20, ver, role="mono", px=33, fill=rgb("ink") if col else rgb("muted"))
         y += h
-    ly = y + 14
-    for name, text in TIMELINE["legend"]:
-        dot(c, 80, ly + 18, 13, name, ring=name is None)
-        c.text(115, ly + 2, text, role="mono", px=33, fill=rgb("ink"))
-        ly += 44
+    ly = y + 20
+    for i, (name, text) in enumerate(TIMELINE["legend"]):
+        lx = 80 + (i % 2) * 480
+        dot(c, lx, ly + 18, 13, name, ring=name is None)
+        c.text(lx + 35, ly + 2, text, role="mono", px=33, fill=rgb("ink"))
+        ly += 44 if i % 2 else 0
     c.source(SOURCE)
     c.save(OUT / "timeline.mobile.jpg")
 
