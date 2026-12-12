@@ -111,7 +111,7 @@
 <li><b>Median ratio.</b> For each pair, divide arm C&rsquo;s cost by the other arm&rsquo;s, and take the middle value. Below 1.0 means C cost less.</li>
 <li><b>95% paired-bootstrap interval.</b> A range built by resampling the pairs many times. It shows how much the median could move by chance, and 95% means it would contain the true value in 95 of 100 repeats of the experiment.</li>
 <li><b>A 20% threshold.</b> A saving only counts if the median ratio shows a reduction of at least 20%. Anything smaller is not worth the added moving parts.</li>
-<li><b>The claim counts against C wherever the interval includes 1.0.</b> An interval that includes 1.0 means we cannot rule out that C costs the same as the alternative, so that stratum is reported as a loss, not as a tie.</li>
+<li><b>The claim counts against C wherever the interval includes 1.0.</b> An interval that includes 1.0 means we cannot rule out that C costs the same as the alternative, so that stratum counts against the claim: no saving shown, not a tie.</li>
 <li><b>Holm correction across strata.</b> When many strata are tested, some will look good by luck. Holm&rsquo;s method tightens the bar for each stratum to account for how many there are.</li>
 </ul>
 
@@ -164,11 +164,11 @@
 <ul>
 <li><b>It is a test network.</b> The money is test money and the market is not under real pressure. Real rewards, deadlines and bad actors may behave differently.</li>
 <li><b>Scripted workers use no tokens.</b> That keeps the runs repeatable and means the workers&rsquo; own cost is not in the total. The real-worker runs on the small and medium tasks are a check, not a replacement.</li>
-<li><b>Few reviewers qualify.</b> Only three reviewer wallets have a track record above the trust floor, so panels larger than three, or runs that need different reviewers each time, lean on the same few.</li>
+<li><b>Few reviewers qualify.</b> Only three reviewer wallets have a track record above the trust floor, which limits panels larger than three and runs that need a different reviewer each time.</li>
 <li><b>The market caps review loops.</b> A loop of more than three rounds is blocked by the market (a request to lift it is filed). Arm C&rsquo;s three-round cells run at that maximum, so we cannot say what longer loops cost.</li>
 <li><b>A reviewer can approve bad work.</b> The test counts it where it knows about it, through the planted defects, but it cannot find defects nobody planted.</li>
 <li><b>The tasks are small and close together.</b> All three are in one small part of one codebase. They may not predict the cost of other kinds of work.</li>
-<li><b>Repeat counts are modest.</b> They are set for 80% power at the 20% bar, so a smaller real difference will go unnoticed.</li>
+<li><b>Repeat counts are modest.</b> They are set for 80% power at the 20% bar, so a smaller real difference may go unnoticed.</li>
 </ul>
 <p>The posts that follow report each block with its numbers, including where the review gate loses.</p>
 </main>
