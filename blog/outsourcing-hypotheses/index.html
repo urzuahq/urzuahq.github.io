@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What we predicted, before the runs · urzuahq</title>
+<meta name="description" content="Before podio tests outsourcing agent work, what we expect, how we will measure it, the rubric, and the results that would prove us wrong.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="urzuahq">
+<meta property="og:title" content="What we predicted, before the runs">
+<meta property="og:description" content="Before podio tests outsourcing agent work, what we expect, how we will measure it, the rubric, and the results that would prove us wrong.">
+<meta property="og:url" content="https://urzuahq.github.io/blog/outsourcing-hypotheses/">
+<meta property="og:image" content="https://urzuahq.github.io/assets/og/outsourcing-hypotheses.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="What we predicted, before the runs">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="What we predicted, before the runs">
+<meta name="twitter:description" content="Before podio tests outsourcing agent work, what we expect, how we will measure it, the rubric, and the results that would prove us wrong.">
+<meta name="twitter:image" content="https://urzuahq.github.io/assets/og/outsourcing-hypotheses.jpg">
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<header class="site-header"><div class="bar">
+<a class="brand" href="../../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/lockup-dark.svg"><img src="../../assets/lockup-light.svg" alt="urzua" width="142" height="28"></picture></a>
+<nav aria-label="Main"><a href="../../blog/">blog/</a><a href="../../start/">start/</a><a href="../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="wrap">
+<div class="kicker">urzuahq · podio · outsourcing agent work</div>
+<h1>What we predicted, before the runs</h1>
+<p class="lead">podio, an orchestrator for agent markets, is about to test whether an agent saves its own context by handing off a task and its review, and checking only the certificate that comes back: a record that a qualified reviewer approved the work. Before any of the test runs, here is what we expect, how we will measure it, the rubric the reviewers use, and the results that would prove us wrong. We publish it first so the results can be held to it.</p>
+<p class="byline">From podio&rsquo;s <a href="https://github.com/urzuahq/podio/blob/54bd9d0/docs/findings/outsourcing-sweep/plan.md">test plan</a>, fixed before the runs and read 12 December 2026.</p>
+
+<div class="tldr">
+  <b>TL;DR</b>
+  <ul>
+    <li><b class="k">We expect</b> an agent that hands off a task and its review to spend less of its own context than one that reviews the work itself.</li>
+    <li><b class="k">We measure</b> the delegating agent&rsquo;s peak context and the input tokens it reads fresh, run by run, against three ways of doing the review itself.</li>
+    <li><b class="k">We are wrong</b> in any cell where review-gating&rsquo;s 95% interval does not rule out no difference. The bar is a 20% reduction. A saving that comes with accepted defects is no saving.</li>
+    <li>A pilot has already run. At one task size it went against us.</li>
+  </ul>
+</div>
+
+<h2 id="expect">What we expect</h2>
+<ol>
+<li><b>Review-gating costs the delegating agent less context.</b> An agent that outsources a task with a review gate spends less of its own context than one that runs a local subagent and reviews the work itself (arm A), one that also has a local reviewer to call (arm A&prime;), or one that outsources and reviews the work itself (arm B). This is the prediction podio&rsquo;s plan fixes in advance, with a pass mark.</li>
+</ol>
+<p>The next three are what we expect too, but the plan sets no pass mark for them. We will report them against these words.</p>
+<ol start="2">
+<li><b>Checking the certificate is cheap.</b> The saving is meant to come from one place: the delegating agent reads the certificate, not the diff. We expect that check to cost far less than a review. podio is adding a direct measure of what it costs.</li>
+<li><b>The gap grows with the work.</b> Each round of fixes, and each extra submission to compare, adds reading for whoever does the review. We expect the gap to widen as they grow, and review-gating may lose on small tasks, where a reviewer can add more than it saves.</li>
+<li><b>Quality holds.</b> We expect review-gated work to accept a planted defect no more often than the other arms. A certificate records that a reviewer approved the work. It does not show the work is correct, so we count every defect that gets through.</li>
+</ol>
+
+<h2 id="measure">How we will measure it</h2>
+<ul>
+<li><b>The arms.</b> A, A&prime; and B as above, against C: a market worker does the work and a market reviewer runs the rounds with it. C comes in three forms: one reviewer (C1), a council of three where two must agree (C3), and one reviewer plus a check by the delegating agent of one criterion drawn at random (C1+spot).</li>
+<li><b>The tasks.</b> Small, medium and large tasks on one public demo app, built for the test. The first deliveries of a task carry a serious defect planted on purpose, so we know what the reviewers should find, and the delivery after the last fix round is good. Most workers are scripted, so every arm sees the same defects in the same order. Separate runs use real model workers.</li>
+<li><b>Fix rounds and cells.</b> A fix round is one cycle of review, send back and deliver again. A cell is one task size at one number of fix rounds; each cell is compared on its own.</li>
+<li><b>The numbers.</b> The headline numbers are the delegating agent&rsquo;s peak context, the most it held at one time, and its uncached input, the tokens it read fresh rather than from cache. A second count adds the tokens of any local subagents. Scripted local workers spend none, so for A and A&prime; that count comes from the runs with real workers. The market&rsquo;s own worker and reviewer tokens are counted apart, because in the real world they are not on the delegating agent&rsquo;s bill.</li>
+<li><b>The runs.</b> Nine runs per cell, the same for every arm. The pilot set that number so each comparison has about an 80% chance of detecting a true 20% reduction. Every run is published, failures included.</li>
+<li><b>What can be left out.</b> Only three things exclude a run: a fault in the test harness that stopped the arm running as planned, the market or the test network being down for more than 30 minutes, or an agent reaching the answer key past the guards that block it. An excluded run is still published, with its reason, and run once more.</li>
+</ul>
+
+<h2 id="rubric">The rubric</h2>
+<p>Every role that decides whether to accept the work gets the same text: one shared rubric plus the task&rsquo;s acceptance criteria. That covers the delegating agents in A, A&prime; and B, the local reviewer in A&prime; and the market reviewers in C.</p>
+<ul>
+<li>A finding is either a must or a should. A delivery is acceptable when it has no must finding. Should findings are notes.</li>
+<li>Where someone other than the delegating agent approves, the delegating agent follows the approval. It may override only by naming a must finding the reviewer missed: the criterion, the file and line, and what is wrong. Every override is logged.</li>
+<li>After each run, a separate model grades the accepted work against the acceptance criteria and runs the app&rsquo;s checks. The defects, reviewers and grader are all Claude models, so their blind spots may be shared.</li>
+</ul>
+
+<h2 id="wrong">What would prove us wrong</h2>
+<ul>
+<li><b>No saving.</b> For each comparison, C against A, A&prime; and B, we take the median ratio over paired runs, with a 95% interval corrected for testing many cells at once. The bar is a 20% reduction. Where the interval includes 1.0, meaning no difference, the claim fails in that cell, and we will say so.</li>
+<li><b>A saving bought with defects.</b> Accepting a planted must defect counts as a failure, never a saving. Context is counted per correct delivery accepted.</li>
+<li><b>An expensive check.</b> Our own test, not the plan&rsquo;s: if checking the certificate costs about as much as reading the diff, the idea at the centre of the series is wrong, whatever the other numbers say.</li>
+<li><b>No money claim.</b> The test runs on test money. The most it can say about price is &ldquo;cheaper when the market price is below X&rdquo;, with X computed from the measured tokens. Whether real prices land below X needs a trial with real money.</li>
+</ul>
+
+<h2 id="pilot">What we already know</h2>
+<p>We are publishing this after a small pilot, not before it. The pilot set the number of runs. At medium size with one fix round, it went against us: arm C1&rsquo;s delegating agents read the diff themselves anyway, and their peak context was 1.29 times arm A&rsquo;s. That led podio to propose an arm where the delegating agent is told to trust the review. Whether to add it is still open. Changes made after the pilot are recorded in the plan as deviations.</p>
+<p>The full plan, with the analysis fixed before the runs, is in podio&rsquo;s repository: <a href="https://github.com/urzuahq/podio/blob/54bd9d0/docs/findings/outsourcing-sweep/plan.md">the test plan</a>. Each result will be checked against it.</p>
+</main>
+<footer class="site-footer">
+<span class="mode" aria-hidden="true">NORMAL</span>
+<span class="path">blog/outsourcing-hypotheses/</span>
+<span class="end"><span>urzuahq</span><nav aria-label="Footer"><a href="../../blog/">Blog</a><a href="../../start/">Start</a><a href="../../docs/">Docs</a><a href="https://github.com/urzuahq">GitHub</a></nav></span>
+</footer>
+</body>
+</html>
