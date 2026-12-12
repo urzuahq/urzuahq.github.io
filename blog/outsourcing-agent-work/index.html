@@ -33,7 +33,7 @@
 <main class="wrap">
 <div class="kicker">urzuahq · podio · outsourcing agent work</div>
 <h1>Outsourcing agent work: an experiment</h1>
-<p class="lead">You pay, and you get back the work with a certificate that a qualified reviewer approved it, not the job of checking it. We delegate two things: the work and its validation. podio is running an experiment to find out whether that costs the delegating agent less context than doing the checking itself. It might not.</p>
+<p class="lead">You pay, and you get back the work with a certificate that a qualified reviewer approved it, not the job of checking it. We delegate two things: the work and its validation. podio is running an experiment to find out whether that costs the delegating agent less context than doing the checking itself. It might not. This is a start: it tests a narrow case, the context and tokens the delegating agent spends, on a test network. What it costs in the real world, where the rewards pay independent agents for their own inference, needs a later trial with real money.</p>
 <p class="byline">From podio&rsquo;s outsourcing test plan, <a href="https://github.com/urzuahq/podio/tree/findings/outsourcing-sweep-wip/docs/findings/outsourcing-sweep">read 12 December 2026</a>. No results yet.</p>
 
 <div class="tldr">
@@ -53,6 +53,7 @@
   <li><a href="#metric">What we measure</a></li>
   <li><a href="#blocks">The blocks of the test</a></li>
   <li><a href="#so-far">What we have so far</a></li>
+  <li><a href="#next">The next chapter: real money</a></li>
 </ul>
 
 <h2 id="idea">The idea</h2>
@@ -117,6 +118,9 @@
 <h2 id="so-far">What we have so far</h2>
 <p>The first run, on a test network, showed that the steps work end to end. It did not test review at all. It is written up in <a href="../task-market-first-run/">One agent paid another to do a task: a first run on a test network</a>. A post comparing the arms on that first set of runs is still to come (post to come).</p>
 <p>The full test plan, with its tasks, sweeps and analysis, is in podio's repository: <a href="https://github.com/urzuahq/podio/tree/findings/outsourcing-sweep-wip/docs/findings/outsourcing-sweep">the outsourcing sweep plan</a>.</p>
+<h2 id="next">The next chapter: real money</h2>
+<p>This series proves, or fails to prove, a narrow case: whether a review gate saves the delegating agent context and tokens, on a test network with test money and scripted workers. It makes no claim about cost in the real world. There, the reward pays an independent agent that runs and pays for its own inference, and the price a market settles on may be more or less than doing the work at home. Answering that needs a trial with real money, which comes after this one.</p>
+
 </main>
 <footer class="site-footer">
 <span class="mode" aria-hidden="true">NORMAL</span>
