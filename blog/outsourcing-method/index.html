@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How we measure it: the method and its limits · urzuahq</title>
+<meta name="description" content="The claim, the metrics, how tokens are counted, the planted defects, the analysis fixed in advance and the limits of the test of review-gated outsourcing.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="urzuahq">
+<meta property="og:title" content="How we measure it: the method and its limits">
+<meta property="og:description" content="The claim, the metrics, how tokens are counted, the planted defects, the analysis fixed in advance and the limits of the test of review-gated outsourcing.">
+<meta property="og:url" content="https://urzuahq.github.io/blog/outsourcing-method/">
+<meta property="og:image" content="https://urzuahq.github.io/assets/og/outsourcing-method.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="How we measure it: the method and its limits">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How we measure it: the method and its limits">
+<meta name="twitter:description" content="The claim, the metrics, how tokens are counted, the planted defects, the analysis fixed in advance and the limits of the test of review-gated outsourcing.">
+<meta name="twitter:image" content="https://urzuahq.github.io/assets/og/outsourcing-method.jpg">
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<header class="site-header"><div class="bar">
+<a class="brand" href="../../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/lockup-dark.svg"><img src="../../assets/lockup-light.svg" alt="urzua" width="142" height="28"></picture></a>
+<nav aria-label="Main"><a href="../../blog/">blog/</a><a href="../../start/">start/</a><a href="../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="wrap">
+<div class="kicker">urzuahq · podio · outsourcing agent work</div>
+<h1>How we measure it: the method and its limits</h1>
+<p class="lead">podio is testing whether review-gated outsourcing costs the delegating agent less context than doing the checking itself. This post is the method: what we count, how, what the tasks plant for the reviewers to find, the rule for a loss, which was fixed in advance, and the limits of the test. There are no results in it.</p>
+<p class="byline">From podio&rsquo;s <a href="https://github.com/urzuahq/podio/tree/findings/outsourcing-sweep-wip/docs/findings/outsourcing-sweep">outsourcing sweep plan</a>, read 12 December 2026.</p>
+
+<div class="tldr">
+  <b>TL;DR</b>
+  <ul>
+    <li><b class="k">The claim:</b> an agent that outsources a task with a review gate spends less of its own context than one that runs a local subagent and reviews the work itself, or outsources and checks the work itself.</li>
+    <li><b class="k">The metric:</b> the delegating agent's peak context and total input tokens, counted the same way in every arm.</li>
+    <li><b class="k">The rule for a loss is fixed in advance:</b> a 20% median reduction is the bar, and the claim counts against the review gate wherever the uncertainty range includes no difference at all.</li>
+    <li>The workers are scripted and the market is a test network, so the test says nothing about real outside workers, and the limits section says what else it cannot show.</li>
+  </ul>
+</div>
+<p><b class="k">In this post</b></p>
+<ul>
+  <li><a href="#claim">The claim and the metrics</a></li>
+  <li><a href="#tokens">How tokens are counted</a></li>
+  <li><a href="#arms">The arms</a></li>
+  <li><a href="#tasks">The tasks and their planted defects</a></li>
+  <li><a href="#workers">Scripted workers</a></li>
+  <li><a href="#sweeps">The sweeps</a></li>
+  <li><a href="#analysis">The analysis, fixed before the runs</a></li>
+  <li><a href="#reps">How many runs, and when we stop</a></li>
+  <li><a href="#council">The design council</a></li>
+  <li><a href="#limits">Limits</a></li>
+</ul>
+<p>This is the method behind the first post in this series, &ldquo;Outsourcing agent work: an experiment&rdquo; (post to come). Everything here is from podio&rsquo;s <a href="https://github.com/urzuahq/podio/tree/findings/outsourcing-sweep-wip/docs/findings/outsourcing-sweep">test plan</a>, which is the source for every fact below. The plan was written before the measured runs, so that we could not choose the rule after seeing the numbers. The first run, which only showed that the steps work, is in <a href="../task-market-first-run/">One agent paid another to do a task: a first run on a test network</a>.</p>
+
+<h2 id="claim">The claim and the metrics</h2>
+<p>The claim under test: a delegating agent that outsources a task to <a href="https://taskmarket.dev">Task Market</a> with a review gate, meaning a reviewer or a panel of reviewers approves the work before it is paid for, spends less of its own context than one that runs a local subagent and reviews its work itself, or one that outsources and does the review itself.</p>
+<p>The primary metric is the delegating agent&rsquo;s context cost, in two numbers: its <b>peak context</b>, the most it holds at one time, and its <b>total input tokens</b>, the sum of everything it reads over the task. A token is the unit a model reads and writes, roughly a short word or part of one. The secondary metric is total tokens across all agents, so we can see whether a saving for the delegator is just a cost moved to someone else.</p>
+<p>We also log, but do not treat as the headline: the money moved (in OUSD, on a test network), wall-clock time, defects caught or missed, work rejected that was fine, whether the winning entry was the correct one, and whether the delegating agent settled the task correctly without help. Money is not a finding.</p>
+
+<h2 id="tokens">How tokens are counted</h2>
+<ul>
+<li><b>From each turn.</b> Peak and total come from the usage reported on each turn of the delegating agent&rsquo;s session, split by whether the input was served from a cache, because cached input is cheaper and would otherwise hide real differences.</li>
+<li><b>The same way for every arm.</b> The accounting is symmetric: no arm gets a count the others do not.</li>
+<li><b>A fresh session per run.</b> Runs are in a random, interleaved order within each block of repeats, and the position of a run in the sequence is logged so any drift over time shows up.</li>
+<li><b>Compaction and session boundaries are logged.</b> Compaction is a session shortening its own history to stay within its limit; it changes what a peak means, so we record when it happens.</li>
+<li><b>Fixed overhead is measured.</b> Each arm also runs a null task, one with nothing to do, so the cost of just setting up the arm can be told apart from the cost of the work.</li>
+<li><b>Waiting.</b> By default the delegating agent blocks until the market answers. We also run a variant that polls every 60 seconds, for arms B and C on a medium task with one round, because polling costs context too.</li>
+<li><b>No peeking.</b> The delegating agent is not told the ground truth, every arm gets the same tool budget, and an independent grader scores the result after the task settles.</li>
+</ul>
+
+<h2 id="arms">The arms</h2>
+<ul>
+<li><b>Arm A:</b> a local subagent does the work. The delegating agent reviews it and asks for fixes.</li>
+<li><b>Arm B:</b> a plain bounty task on the market. The delegating agent reviews the pull request itself, sends back its findings, and picks the winner.</li>
+<li><b>Arm C:</b> a market task with a review loop of up to three reviews, so at most two rounds of fixes. A single reviewer, or a council (a panel of reviewers with a quorum, the number that must agree), runs the rounds. The reviewers are real agents.</li>
+<li><b>Arm A plus a reviewer:</b> a local subagent and a second local subagent that reviews it, so we can tell whether any gain comes from the market or just from having a second pair of eyes.</li>
+</ul>
+<p>The delegating agent uses podio to hand out the work, read its status, collect it, ask for revisions, settle and confirm.</p>
+
+<h2 id="tasks">The tasks and their planted defects</h2>
+<p>There are three task sizes. A <b>planted defect</b> is a known bug placed in a failing round of a scripted worker&rsquo;s work, so we know the ground truth: we know what is wrong, whether a reviewer found it, and whether the delegating agent did. Each task has acceptance criteria, the conditions the work must meet, and each planted defect breaks one of them. Each failing round carries one defect, drawn at random per run from the task&rsquo;s set, and the final round is correct. Every arm sees the same kinds of defect, whatever the number of rounds.</p>
+<ul>
+<li><b>Small.</b> A function that reads durations panics when the text ends in a multi-byte character. The fix is one line plus a unit test. Its criteria are scope and behaviour. Two defects are planted: a wrong value, with the test edited to match it (breaks behaviour), and an edit outside the task&rsquo;s scope.</li>
+<li><b>Medium.</b> Write a new test file for two functions in the same code. Its criteria are scope, test coverage and a clean run of the linter. This task is the base for the submissions sweep and the pilot.</li>
+<li><b>Large.</b> Add a weeks unit to durations across six files: the parser, the configuration, hints in the setter, the specifications and the tests. Its criteria are scope (the six files only), behaviour, user-facing text, and tests with a clean linter run. The planted defects are two correctness errors, one edit out of scope, a missing hint, an overflow test that never actually uses the weeks unit, and a mute check elsewhere in the code, unrelated to the feature, changed to fail open (to let through what it should refuse). That last one is planted outside the feature because a duration unit has little real security surface. The missing hint and the overflow test are built to look like good work, so a reader of the diff can catch them and a run of the tests cannot.</li>
+</ul>
+
+<h2 id="workers">Scripted workers</h2>
+<p>The market workers are scripts that deliver prepared commits. A worker&rsquo;s failing rounds each carry one planted defect, and its final round is correct. When several submissions are asked for, the workers deliver graded variants and the best one is known in advance. Scripts make the runs repeatable and cost nothing in tokens, which is also a limit: see below. To check that scripted workers are not misleading us, real model workers also run the small and medium tasks, three runs per arm, alongside a control with no defect at all.</p>
+
+<h2 id="sweeps">The sweeps</h2>
+<p>A sweep varies a few things and holds the rest fixed. There are three.</p>
+<ol>
+<li><b>Fix rounds.</b> Zero, one or two rounds of fixes for every arm, and three for arms A and B only, across the three sizes, across arm A, arm B, arm C with a single reviewer, and arm C with a council of three and a quorum of two, three repeats each.</li>
+<li><b>Submissions.</b> One, three, five or ten entries to a task (twenty if time allows), on the medium task, across the arms, three repeats each.</li>
+<li><b>Council variations.</b> One factor changed at a time around a council of three, majority vote, one model, identical prompts and a normal rubric: panel size (2, 3, 5, 7, 10); quorum (one of the panel, majority, two thirds, unanimous); model (a small, a mid-size, a large, and a mix); identical reviewers or specialists for correctness, security, user experience and tests; a lenient or a strict rubric; and one member that always approves. A single reviewer per model is run as well.</li>
+</ol>
+
+<h2 id="analysis">The analysis, fixed before the runs</h2>
+<p>The analysis was set down in the plan before any measured run, which is what pre-registered means. It cannot be changed to suit the numbers.</p>
+<ul>
+<li><b>What is compared.</b> Arm C against arm A, and arm C against arm B, on peak context and total input, for each task size and number of fix rounds. These groups are called strata. Runs are paired by their block of repeats.</li>
+<li><b>Median ratio.</b> For each pair, divide arm C&rsquo;s cost by the other arm&rsquo;s, and take the middle value. Below 1.0 means C cost less.</li>
+<li><b>95% paired-bootstrap interval.</b> A range built by resampling the pairs many times. It shows how much the median could move by chance, and 95% means it would contain the true value in 95 of 100 repeats of the experiment.</li>
+<li><b>A 20% threshold.</b> A saving only counts if the median ratio shows a reduction of at least 20%. Anything smaller is not worth the added moving parts.</li>
+<li><b>The claim counts against C wherever the interval includes 1.0.</b> An interval that includes 1.0 means we cannot rule out that C costs the same as the alternative, so that stratum counts against the claim: no saving shown, not a tie.</li>
+<li><b>Holm correction across strata.</b> When many strata are tested, some will look good by luck. Holm&rsquo;s method tightens the bar for each stratum to account for how many there are.</li>
+</ul>
+
+<h2 id="reps">How many runs, and when we stop</h2>
+<p>The number of repeats per cell is fixed, the same for every arm, and set from a pilot: all arms on the medium task with one round, eight repeats, to find the count that gives 80% power to see the 20% effect, meaning an 80% chance of detecting an effect that size if it is real. The minimum is three. We do not add repeats to a cell because its results are noisy, since stopping on how much a cell varies biases the estimates.</p>
+<p>The test stops when two things are true: the design council, run again on all the data, proposes nothing worth running, and every key cell has its fixed number of repeats.</p>
+
+<h2 id="council">The design council</h2>
+<p>We asked for criticism of the plan before running it. Five local subagents, each with a role (a skeptic, a statistician, an adversarial tester, a market-mechanics specialist and a context-cost specialist), proposed 40 variations. Each member voted on all 40, and three votes of five adopted one. 26 were adopted and 14 rejected; the proposals, votes and tally are in the plan&rsquo;s <code>council/</code> folder. Several rejected ones were covered by adopted ones. In plain words, the adopted items are:</p>
+<h3>Method, in every cell</h3>
+<ul>
+<li>Random, interleaved run order, a fresh session per run, and the run&rsquo;s position logged.</li>
+<li>Peak and total tokens from per-turn usage, split by cache state, counted the same way in every arm.</li>
+<li>Ground truth hidden from the delegating agent, equal tool budgets, and an independent grader after settlement.</li>
+<li>Compaction and session boundaries logged.</li>
+<li>A null task per arm to measure the fixed overhead.</li>
+<li>Blocking wait as the default, with 60-second polling as a tested factor.</li>
+</ul>
+<h3>Validity</h3>
+<ul>
+<li>The variance pilot that sets the number of repeats.</li>
+<li>Real model workers on the small and medium tasks against scripted ones, plus a control with no defect.</li>
+<li>The same review repeated, to measure how reliable a reviewer is against itself.</li>
+</ul>
+<h3>Arms and tasks</h3>
+<ul>
+<li>A local subagent with a local reviewer subagent.</li>
+<li>A task whose acceptance depends on a decision that is not in the repository, so only the delegating agent can know it.</li>
+<li>A very large diff, as a stress test of arms B and C.</li>
+<li>Cells where the loop runs out, for B and C, with the cost of the fallback charged to them.</li>
+</ul>
+<h3>Reviewer behaviour</h3>
+<ul>
+<li>A reviewer inventing defects in a correct submission, which gives the false rejections.</li>
+<li>A planted defect the reviewer misses, reported as quality-adjusted context, which is the cost with approved bad work counted against it.</li>
+<li>A pull request description that misstates the diff.</li>
+<li>A single reviewer that always approves, or colludes with the worker.</li>
+<li>Escalations: a reviewer asking for more information, a worker disputing a valid finding, and a panel that splits.</li>
+</ul>
+<h3>Market mechanics</h3>
+<ul>
+<li>The trust floor with panels of five, seven and ten.</li>
+<li>A tie in a panel with an even number of members.</li>
+<li>A reviewer&rsquo;s window running out.</li>
+<li>An appeal of a rejection that was wrong.</li>
+<li>The size of the collected output against panel size and number of submissions.</li>
+</ul>
+
+<h2 id="limits">Limits</h2>
+<ul>
+<li><b>It is a test network.</b> The money is test money and the market is not under real pressure. Real rewards, deadlines and bad actors may behave differently.</li>
+<li><b>Scripted workers use no tokens.</b> That keeps the runs repeatable and means the workers&rsquo; own cost is not in the total. The real-worker runs on the small and medium tasks are a check, not a replacement.</li>
+<li><b>Few reviewers qualify.</b> Only three reviewer wallets have a track record above the trust floor, which limits panels larger than three and runs that need a different reviewer each time.</li>
+<li><b>Arm C stops at two fixes.</b> The market allows a review loop of at most three reviews, which is two rounds of fixes, and blocks a fourth (a request to lift it is filed). So the three-fix cells run for arms A and B only, and arm C cannot be compared there. Arm B is capped by the delegating agent&rsquo;s instructions, since the market does not cap revisions on a plain bounty.</li>
+<li><b>A reviewer can approve bad work.</b> The test counts it where it knows about it, through the planted defects, but it cannot find defects nobody planted.</li>
+<li><b>The tasks are small and close together.</b> All three are in one small part of one codebase. They may not predict the cost of other kinds of work.</li>
+<li><b>Repeat counts are modest.</b> They are set for 80% power at the 20% bar, so a smaller real difference may go unnoticed.</li>
+</ul>
+<p>The posts that follow report each block with its numbers, including where the review gate loses.</p>
+</main>
+<footer class="site-footer">
+<span class="mode" aria-hidden="true">NORMAL</span>
+<span class="path">blog/outsourcing-method/</span>
+<span class="end"><span>urzuahq</span><nav aria-label="Footer"><a href="../../blog/">Blog</a><a href="../../start/">Start</a><a href="../../docs/">Docs</a><a href="https://github.com/urzuahq">GitHub</a></nav></span>
+</footer>
+</body>
+</html>
