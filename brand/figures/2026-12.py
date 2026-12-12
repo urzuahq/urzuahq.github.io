@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / ".claude" / "skills" / "blog-figures" / "scripts")
 from figure import C, fruit, rgb  # noqa: E402
 
 OUT = ROOT / "blog" / "2026-12"
-SOURCE = "Source: release notes and tags, read 11 Dec 2026"
+SOURCE = "Source: release notes and tags, read 12 Dec 2026"
 
 # (day, tool, version, breaking). Breaking is True where the release notes carry a Breaking Changes section;
 # None where there are no release notes to read (platform tags).
@@ -33,6 +33,8 @@ RELEASES = [
     (9, "platform", "v0.11.0", None),
     (10, "urzua", "v0.4.21", False),
     (10, "urzua", "v0.4.22", False),
+    (12, "urzua", "v0.4.23", True),
+    (12, "urzua", "v0.4.24", False),
     (10, "garita", "v0.5.0", True),
     (10, "garita", "v0.5.1", False),
     (10, "garita", "v0.6.0", True),
@@ -42,8 +44,8 @@ RELEASES = [
 ONE_LABEL = {"platform"}
 TOOLS = ["urzua", "garita", "decision-agent-kit", "platform", "podio"]
 TIMELINE = {
-    "title": "Seventeen versions in the",
-    "accent": "first eleven days",
+    "title": "Nineteen versions in the",
+    "accent": "first twelve days",
     "legend": [
         ("green", "No breaking change"),
         ("orange", "Breaking change"),
@@ -112,6 +114,7 @@ def timeline():
             c.d.line([x0 * 2, cy * 2, right * 2, cy * 2], fill=rgb("rule"), width=6)
     for i, tool in enumerate(TOOLS):
         cy = y0 + i * row_h + row_h / 2
+        edge = {}
         for k, (xs, vers, cols) in enumerate(clusters(tool, xd)):
             for x, col in zip(xs, cols):
                 dot(c, x, cy, 15 if len(xs) == 1 else 12, col)
@@ -119,7 +122,9 @@ def timeline():
             w = c.d.textlength(label, font=f33) / 2
             mid = (xs[0] + xs[-1]) / 2
             below = k % 2 == 1
-            c.text(mid - w / 2, cy + 36 if below else cy - 80, label, role="mono", px=33, fill=rgb("ink"))
+            left = max(mid - w / 2, edge.get(below, 0) + 24)
+            edge[below] = left + w
+            c.text(left, cy + 36 if below else cy - 80, label, role="mono", px=33, fill=rgb("ink"))
         if tool == "urzua":
             day, name = TIMELINE["r2"]
             x = xd(day)
@@ -169,7 +174,7 @@ def timeline_mobile():
     rows.append((23, "urzua", "R2", None, None))
     rows.sort(key=lambda r: (r[0], TOOLS.index(r[1])))
     rows.append((None, "podio", TIMELINE["podio"], "none", None))
-    y, h = top + 30, 60
+    y, h = top + 30, 54
     for day, tool, ver, col, span in rows:
         cy = y + h / 2
         if col == "none":
