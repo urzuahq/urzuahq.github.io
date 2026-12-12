@@ -48,6 +48,7 @@ def flow(path, shape):
         if i < len(FLOW["steps"]) - 1:
             c.arrow([(x + w / 2, y + h + 4), (x + w / 2, y + h + gap - 4)])
         y += h + gap
+    c.source("Source: podio RFC-4 and RFC-6, the outsourced strategy")
     c.save(path)
 
 
