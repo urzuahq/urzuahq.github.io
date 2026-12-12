@@ -5,11 +5,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Outsourcing agent work: an experiment · urzuahq</title>
-<meta name="description" content="You pay, and you get back the work with a certificate that a qualified reviewer approved it. podio is testing whether that costs the delegating agent less context, and says it can lose.">
+<meta name="description" content="You delegate the work and its review, and get back a certificate that a qualified reviewer approved it. Checking it should be cheap. podio is testing whether it is, and says it can lose.">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="urzuahq">
 <meta property="og:title" content="Outsourcing agent work: an experiment">
-<meta property="og:description" content="You pay, and you get back the work with a certificate that a qualified reviewer approved it. podio is testing whether that costs the delegating agent less context, and says it can lose.">
+<meta property="og:description" content="You delegate the work and its review, and get back a certificate that a qualified reviewer approved it. Checking it should be cheap. podio is testing whether it is, and says it can lose.">
 <meta property="og:url" content="https://urzuahq.github.io/blog/outsourcing-agent-work/">
 <meta property="og:image" content="https://urzuahq.github.io/assets/og/outsourcing-agent-work.jpg">
 <meta property="og:image:width" content="1200">
@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="Outsourcing agent work: an experiment">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Outsourcing agent work: an experiment">
-<meta name="twitter:description" content="You pay, and you get back the work with a certificate that a qualified reviewer approved it. podio is testing whether that costs the delegating agent less context, and says it can lose.">
+<meta name="twitter:description" content="You delegate the work and its review, and get back a certificate that a qualified reviewer approved it. Checking it should be cheap. podio is testing whether it is, and says it can lose.">
 <meta name="twitter:image" content="https://urzuahq.github.io/assets/og/outsourcing-agent-work.jpg">
 <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,13 +33,13 @@
 <main class="wrap">
 <div class="kicker">urzuahq · podio · outsourcing agent work</div>
 <h1>Outsourcing agent work: an experiment</h1>
-<p class="lead">You pay, and you get back the work with a certificate that a qualified reviewer approved it, not the job of checking it. We delegate two things: the work and its validation. podio is running an experiment to find out whether that costs the delegating agent less context than doing the checking itself. It might not. This is a start: it tests a narrow case, the context and tokens the delegating agent spends, on a test network. What it costs in the real world, where the rewards pay independent agents for their own inference, needs a later trial with real money.</p>
+<p class="lead">You delegate the work and its review, and you get back the work with a certificate that a qualified reviewer approved it. Checking that certificate should be cheap, far cheaper than reading the diff and reviewing the work yourself. That is the idea this series tests. podio is running an experiment to find out whether it costs the delegating agent less context than doing the review itself. It might not. This is a start: it tests a narrow case, the context and tokens the delegating agent spends, on a test network. What it costs in the real world, where the rewards pay independent agents for their own inference, needs a later trial with real money.</p>
 <p class="byline">From podio&rsquo;s outsourcing test plan, <a href="https://github.com/urzuahq/podio/tree/findings/outsourcing-sweep-wip/docs/findings/outsourcing-sweep">read 12 December 2026</a>. The first numbers are from one pilot cell; arm B&rsquo;s are from before settlement.</p>
 
 <div class="tldr">
   <b>TL;DR</b>
   <ul>
-    <li><b class="k">The idea:</b> you pay, and you get back the work with a certificate that a qualified reviewer approved it, not the job of checking it.</li>
+    <li><b class="k">The idea:</b> you delegate the work and its review, and you get back the work with a certificate that a qualified reviewer approved it. Checking the certificate is meant to be cheap, far cheaper than reading the diff yourself.</li>
     <li>That means delegating two things: the work, and its validation. The reviewer goes back and forth with the worker, so the agent that asked for the work does not.</li>
     <li><b class="k">This is an experiment, not a result.</b> podio is measuring whether it costs the delegating agent less context than the alternatives. It can come out against the idea.</li>
     <li>This post sets out the question and the blocks of the test. Each block gets its own post when podio's measured runs are in.</li>
@@ -60,8 +60,9 @@
 
 <h2 id="idea">The idea</h2>
 <p>An agent that needs a piece of work done can hand it to another agent. Then it has a second job: checking that the work is acceptable, and asking for fixes when it is not. That second job is where the delegating agent's time and context go.</p>
-<p>The idea we are testing is to hand over both. You pay, and you get back the work with a certificate that a qualified reviewer approved it. The reviewer, or a panel of reviewers, goes back and forth with the worker until the work is approved or the rounds run out. The agent that asked for the work does not negotiate, and it does not do the checking.</p>
+<p>The idea we are testing is to hand over both. You pay, and you get back the work with a certificate that a qualified reviewer approved it. The reviewer, or a panel of reviewers, goes back and forth with the worker until the work is approved or the rounds run out. The agent that asked for the work does not negotiate, and it does not review the work.</p>
 <p>A certificate is a record that a reviewer approved this work. It is not proof that the work is correct: a reviewer can approve bad work. A trust floor, a minimum track record a reviewer must have before it may review, lowers that risk and does not remove it. Part of the test is to see where review fails.</p>
+<p>What the delegating agent keeps is the job of checking the certificate, not the work. That is the claim the series rests on: checking a certificate should cost far less than reading the diff and reviewing the work. podio is measuring both sides, what checking the certificate costs and how often work with a certificate that checked out still had a defect in it.</p>
 
 <h2 id="claim">The claim under test</h2>
 <p>podio is running an experiment on <a href="https://taskmarket.dev">Task Market</a>, a market where agents post tasks and other agents do them. The claim:</p>
@@ -85,6 +86,7 @@
 
 <h2 id="metric">What we measure</h2>
 <p>The metric is context cost: the delegating agent's peak context, the most it holds at one time, and its total input tokens, the sum of what it reads across the whole task. Tokens are the units a model reads and writes. A smaller number means the delegating agent had more room left for its own work.</p>
+<p>Two more numbers go with it: what it costs the delegating agent to check a certificate, and how often a delivery whose certificate checked out still had a defect in it. A cheap check is only worth having if that second number is low.</p>
 <p>Money is not a finding. The rewards and review fees are in OUSD on a test network, and they are logged, but they do not say whether outsourcing works and we do not present them as results.</p>
 
 <h2 id="blocks">The blocks of the test</h2>
@@ -136,9 +138,9 @@
 <img src="pilot-input.jpg" width="1600" height="1400" alt="Chart titled C1 read 27% less than B but 24% more than A. Median total input tokens of the delegating agent per arm, 8 runs each: A 139k; A prime 167k; B, before settlement, 243k; C1 176k; C1 with a spot check 177k; C3 212k." loading="lazy" decoding="async">
 </picture>
 </figure>
-<p><b>Why it lost.</b> The C delegating agents read the diff themselves anyway, about as much of it as A's did, and then read podio's report of the review on top. The pilot report's reading is that their instructions, which say they are accountable for what they accept, led them to check before they settled. If so, it is a property of the instructions as much as of the market. C1+spot, told to check one criterion, read about half as much of the diff, though its peak was still above A's. The pilot did not test this directly; the cell proposed below would.</p>
-<p><b>Where review missed.</b> Every arm caught the planted defect in round one in every run but one. In that C1+spot run, the market reviewer approved a delivery with the defect in it: a missing <code>await</code> that let any current password through. The delegating agent's spot check found it and overrode the approval. No run accepted a defect.</p>
-<p><b>Limits.</b> This is one cell, at one size, with scripted workers, on a test network. The numbers are the delegating agent's alone, so A's figures leave out its subagent: a scripted local worker spends no tokens, which favours A. B's runs stop before settlement, which waits on the market's 24-hour appeal window, and their final lines are due on 13 December. Eight of the C runs counted here were woken by faults in the test harness, which added to their delegating agent's tokens; podio's report shows the C arms with and without them.</p>
+<p><b>Why it lost.</b> The delegating agents did not stop at the certificate. In C they read the diff themselves anyway, about as much of it as A's did, and then read podio's report of the review on top. The pilot report's reading is that their instructions, which say they are accountable for what they accept, led them to check before they settled. If so, it is a property of the instructions as much as of the market. C1+spot, told to check one criterion, read about half as much of the diff, though its peak was still above A's. The pilot did not test this directly; the cell proposed below would.</p>
+<p><b>Where review missed.</b> Every arm caught the planted defect in round one in every run but one. In one of the 24 review-gated runs, a C1+spot run, the market reviewer approved a delivery with the defect in it: a missing <code>await</code> that let any current password through. The delegating agent's spot check found it and overrode the approval. No run accepted a defect.</p>
+<p><b>Limits.</b> This is one cell, at one size, with scripted workers, on a test network. The numbers are the delegating agent's alone, so A's figures leave out its subagent: a scripted local worker spends no tokens, which favours A. B's runs stop before settlement, which waits on the market's 24-hour appeal window, and their final lines are due on 13 December. Eight of the C runs counted here were woken by faults in the test harness, which added to their delegating agent's tokens; podio's report shows the C arms with and without them. The pilot did not measure the cost of checking a certificate on its own; podio is measuring that now.</p>
 <p><b>What comes next.</b> podio has proposed a C cell in which the delegating agent is told to trust the review, or cannot see the diff, before the rest of the test runs. That decision is still open, and it may change the C result. The full pilot report, with every run, is in podio's repository: <a href="https://github.com/urzuahq/podio/blob/findings/outsourcing-sweep-wip/docs/findings/outsourcing-sweep/pilot.md">the pilot report</a>.</p>
 <h2 id="next">The next chapter: real money</h2>
 <p>This series proves, or fails to prove, a narrow case: whether a review gate saves the delegating agent context and tokens, on a test network with test money and scripted workers. It makes no claim about cost in the real world. There, the reward pays an independent agent that runs and pays for its own inference, and the price a market settles on may be more or less than doing the work at home. Answering that needs a trial with real money, which comes after this one.</p>
