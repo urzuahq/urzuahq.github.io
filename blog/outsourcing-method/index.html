@@ -80,13 +80,13 @@
 <ul>
 <li><b>Arm A:</b> a local subagent does the work. The delegating agent reviews it and asks for fixes.</li>
 <li><b>Arm B:</b> a plain bounty task on the market. The delegating agent reviews the pull request itself, sends back its findings, and picks the winner.</li>
-<li><b>Arm C:</b> a market task with a review loop of up to three rounds. A single reviewer, or a council (a panel of reviewers with a quorum, the number that must agree), runs the rounds. The reviewers are real agents.</li>
+<li><b>Arm C:</b> a market task with a review loop of up to three reviews, so at most two rounds of fixes. A single reviewer, or a council (a panel of reviewers with a quorum, the number that must agree), runs the rounds. The reviewers are real agents.</li>
 <li><b>Arm A plus a reviewer:</b> a local subagent and a second local subagent that reviews it, so we can tell whether any gain comes from the market or just from having a second pair of eyes.</li>
 </ul>
 <p>The delegating agent uses podio to hand out the work, read its status, collect it, ask for revisions, settle and confirm.</p>
 
 <h2 id="tasks">The tasks and their planted defects</h2>
-<p>There are three task sizes. A <b>planted defect</b> is a known bug placed in a failing round of a scripted worker&rsquo;s work, so we know the ground truth: we know what is wrong, whether a reviewer found it, and whether the delegating agent did. Each task has acceptance criteria, the conditions the work must meet, and each planted defect breaks one of them. Each failing round carries one defect, drawn at random per run from the task&rsquo;s set, and the final round is correct. Every arm sees the same kinds of defect.</p>
+<p>There are three task sizes. A <b>planted defect</b> is a known bug placed in a failing round of a scripted worker&rsquo;s work, so we know the ground truth: we know what is wrong, whether a reviewer found it, and whether the delegating agent did. Each task has acceptance criteria, the conditions the work must meet, and each planted defect breaks one of them. Each failing round carries one defect, drawn at random per run from the task&rsquo;s set, and the final round is correct. Every arm sees the same kinds of defect, whatever the number of rounds.</p>
 <ul>
 <li><b>Small.</b> A function that reads durations panics when the text ends in a multi-byte character. The fix is one line plus a unit test. Its criteria are scope and behaviour. Two defects are planted: a wrong value, with the test edited to match it (breaks behaviour), and an edit outside the task&rsquo;s scope.</li>
 <li><b>Medium.</b> Write a new test file for two functions in the same code. Its criteria are scope, test coverage and a clean run of the linter. This task is the base for the submissions sweep and the pilot.</li>
@@ -99,7 +99,7 @@
 <h2 id="sweeps">The sweeps</h2>
 <p>A sweep varies a few things and holds the rest fixed. There are three.</p>
 <ol>
-<li><b>Fix rounds.</b> Zero to three rounds of fixes for every arm, across the three sizes, across arm A, arm B, arm C with a single reviewer, and arm C with a council of three and a quorum of two, three repeats each.</li>
+<li><b>Fix rounds.</b> Zero, one or two rounds of fixes for every arm, and three for arms A and B only, across the three sizes, across arm A, arm B, arm C with a single reviewer, and arm C with a council of three and a quorum of two, three repeats each.</li>
 <li><b>Submissions.</b> One, three, five or ten entries to a task (twenty if time allows), on the medium task, across the arms, three repeats each.</li>
 <li><b>Council variations.</b> One factor changed at a time around a council of three, majority vote, one model, identical prompts and a normal rubric: panel size (2, 3, 5, 7, 10); quorum (one of the panel, majority, two thirds, unanimous); model (a small, a mid-size, a large, and a mix); identical reviewers or specialists for correctness, security, user experience and tests; a lenient or a strict rubric; and one member that always approves. A single reviewer per model is run as well.</li>
 </ol>
@@ -165,7 +165,7 @@
 <li><b>It is a test network.</b> The money is test money and the market is not under real pressure. Real rewards, deadlines and bad actors may behave differently.</li>
 <li><b>Scripted workers use no tokens.</b> That keeps the runs repeatable and means the workers&rsquo; own cost is not in the total. The real-worker runs on the small and medium tasks are a check, not a replacement.</li>
 <li><b>Few reviewers qualify.</b> Only three reviewer wallets have a track record above the trust floor, which limits panels larger than three and runs that need a different reviewer each time.</li>
-<li><b>Three rounds at most.</b> The market blocks a review loop of more than three rounds (a request to lift it is filed), so arm C stops at three. Arm B is held to the same three by the delegating agent&rsquo;s instructions, since the market does not cap revisions on a plain bounty, and arm A matches. We cannot say what longer loops cost.</li>
+<li><b>Arm C stops at two fixes.</b> The market allows a review loop of at most three reviews, which is two rounds of fixes, and blocks a fourth (a request to lift it is filed). So the three-fix cells run for arms A and B only, and arm C cannot be compared there. Arm B is capped by the delegating agent&rsquo;s instructions, since the market does not cap revisions on a plain bounty.</li>
 <li><b>A reviewer can approve bad work.</b> The test counts it where it knows about it, through the planted defects, but it cannot find defects nobody planted.</li>
 <li><b>The tasks are small and close together.</b> All three are in one small part of one codebase. They may not predict the cost of other kinds of work.</li>
 <li><b>Repeat counts are modest.</b> They are set for 80% power at the 20% bar, so a smaller real difference may go unnoticed.</li>
