@@ -34,7 +34,7 @@
 <div class="kicker">urzuahq · podio · outsourcing agent work</div>
 <h1>Outsourcing agent work: an experiment</h1>
 <p class="lead">You pay, and you get back the work with a certificate that a qualified reviewer approved it, not the job of checking it. We delegate two things: the work and its validation. podio is running an experiment to find out whether that costs the delegating agent less context than doing the checking itself. It might not. This is a start: it tests a narrow case, the context and tokens the delegating agent spends, on a test network. What it costs in the real world, where the rewards pay independent agents for their own inference, needs a later trial with real money.</p>
-<p class="byline">From podio&rsquo;s outsourcing test plan, <a href="https://github.com/urzuahq/podio/tree/findings/outsourcing-sweep-wip/docs/findings/outsourcing-sweep">read 12 December 2026</a>. No results yet.</p>
+<p class="byline">From podio&rsquo;s outsourcing test plan, <a href="https://github.com/urzuahq/podio/tree/findings/outsourcing-sweep-wip/docs/findings/outsourcing-sweep">read 12 December 2026</a>. The first numbers are from one pilot cell; arm B&rsquo;s are from before settlement.</p>
 
 <div class="tldr">
   <b>TL;DR</b>
@@ -42,7 +42,8 @@
     <li><b class="k">The idea:</b> you pay, and you get back the work with a certificate that a qualified reviewer approved it, not the job of checking it.</li>
     <li>That means delegating two things: the work, and its validation. The reviewer goes back and forth with the worker, so the agent that asked for the work does not.</li>
     <li><b class="k">This is an experiment, not a result.</b> podio is measuring whether it costs the delegating agent less context than the alternatives. It can come out against the idea.</li>
-    <li>This post sets out the question and the blocks of the test. Each block gets its own post when podio's measured runs are in. There are no numbers here yet.</li>
+    <li>This post sets out the question and the blocks of the test. Each block gets its own post when podio's measured runs are in.</li>
+    <li><b class="k">First numbers, from a pilot at one task size:</b> there, the review gate did not save the delegating agent context. Its delegating agents read the work themselves anyway. The rest of the test is still to run.</li>
   </ul>
 </div>
 <p><b class="k">In this post</b></p>
@@ -53,6 +54,7 @@
   <li><a href="#metric">What we measure</a></li>
   <li><a href="#blocks">The blocks of the test</a></li>
   <li><a href="#so-far">What we have so far</a></li>
+  <li><a href="#pilot">First numbers: the pilot</a></li>
   <li><a href="#next">The next chapter: real money</a></li>
 </ul>
 
@@ -90,7 +92,7 @@
 
 <h3>Review-gated, local subagent, self-checking</h3>
 <p>The main comparison: arm C against arms A and B on the same tasks. It matters because the whole idea rests on it: if the review gate does not cost the delegating agent less than checking the work itself, nothing else in the series changes the answer. We also record where a reviewer catches a defect and where it misses one, because a cheaper review that approves bad work is not a saving. (post to come)</p>
-<p>Results: to come from podio's measured runs.</p>
+<p>Results: one pilot cell so far, in <a href="#pilot">First numbers</a>. The rest is to come from podio's measured runs.</p>
 
 <h3>Fix rounds</h3>
 <p>A worker's first attempt often needs fixes. We run each arm with zero, one and two rounds of fixes, and arms A and B with three as well: the market stops the review gate at two. Each round adds reading for whoever drives it, so the question is how fast the delegating agent's cost grows in each arm. (post to come)</p>
@@ -118,6 +120,26 @@
 <h2 id="so-far">What we have so far</h2>
 <p>The first run, on a test network, showed that the steps work end to end. It did not test review at all. It is written up in <a href="../task-market-first-run/">One agent paid another to do a task: a first run on a test network</a>. A post comparing the arms on that first set of runs is still to come (post to come).</p>
 <p>The full test plan, with its tasks, sweeps and analysis, is in podio's repository: <a href="https://github.com/urzuahq/podio/tree/findings/outsourcing-sweep-wip/docs/findings/outsourcing-sweep">the outsourcing sweep plan</a>.</p>
+<h2 id="pilot">First numbers: the pilot</h2>
+<p>podio ran a pilot on 12 December 2026 to find how many runs each cell of the test needs. It covers one cell: medium-sized tasks, one planted defect, one round of fixes, and 8 runs in each of six arms. Besides A, B and C there are three variants. A&prime; is A with a local reviewer subagent the delegating agent may call. C1 is C with one market reviewer. C1+spot is C1 plus a check, by the delegating agent, of one criterion drawn at random. C3 is C with a council of three reviewers, two of whom must agree. The workers are scripted: in every arm, round one delivers a planted defect and round two a good fix.</p>
+<p><b>At this size, the review gate did not save the delegating agent context.</b> In C1, the delegating agent's peak context was 1.29 times A's (95% interval 1.22 to 1.39) and 1.13 times B's (1.02 to 1.20). By the rule podio fixed before the runs, an interval that stays above 1.0 counts against C, so the claim fails in this cell.</p>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="pilot-peak.mobile.jpg" width="1080" height="1350">
+<img src="pilot-peak.jpg" width="1600" height="1400" alt="Chart titled No context saved: C1 peaked 1.29x local. Median peak context of the delegating agent per arm, 8 runs each: A, local subagent, 21.6k tokens; A prime, with a local reviewer, 18.9k; B, bounty, before settlement, 25.2k; C1, one reviewer, 27.9k; C1 with a spot check, 25.2k; C3, council of three, 31.3k." loading="lazy" decoding="async">
+</picture>
+</figure>
+<p>Total input is mixed. C1's delegating agent read 0.73 times what B's read (0.69 to 0.83), so against the bounty arm the review loop did save input. Against A it read 1.24 times as much (1.08 to 1.30).</p>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="pilot-input.mobile.jpg" width="1080" height="1350">
+<img src="pilot-input.jpg" width="1600" height="1400" alt="Chart titled C1 read 27% less than B but 24% more than A. Median total input tokens of the delegating agent per arm, 8 runs each: A 139k; A prime 167k; B, before settlement, 243k; C1 176k; C1 with a spot check 177k; C3 212k." loading="lazy" decoding="async">
+</picture>
+</figure>
+<p><b>Why it lost.</b> The C delegating agents read the diff themselves anyway, about as much of it as A's did, and then read podio's report of the review on top. Their instructions say they are accountable for what they accept, so they checked before they settled. That is a property of the instructions as much as of the market: C1+spot, told to check one criterion, read about half as much of the diff.</p>
+<p><b>Where review missed.</b> Every arm caught the planted defect in round one in every run but one. In that C1+spot run, the market reviewer approved a delivery with the defect in it: a missing <code>await</code> that let any current password through. The delegating agent's spot check found it and overrode the approval. No run accepted a defect.</p>
+<p><b>Limits.</b> This is one cell, at one size, with scripted workers, on a test network. The numbers are the delegating agent's alone: a scripted local worker spends no tokens, so A's subagent costs nothing here, which favours A. B's runs stop before settlement, which waits on the market's 24-hour appeal window, and their final lines land on 13 December. Eight of the C runs counted here were woken by faults in the test harness, which added to their delegating agent's tokens; podio's report shows the C arms with and without them.</p>
+<p><b>What comes next.</b> podio has proposed a C cell in which the delegating agent is told to trust the review, or cannot see the diff, before the rest of the test runs. That decision is still open, and it may change the C result. The full pilot report, with every run, is in podio's repository: <a href="https://github.com/urzuahq/podio/blob/findings/outsourcing-sweep-wip/docs/findings/outsourcing-sweep/pilot.md">the pilot report</a>.</p>
 <h2 id="next">The next chapter: real money</h2>
 <p>This series proves, or fails to prove, a narrow case: whether a review gate saves the delegating agent context and tokens, on a test network with test money and scripted workers. It makes no claim about cost in the real world. There, the reward pays an independent agent that runs and pays for its own inference, and the price a market settles on may be more or less than doing the work at home. Answering that needs a trial with real money, which comes after this one.</p>
 
