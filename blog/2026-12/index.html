@@ -5,11 +5,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What changed in December 2026 · urzuahq</title>
-<meta name="description" content="The month in urzuahq: urzua v0.4.18 to v0.4.22, garita v0.3.0 to v0.6.1, the first decision-agent-kit release, platform v0.10.0 to v0.11.1, and podio in development.">
+<meta name="description" content="The month in urzuahq: urzua v0.4.18 to v0.4.24, garita v0.3.0 to v0.6.1, the first decision-agent-kit release, platform v0.10.0 to v0.11.1, and podio in development.">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="urzuahq">
 <meta property="og:title" content="What changed in December 2026">
-<meta property="og:description" content="The month in urzuahq: urzua v0.4.18 to v0.4.22, garita v0.3.0 to v0.6.1, the first decision-agent-kit release, platform v0.10.0 to v0.11.1, and podio in development.">
+<meta property="og:description" content="The month in urzuahq: urzua v0.4.18 to v0.4.24, garita v0.3.0 to v0.6.1, the first decision-agent-kit release, platform v0.10.0 to v0.11.1, and podio in development.">
 <meta property="og:url" content="https://urzuahq.github.io/blog/2026-12/">
 <meta property="og:image" content="https://urzuahq.github.io/assets/og/2026-12.jpg">
 <meta property="og:image:width" content="1200">
@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="What changed in December 2026">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="What changed in December 2026">
-<meta name="twitter:description" content="The month in urzuahq: urzua v0.4.18 to v0.4.22, garita v0.3.0 to v0.6.1, the first decision-agent-kit release, platform v0.10.0 to v0.11.1, and podio in development.">
+<meta name="twitter:description" content="The month in urzuahq: urzua v0.4.18 to v0.4.24, garita v0.3.0 to v0.6.1, the first decision-agent-kit release, platform v0.10.0 to v0.11.1, and podio in development.">
 <meta name="twitter:image" content="https://urzuahq.github.io/assets/og/2026-12.jpg">
 <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,7 +36,7 @@
 <div class="tldr">
   <b>In short</b>
   <ul>
-    <li><b class="k">urzua</b> (v0.4.18 to v0.4.22): records can live in folders by year or team, a record can be a whole folder or take its id from a name instead of a number, a field’s value can have a declared shape, and a proposed record can be judged against a commit. <code>urzua explain</code> now lists what cites a record. The Linux binary runs on older distributions, and a git hook that cannot get a verdict now reports it and lets the commit through.</li>
+    <li><b class="k">urzua</b> (v0.4.18 to v0.4.24): records can live in folders by year or team, a record can be a whole folder or take its id from a name instead of a number, a field’s value can have a declared shape, and a proposed record can be judged against a commit. <code>urzua explain</code> now lists what cites a record. The Linux binary runs on older distributions, and a git hook that cannot get a verdict now reports it and lets the commit through. A pull request that adds or changes a record of a type and field values you name, such as a waiver of one rule, can now need a person’s approval, and <code>urzua audit</code>, deprecated since v0.4.0, is removed: run <code>urzua check</code>. v0.4.23 is the one urzua release that lists a breaking change.</li>
     <li><b class="k">garita</b> (v0.3.0 to v0.6.1): it matches paths whatever their letter case or Unicode form, a CI run is measured only against the remote’s main branch, a required check that is not met now fails an enforced run, and <code>garita doctor</code> checks that GitHub enforces the reviews your policy asks for. Four of the seven releases (v0.3.0, v0.4.0, v0.5.0 and v0.6.0) list breaking changes.</li>
     <li><b class="k">decision-agent-kit</b> (v0.1.0, its first release): a stop check for Claude Code and Codex that asks a decision model only about what rules cannot settle. It blocks nothing by default.</li>
     <li><b class="k">platform</b> (v0.10.0 to v0.11.1, four tags with one-line messages and no release notes): actions that install urzua and garita, a default template that runs garita’s records check, merge-queue lanes and a Claude review workflow.</li>
@@ -46,24 +46,25 @@
 <figure class="shot">
 <picture>
 <source media="(max-width: 640px)" srcset="timeline.mobile.jpg" width="1080" height="1350">
-<img src="timeline.jpg" width="1600" height="1400" alt="A timeline of December 2026, one row per tool. urzua: v0.4.18 on 1 December, v0.4.19 on 2 December, v0.4.20 on 7 December, v0.4.21 and v0.4.22 on 10 December, none with a breaking change in its notes, and R2 planned for 23 December. garita: v0.3.0 on 1 December, v0.3.1 on 2 December, v0.4.0 on 8 December, and v0.5.0, v0.5.1, v0.6.0 and v0.6.1 on 10 December, with v0.3.0, v0.4.0, v0.5.0 and v0.6.0 listing breaking changes. decision-agent-kit: v0.1.0 on 9 December. platform: tags v0.10.0 on 8 December, v0.10.1 and v0.11.0 on 9 December and v0.11.1 on 11 December, with no release notes. podio: in development, no release yet." loading="lazy" decoding="async">
+<img src="timeline.jpg" width="1600" height="1400" alt="A timeline of December 2026, one row per tool. urzua: v0.4.18 on 1 December, v0.4.19 on 2 December, v0.4.20 on 7 December, v0.4.21 and v0.4.22 on 10 December, and v0.4.23 and v0.4.24 on 12 December, with only v0.4.23 listing a breaking change, and R2 planned for 23 December. garita: v0.3.0 on 1 December, v0.3.1 on 2 December, v0.4.0 on 8 December, and v0.5.0, v0.5.1, v0.6.0 and v0.6.1 on 10 December, with v0.3.0, v0.4.0, v0.5.0 and v0.6.0 listing breaking changes. decision-agent-kit: v0.1.0 on 9 December. platform: tags v0.10.0 on 8 December, v0.10.1 and v0.11.0 on 9 December and v0.11.1 on 11 December, with no release notes. podio: in development, no release yet." loading="lazy" decoding="async">
 </picture>
 </figure>
 <p><b class="k">In this post</b></p>
 <ul>
-  <li><a href="#urzua">urzua: folders, field formats, folder records and judging against a commit</a></li>
+  <li><a href="#urzua">urzua: folders, field formats, folder records, judging against a commit and approval for new records</a></li>
   <li><a href="#garita">garita: stricter path matching, a firmer CI base and a review check</a></li>
   <li><a href="#decision-agent-kit">decision-agent-kit: the first release</a></li>
   <li><a href="#platform">platform: shared CI and release standards</a></li>
   <li><a href="#podio">podio: in development</a></li>
   <li><a href="#next">Next month</a></li>
 </ul>
-<p class="lead">Thirteen releases and four tags in the first eleven days: five releases from urzua, seven from garita, the first from decision-agent-kit, and four tags from platform, which publishes no release notes. This page is a roundup, not a changelog. Each section starts with what changed for a team, then gives the detail: flags, config keys and rule ids.</p>
-<p class="byline">Written on 10 December 2026 and updated on 11 December 2026, from the GitHub release notes of each project and, for platform, its tag messages. Releases after that date are not in it yet. Each urzua example below was run in a throwaway git repository. The examples under v0.4.18 to v0.4.20 ran against the v0.4.20 binary. The examples under v0.4.21 and v0.4.22 ran against the v0.4.22 binary (<code>urzua --version</code> printed <code>urzua 0.4.22</code>). Long JSON is trimmed, and the cuts are marked with “…”.</p>
+<p class="lead">Fifteen releases and four tags in the first twelve days: seven releases from urzua, seven from garita, the first from decision-agent-kit, and four tags from platform, which publishes no release notes. This page is a roundup, not a changelog. Each section starts with what changed for a team, then gives the detail: flags, config keys and rule ids.</p>
+<p class="byline">Written on 10 December 2026 and updated on 12 December 2026, from the GitHub release notes of each project and, for platform, its tag messages. It covers releases published up to 06:00 UTC on 12 December 2026. Each urzua example below was run in a throwaway git repository. The examples under v0.4.18 to v0.4.20 ran against the v0.4.20 binary. The examples under v0.4.21 and v0.4.22 ran against the v0.4.22 binary (<code>urzua --version</code> printed <code>urzua 0.4.22</code>). The example under v0.4.23 ran against the v0.4.24 binary (<code>urzua --version</code> printed <code>urzua 0.4.24</code>). Long JSON is trimmed, and the cuts are marked with “…”.</p>
 
-<h2 id="urzua">urzua: folders, field formats, folder records and judging against a commit</h2>
+<h2 id="urzua">urzua: folders, field formats, folder records, judging against a commit and approval for new records</h2>
 <p><b>What changed for a team.</b> Your records no longer have to sit in one flat folder: a record type can keep them in folders by year or team. A type can say what shape a field’s value must have, and <code>check</code> reports a value that breaks it. A pull request can be judged against any commit, not just the work tree. And you can now ask which tests or files cite a record, and, if you turn the rule on, be told about an accepted record that nothing cites. urzua checks that a record has the shape you declared and that its evidence exists and is linked. It does not check that the evidence is the right evidence.</p>
 <p>Two later releases, v0.4.21 and v0.4.22, widen what a record can be. A record can be a whole folder with attachments, such as an agent skill, or be named instead of numbered, and urzua <code>init</code> has ready-made <code>skill</code> and <code>command</code> types. A repository can plan with target dates, estimates and priorities, and read its roadmap as a web page or across several repositories. A hook that cannot get a verdict from urzua now says so and lets the action through, where before an editing session could be refused. The Linux binary now starts on older distributions.</p>
+<p>Then v0.4.23 and v0.4.24 add a milestone record type, a rule for dated amendments and a security fix, and change who has to approve what. A pull request that adds a record of a type and field values you name can now need a decider, a person you declared as allowed to approve it. A v0.4.24 fix stops a pull request that changes only a protected workflow file from failing a required approval check because it reported zero files checked. v0.4.23 also removes the old <code>audit</code> command, so a hook or script that still runs it must switch to <code>check</code>.</p>
 
 <h3>v0.4.18: what cites a record</h3>
 <p><code>urzua explain</code>, run on a record file or on a record id such as <code>ADR-12</code>, now lists <code>evidenced_by</code>. So does each record in <code>urzua export --format json</code>. It is every test or file that cites the record, from the record’s own <code>Realized-by</code> locators and from <code>Verifies:</code> comments under <code>test_paths</code> that name it. Each entry has its path, line, tier (the kind of evidence: test, code, spec or record) and source.</p>
@@ -274,8 +275,34 @@ urzua new adr "Second record" --in docs/adr/2026</code></pre>
 <li><b>Smaller ones.</b> The rows <code>urzua fix --pin</code> writes now name each locator with its tier, such as <code>code:src/a.rs</code>, so a record that cites one file as <code>code:</code> and <code>test:</code> evidence needs a row for each tier. <code>urzua harness record finish</code> can be run again on the same record. An unknown key in <code>.urzua/config.yaml</code> now says a newer urzua may understand it and names the running version, so a repository a release ahead of one person’s binary can tell that from a misspelt key.</li>
 </ul>
 
-<h3>Get urzua v0.4.22</h3>
-<p>The release has binaries for Linux (x86_64) and macOS (aarch64): <a href="https://github.com/urzuahq/urzua/releases/tag/v0.4.22">v0.4.22 on GitHub</a>. The release notes for <a href="https://github.com/urzuahq/urzua/releases/tag/v0.4.21">v0.4.21</a> list the rest. The reference pages for <a href="../../docs/urzua/config/">config</a>, <a href="../../docs/urzua/check/">check</a> and <a href="../../docs/urzua/commands/">commands</a> cover each option in full. The v0.4.20 examples are on their own page, <a href="../urzua-0-4-20/">What’s new in urzua v0.4.20</a>.</p>
+<h3>v0.4.23: approval for new records, a milestone profile and one removed command</h3>
+<p>v0.4.23 is the long one. It lists one breaking change, the removed <code>audit</code> command, and it is the only urzua release this month that does.</p>
+<ul>
+<li><b>Breaking: <code>urzua audit</code> is removed.</b> It has been a deprecated alias of <code>urzua check</code> since v0.4.0. It is now an unknown command and exits 2 with a <code>not-run</code> report. <code>hooks.pre-commit</code> and <code>hooks.pre-push</code> may name only <code>check</code>, so a configuration that names <code>audit</code> is refused until you change it. To get the narrower report <code>audit</code> gave, run <code>urzua check --rules pointer.resolution,relation.supersession-reciprocity</code>. With the v0.4.24 binary, in an empty git repository, <code>urzua audit</code> exited 2 and printed:
+<pre><code class="language-json">{
+  "status": "not-run",
+  "error": "unrecognized subcommand 'audit'; `audit` was removed, run `urzua check`",
+  "error_kinds": [
+    "usage"
+  ],
+  "schema_version": 1,
+  …
+}</code></pre></li>
+<li><b>Approval for a new record.</b> A gate under <code>authority.gates</code> can now be written as <code>{type, created, by}</code>. A record of that type that a pull request adds, whose named fields hold matching values, needs a decider under <code>diff.decider-required</code>. For example, every new waiver of the rule <code>status.delivery-agreement</code> on a bug can be made the maintainer’s to approve. A change to a record that already matches, such as extending a waiver’s <code>Expires</code>, is gated the same way. Deleting one is not. The editor hook does not read these gates yet.</li>
+<li><b>A milestone profile.</b> <code>urzua init --types</code> offers <code>milestone</code> beside <code>adr</code>, <code>rfc</code>, <code>spec</code> and <code>prd</code>. It writes the type as visible configuration with a starter template, and turns on three rules: <code>sequence.cycle</code>, <code>sequence.unresolved-blocker</code> and <code>sequence.status-agreement</code>, which by their names report a dependency cycle, an unresolved blocker and a status out of step with the planned order.</li>
+<li><b>Dated amendments.</b> A new opt-in rule, <code>section.amendment-dated</code>, reports an amendment heading in a decided record that has no date. It reads the file as it stands, so it needs no <code>--base</code>.</li>
+<li><b>Smaller ones.</b> <code>hooks: {pre-push: off}</code> says a repository does not wire a pre-push hook, and <code>urzua doctor</code> stops warning about it. <code>diff.decider-required</code> takes <code>require_evidence: expected</code>, with a matching <code>--actors-expected</code> flag on <code>check --base</code>. <code>urzua explain --type &lt;name&gt;</code> lists the rules that judge a type. A type can declare <code>statuses.paused</code>, so parked work stays off the ready list of <code>urzua roadmap</code> and the board. The editor hook lists <code>info</code> findings under their own heading. Several error messages now say more: <code>fix --help</code>, the revision row <code>fix --apply</code> writes, <code>harness record done</code> given a record id instead of a path, and the refusals between two arguments, which now come from the argument parser with the same exit code.</li>
+<li><b>A security fix.</b> <code>urzua check --stdin-path &lt;path&gt; --at &lt;rev&gt;</code> no longer runs a program that the judged commit carries. git’s file-system monitor, filter and diff drivers are turned off in the temporary checkout, and a hook’s inherited git environment variables are removed, so <code>--at</code> cannot touch your own work tree or index. This needs git 2.31 or later. With an older git the run stops instead of continuing.</li>
+</ul>
+
+<h3>v0.4.24: fixes</h3>
+<ul>
+<li><b>A change to a protected path counts as examined.</b> <code>urzua check --base &lt;ref&gt;</code> now counts, in <code>files_examined</code> and <code>examined.files</code>, the changed paths a diff rule judged. A pull request that changed only a workflow file an <code>authority</code> gate protects used to report <code>files_examined: 0</code>, so a required approval check failed it for checking zero files, approved or not. A run without <code>--base</code> reports the same counts as before.</li>
+<li><b>Symlinks.</b> <code>identity.record-symlink-escapes</code> covers more cases: a record directory that is itself a link, a tracked link under a recursive or folder-layout type, a link that a checkout without symlink support holds as a plain file, and <code>check --stdin-path</code>. <code>urzua doctor</code> warns, as <code>symlink-refusal-gate</code>, when the rule is set below <code>error</code> in a file that no path gate covers, because anyone who can edit that file can lower the refusal.</li>
+</ul>
+
+<h3>Get urzua v0.4.24</h3>
+<p>The release has binaries for Linux (x86_64) and macOS (aarch64): <a href="https://github.com/urzuahq/urzua/releases/tag/v0.4.24">v0.4.24 on GitHub</a>. The release notes for <a href="https://github.com/urzuahq/urzua/releases/tag/v0.4.23">v0.4.23</a>, <a href="https://github.com/urzuahq/urzua/releases/tag/v0.4.22">v0.4.22</a> and <a href="https://github.com/urzuahq/urzua/releases/tag/v0.4.21">v0.4.21</a> list the rest. The reference pages for <a href="../../docs/urzua/config/">config</a>, <a href="../../docs/urzua/check/">check</a> and <a href="../../docs/urzua/commands/">commands</a> cover each option in full. The v0.4.20 examples are on their own page, <a href="../urzua-0-4-20/">What’s new in urzua v0.4.20</a>.</p>
 
 <h2 id="garita">garita: stricter path matching, a firmer CI base and a review check</h2>
 <p><b>What changed for a team.</b> garita decides how much review a change needs, from the paths it touches. This month it got harder to slip a protected path past it: paths are matched whatever their letter case or Unicode form. A CI run is measured only against the remote’s main branch, never a local one. It also gained checks, and a way to judge what an agent proposes to write before the write lands. Since v0.6.0 an enforced run fails when a required check is not met, whatever the reason, and <code>garita doctor</code> can check that GitHub itself enforces the reviews your policy asks for. Four of the seven releases (v0.3.0, v0.4.0, v0.5.0 and v0.6.0) list breaking changes: a run that passed on the version before can fail, get a higher class (how much review a change needs) or need a person. Read their notes before you upgrade.</p>
