@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / ".claude" / "skills" / "blog-figures" / "scripts")
 from figure import C, fruit, rgb  # noqa: E402
 
 OUT = ROOT / "blog" / "2026-12"
-SOURCE = "Source: release notes and tags, read 12 Dec 2026"
+SOURCE = "Source: release notes and tags, read 13 Dec 2026"
 
 # (day, tool, version, breaking). Breaking is True where the release notes carry a Breaking Changes section;
 # None where there are no release notes to read (platform tags).
@@ -40,11 +40,12 @@ RELEASES = [
     (10, "garita", "v0.6.0", True),
     (10, "garita", "v0.6.1", False),
     (11, "platform", "v0.11.1", None),
+    (12, "platform", "v0.11.2", None),
 ]
 ONE_LABEL = {"platform"}
 TOOLS = ["urzua", "garita", "decision-agent-kit", "platform", "podio"]
 TIMELINE = {
-    "title": "Nineteen versions in the",
+    "title": "Twenty versions in the",
     "accent": "first twelve days",
     "legend": [
         ("green", "No breaking change"),
