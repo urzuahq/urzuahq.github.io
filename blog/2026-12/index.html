@@ -5,11 +5,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What changed in December 2026 · urzuahq</title>
-<meta name="description" content="The month in urzuahq: urzua v0.4.18 to v0.4.24, garita v0.3.0 to v0.6.1, the first decision-agent-kit release, platform v0.10.0 to v0.11.1, and podio in development.">
+<meta name="description" content="The month in urzuahq: urzua v0.4.18 to v0.4.24, garita v0.3.0 to v0.6.1, the first decision-agent-kit release, platform v0.10.0 to v0.11.2, and podio in development.">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="urzuahq">
 <meta property="og:title" content="What changed in December 2026">
-<meta property="og:description" content="The month in urzuahq: urzua v0.4.18 to v0.4.24, garita v0.3.0 to v0.6.1, the first decision-agent-kit release, platform v0.10.0 to v0.11.1, and podio in development.">
+<meta property="og:description" content="The month in urzuahq: urzua v0.4.18 to v0.4.24, garita v0.3.0 to v0.6.1, the first decision-agent-kit release, platform v0.10.0 to v0.11.2, and podio in development.">
 <meta property="og:url" content="https://urzuahq.github.io/blog/2026-12/">
 <meta property="og:image" content="https://urzuahq.github.io/assets/og/2026-12.jpg">
 <meta property="og:image:width" content="1200">
@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="What changed in December 2026">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="What changed in December 2026">
-<meta name="twitter:description" content="The month in urzuahq: urzua v0.4.18 to v0.4.24, garita v0.3.0 to v0.6.1, the first decision-agent-kit release, platform v0.10.0 to v0.11.1, and podio in development.">
+<meta name="twitter:description" content="The month in urzuahq: urzua v0.4.18 to v0.4.24, garita v0.3.0 to v0.6.1, the first decision-agent-kit release, platform v0.10.0 to v0.11.2, and podio in development.">
 <meta name="twitter:image" content="https://urzuahq.github.io/assets/og/2026-12.jpg">
 <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,14 +39,14 @@
     <li><b class="k">urzua</b> (v0.4.18 to v0.4.24): records can live in folders by year or team, a record can be a whole folder or take its id from a name instead of a number, a field’s value can have a declared shape, and a proposed record can be judged against a commit. <code>urzua explain</code> now lists what cites a record. The Linux binary runs on older distributions, and a git hook that cannot get a verdict now reports it and lets the commit through. A pull request that adds or changes a record of a type and field values you name, such as a waiver of one rule, can now need a person’s approval, and <code>urzua audit</code>, deprecated since v0.4.0, is removed: run <code>urzua check</code>. v0.4.23 is the one urzua release that lists a breaking change.</li>
     <li><b class="k">garita</b> (v0.3.0 to v0.6.1): it matches paths whatever their letter case or Unicode form, a CI run is measured only against the remote’s main branch, a required check that is not met now fails an enforced run, and <code>garita doctor</code> checks that GitHub enforces the reviews your policy asks for. Four of the seven releases (v0.3.0, v0.4.0, v0.5.0 and v0.6.0) list breaking changes.</li>
     <li><b class="k">decision-agent-kit</b> (v0.1.0, its first release): a stop check for Claude Code and Codex that asks a decision model only about what rules cannot settle. It blocks nothing by default.</li>
-    <li><b class="k">platform</b> (v0.10.0 to v0.11.1, four tags with one-line messages and no release notes): actions that install urzua and garita, a default template that runs garita’s records check, merge-queue lanes and a Claude review workflow.</li>
+    <li><b class="k">platform</b> (v0.10.0 to v0.11.2, five tags with one-line messages and no release notes): actions that install urzua and garita, a default template that runs garita’s records check, merge-queue lanes and a Claude review workflow.</li>
     <li><b class="k">podio:</b> in development. No release yet.</li>
   </ul>
 </div>
 <figure class="shot">
 <picture>
 <source media="(max-width: 640px)" srcset="timeline.mobile.jpg" width="1080" height="1350">
-<img src="timeline.jpg" width="1600" height="1400" alt="A timeline of December 2026, one row per tool. urzua: v0.4.18 on 1 December, v0.4.19 on 2 December, v0.4.20 on 7 December, v0.4.21 and v0.4.22 on 10 December, and v0.4.23 and v0.4.24 on 12 December, with only v0.4.23 listing a breaking change, and R2 planned for 23 December. garita: v0.3.0 on 1 December, v0.3.1 on 2 December, v0.4.0 on 8 December, and v0.5.0, v0.5.1, v0.6.0 and v0.6.1 on 10 December, with v0.3.0, v0.4.0, v0.5.0 and v0.6.0 listing breaking changes. decision-agent-kit: v0.1.0 on 9 December. platform: tags v0.10.0 on 8 December, v0.10.1 and v0.11.0 on 9 December and v0.11.1 on 11 December, with no release notes. podio: in development, no release yet." loading="lazy" decoding="async">
+<img src="timeline.jpg" width="1600" height="1400" alt="A timeline of December 2026, one row per tool. urzua: v0.4.18 on 1 December, v0.4.19 on 2 December, v0.4.20 on 7 December, v0.4.21 and v0.4.22 on 10 December, and v0.4.23 and v0.4.24 on 12 December, with only v0.4.23 listing a breaking change, and R2 planned for 23 December. garita: v0.3.0 on 1 December, v0.3.1 on 2 December, v0.4.0 on 8 December, and v0.5.0, v0.5.1, v0.6.0 and v0.6.1 on 10 December, with v0.3.0, v0.4.0, v0.5.0 and v0.6.0 listing breaking changes. decision-agent-kit: v0.1.0 on 9 December. platform: tags v0.10.0 on 8 December, v0.10.1 and v0.11.0 on 9 December, v0.11.1 on 11 December and v0.11.2 on 12 December, with no release notes. podio: in development, no release yet." loading="lazy" decoding="async">
 </picture>
 </figure>
 <p><b class="k">In this post</b></p>
@@ -58,8 +58,8 @@
   <li><a href="#podio">podio: in development</a></li>
   <li><a href="#next">Next month</a></li>
 </ul>
-<p class="lead">Fifteen releases and four tags in the first twelve days: seven releases from urzua, seven from garita, the first from decision-agent-kit, and four tags from platform, which publishes no release notes. This page is a roundup, not a changelog. Each section starts with what changed for a team, then gives the detail: flags, config keys and rule ids.</p>
-<p class="byline">Written on 10 December 2026 and updated on 12 December 2026, from the GitHub release notes of each project and, for platform, its tag messages. It covers releases published up to 06:00 UTC on 12 December 2026. Each urzua example below was run in a throwaway git repository. The examples under v0.4.18 to v0.4.20 ran against the v0.4.20 binary. The examples under v0.4.21 and v0.4.22 ran against the v0.4.22 binary (<code>urzua --version</code> printed <code>urzua 0.4.22</code>). The example under v0.4.23 ran against the v0.4.24 binary (<code>urzua --version</code> printed <code>urzua 0.4.24</code>). Long JSON is trimmed, and the cuts are marked with “…”.</p>
+<p class="lead">Fifteen releases and five tags in the first twelve days: seven releases from urzua, seven from garita, the first from decision-agent-kit, and five tags from platform, which publishes no release notes. This page is a roundup, not a changelog. Each section starts with what changed for a team, then gives the detail: flags, config keys and rule ids.</p>
+<p class="byline">Written on 10 December 2026 and updated on 13 December 2026, from the GitHub release notes of each project and, for platform, its tag messages. It covers releases published up to 06:00 UTC on 13 December 2026. Each urzua example below was run in a throwaway git repository. The examples under v0.4.18 to v0.4.20 ran against the v0.4.20 binary. The examples under v0.4.21 and v0.4.22 ran against the v0.4.22 binary (<code>urzua --version</code> printed <code>urzua 0.4.22</code>). The example under v0.4.23 ran against the v0.4.24 binary (<code>urzua --version</code> printed <code>urzua 0.4.24</code>). Long JSON is trimmed, and the cuts are marked with “…”.</p>
 
 <h2 id="urzua">urzua: folders, field formats, folder records, judging against a commit and approval for new records</h2>
 <p><b>What changed for a team.</b> Your records no longer have to sit in one flat folder: a record type can keep them in folders by year or team. A type can say what shape a field’s value must have, and <code>check</code> reports a value that breaks it. A pull request can be judged against any commit, not just the work tree. And you can now ask which tests or files cite a record, and, if you turn the rule on, be told about an accepted record that nothing cites. urzua checks that a record has the shape you declared and that its evidence exists and is linked. It does not check that the evidence is the right evidence.</p>
@@ -391,12 +391,13 @@ urzua new adr "Second record" --in docs/adr/2026</code></pre>
 <p>See the <a href="https://github.com/urzuahq/decision-agent-kit/releases/tag/v0.1.0">v0.1.0 release notes</a>.</p>
 
 <h2 id="platform">platform: shared CI and release standards</h2>
-<p><b>What changed for a team.</b> <a href="https://github.com/urzuahq/platform">platform</a> holds the shared CI and release standards of the organisation. It has no GitHub release notes, only a one-line message on each tag, so this section says no more than those four lines do. A team that follows it can now install urzua and garita in CI with actions made for that, and its default template runs garita’s records check. It also has merge-queue lanes and a Claude review workflow.</p>
+<p><b>What changed for a team.</b> <a href="https://github.com/urzuahq/platform">platform</a> holds the shared CI and release standards of the organisation. It has no GitHub release notes, only a one-line message on each tag, so this section says no more than those five lines do. A team that follows it can now install urzua and garita in CI with actions made for that, and its default template runs garita’s records check. It also has merge-queue lanes and a Claude review workflow.</p>
 <ul>
 <li><b>v0.10.0</b> (8 December): <code>install-garita</code> (0.4.0), <code>install-urzua</code> (0.4.20) and records actions. The default template runs garita’s records check. The versions in brackets are as the tag message gives them.</li>
 <li><b>v0.10.1</b> (9 December): the records gate now passes a change that touches no record when the run over every record passed.</li>
 <li><b>v0.11.0</b> (9 December): merge-queue lanes and the Claude review workflow. The tag message says nothing more about either.</li>
 <li><b>v0.11.1</b> (11 December): per-job concurrency groups now spell out the job id, and the message lists urzua 0.4.21.</li>
+<li><b>v0.11.2</b> (12 December): the message says it pins urzua 0.4.24 and garita 0.6.1.</li>
 </ul>
 <p>The tags are listed on the <a href="https://github.com/urzuahq/platform/tags">platform tags page</a>. The dates are those of the tags.</p>
 
