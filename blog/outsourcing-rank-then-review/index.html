@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ten workers, one reviewer: the rank-then-review flow · urzuahq</title>
+<meta name="description" content="How arm C handles ten submissions in podio's test: a market reviewer ranks them and runs the fix rounds, and the delegating agent makes two calls and checks the certificate.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="urzuahq">
+<meta property="og:title" content="Ten workers, one reviewer: the rank-then-review flow">
+<meta property="og:description" content="How arm C handles ten submissions in podio&#x27;s test: a market reviewer ranks them and runs the fix rounds, and the delegating agent makes two calls and checks the certificate.">
+<meta property="og:url" content="https://urzuahq.github.io/blog/outsourcing-rank-then-review/">
+<meta property="og:image" content="https://urzuahq.github.io/assets/og/outsourcing-rank-then-review.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ten workers, one reviewer: the rank-then-review flow">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ten workers, one reviewer: the rank-then-review flow">
+<meta name="twitter:description" content="How arm C handles ten submissions in podio&#x27;s test: a market reviewer ranks them and runs the fix rounds, and the delegating agent makes two calls and checks the certificate.">
+<meta name="twitter:image" content="https://urzuahq.github.io/assets/og/outsourcing-rank-then-review.jpg">
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<header class="site-header"><div class="bar">
+<a class="brand" href="../../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/lockup-dark.svg"><img src="../../assets/lockup-light.svg" alt="urzua" width="142" height="28"></picture></a>
+<nav aria-label="Main"><a href="../../blog/">blog/</a><a href="../../start/">start/</a><a href="../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="wrap">
+<div class="kicker">urzuahq · podio · outsourcing agent work</div>
+<h1>Ten workers, one reviewer: the rank-then-review flow</h1>
+<p class="lead">With one submission, podio&rsquo;s review-gated arm C is a plain work-and-review loop. With ten, a market reviewer has to rank the entries first. This is how that flow runs, what the delegating agent does in it, and where it was weaker. It is a narrow result on a testnet: the &ldquo;market&rdquo; is our own Claude sessions, with scripted workers, so trusting a certificate here meant trusting a sibling session. Real-money costs come in later trials.</p>
+<p class="byline">From podio&rsquo;s <a href="https://github.com/urzuahq/podio/blob/961a86b/docs/findings/outsourcing-sweep/report.md">findings report</a> and <a href="https://github.com/urzuahq/podio/blob/961a86b/docs/findings/outsourcing-sweep/preregistration.md">pre-registration</a>, read 14 December 2026. The hub post is <a href="../outsourcing-agent-work/">here</a>; the predictions are <a href="../outsourcing-hypotheses/">here</a>.</p>
+
+<div class="tldr">
+  <b>TL;DR</b>
+  <ul>
+    <li><b class="k">The flow:</b> N workers submit entries (N is the number of submissions). A market reviewer ranks them and rank 1 wins. Only the winner may do the fix work, and the same reviewer runs the fix rounds.</li>
+    <li><b class="k">The delegating agent:</b> dispatches, waits, makes one <code>podio task accept --proof</code> call, and checks the proof view against values it was given. It never reads the code.</li>
+    <li><b class="k">The flagship cell (N = 10, k = 4):</b> every primary run of arms A&prime;, B and C ended accepted. C&rsquo;s checking cost 0.040 of B&rsquo;s reviewing; counting the market&rsquo;s reviewers, total review work was 0.78 of B&rsquo;s. This is a description, not a test.</li>
+    <li><b class="k">Weaker:</b> fewer council runs completed (8 of 10, a small count), the market&rsquo;s limits refused several dispatches, and N above 1 comes from one task.</li>
+  </ul>
+</div>
+
+<h2 id="flow">The three steps</h2>
+<p>In arm C the delegating agent buys work from a market and accepts it by checking a certificate, a record that a qualified reviewer approved the work. Arms are the setups being compared; in arms A and B the delegating agent reviews the work itself, and in A&prime; a local reviewer does. With N = 1 there is nothing to rank. With N above 1, C runs as one workflow in three steps.</p>
+<ol>
+<li><b>Entries.</b> N scripted workers each submit a pull request. The payout is gated by the rank step.</li>
+<li><b>Rank.</b> A market reviewer, or a panel of three with a quorum of two, reads every entry and ranks them. The whole bounty goes to rank 1, and the reviewer&rsquo;s findings on that entry are round 0 of the fixes.</li>
+<li><b>Loop.</b> The fix work is a reserved hire: only the rank-1 worker can take it, and it must accept the hire first. The same reviewer or panel reviews each delivery, up to 3 rounds per task. Past that, a new linked task goes to the same worker (we call it the C-chain), up to the round cap. The cap is k + 3 deliveries, where k is the number of planted fix rounds after the pick.</li>
+</ol>
+<figure class="shot"><picture><source media="(max-width: 640px)" srcset="flow.mobile.jpg" width="1080" height="1350"><img src="flow.jpg" width="1600" height="1400" alt="A flow of five cards, top to bottom, each with an arrow to the next. Entries, marked touch 1: the delegator dispatches and ten workers each enter. Rank: a reviewer ranks, and rank 1 wins. Review loop: the winner fixes and the same reviewer reviews each fix. Certificate: the reviewer&rsquo;s approval, on record. Accept, marked touch 2: one call, then the delegator checks the proof. The entries card is blue, the three market cards are green, and the accept card is orange." loading="lazy" decoding="async"></picture></figure>
+
+<h2 id="delegator">What the delegating agent does</h2>
+<p>It dispatches the task and waits. When the run ends it makes one <code>podio task accept --proof</code> call. It sees only the proof view: per round, the verdict and the head; the reviewer wallets, the trust floor result and the quorum count; the delivered and approved heads; the payout; and the pull request URL. It compares that with values its prompt gives it: the reviewer set, the floor, the quorum and the expected payout. It is blocked from reading the delivered code.</p>
+<p>The harness does not take podio&rsquo;s word for it. It recomputes every certificate field from the market API and logs whether it agrees with the proof view. Disagreements are reported.</p>
+
+<h2 id="hold">The payout hold</h2>
+<p>The market holds an automatic payout for 24 hours so entrants can object. Left alone, the loop would open a day late. So in the sweep the harness confirms the payout as project owner, with no model call, as soon as it appears. podio would automate this step in the product. Its fee is logged as a market cost, and it counts in neither side&rsquo;s tokens. The workers are scripted.</p>
+
+<h2 id="probe">The probe before the freeze</h2>
+<p>Before the pre-registration was frozen, two runs with two entrants each checked the shape on 12 December 2026. In both, the fix task opened as a reserved hire to the rank-1 entrant. The panel&rsquo;s rank step was accepted, and its payout named the same winner. The winner had to accept the hire: the other entrant&rsquo;s accept was refused. The probe also found the 24-hour hold. It did not exercise the C-chain, so that was untested until the sweep.</p>
+
+<h2 id="flagship">The flagship cell F</h2>
+<p>F is N = 10 and k = 4, with a cap of 7 deliveries. It is descriptive, not a test. Each of A&prime; (local reviewer), B (market bounty, delegator reviews) and C had 9 primary runs, and all 9 ended accepted in each arm.</p>
+<ul>
+<li>Three C runs were excluded because a harness cap was set too low for a 7-round worst case. They were refused at dispatch before anything was posted (deviation 31).</li>
+<li>Four C runs stalled after round 4. The cause was a harness bug in how answered revisions were keyed, plus a misleading loop status in podio (deviation 34, podio#154). All four ended accepted.</li>
+</ul>
+<p>What it cost, as medians per run in tokens. From section 2.9 of podio&rsquo;s <a href="https://github.com/urzuahq/podio/blob/faf9b69/docs/findings/outsourcing-sweep/report.md">findings report</a>, computed with the frozen definitions: verification is the delegating agent&rsquo;s calls after dispatch, except paying out.</p>
+<div class="tbl"><table>
+  <tr><th>Arm</th><th>Verification</th><th>Delegating side, total</th></tr>
+  <tr><td>A&prime; (local reviewer)</td><td data-label="Verification" class="n">649,324 (973,203 with its reviewer)</td><td data-label="Delegating side, total" class="n">984,825</td></tr>
+  <tr><td>B (delegator reviews)</td><td data-label="Verification" class="n">1,341,941</td><td data-label="Delegating side, total" class="n">1,619,395</td></tr>
+  <tr><td>C (checks the certificate)</td><td data-label="Verification" class="n">53,421</td><td data-label="Delegating side, total" class="n">62,671</td></tr>
+</table></div>
+<p>Paired by rep, C&rsquo;s checking was 0.040 of B&rsquo;s reviewing (range 0.028 to 0.049) and 0.055 of A&prime; with its reviewer (0.046 to 0.067); its whole delegating side was 0.064 of A&prime;&rsquo;s (0.053 to 0.077). The market&rsquo;s reviewers spent a median of 929,840 tokens per C run. Counting them, total review work was 0.78 of B&rsquo;s (0.51 to 0.94): about 22% below B with four fix rounds, against about even in the cells with one. These are descriptive, with no test, from one task.</p>
+
+<h2 id="weaker">Where it was weaker</h2>
+<ul>
+<li><b>The review moved, it did not vanish.</b> Counting the market reviewers&rsquo; tokens, total review work comes to about B&rsquo;s: the median of the paired ratios is 0.976, with a 95% interval of 0.877 to 1.087. At N = 5 it was 1.057 (0.877 to 1.215), above B&rsquo;s; at N = 10 it was 0.892 (0.778 to 0.976). 8 of 17 pairs were above 1. The saving is in the delegating agent&rsquo;s tokens, not in total inference.</li>
+<li><b>Fewer council runs finished.</b> A run ends <code>review_invalid</code> when the market&rsquo;s runner refuses a review file as invalid. C-council completed 8 of 10 runs (Wilson 95% interval 0.49 to 0.943); C completed 60 of 62.</li>
+<li><b>The market&rsquo;s limits refused dispatches.</b> A 50-workflow limit per project and a limit of 200 upload URLs per wallet per rolling 24 hours refused dispatches and review submits. They forced re-runs and reordering (deviations 5, 11, 12, 23 and 36).</li>
+<li><b>One task.</b> Every N = 5 and N = 10 pair uses task M1, so the N above 1 results do not generalise over tasks.</li>
+</ul>
+<p>The full list of limits is in section 4 of the <a href="https://github.com/urzuahq/podio/blob/961a86b/docs/findings/outsourcing-sweep/report.md">report</a>.</p>
+</main>
+<footer class="site-footer">
+<span class="mode" aria-hidden="true">NORMAL</span>
+<span class="path">blog/outsourcing-rank-then-review/</span>
+<span class="end"><span>urzuahq</span><nav aria-label="Footer"><a href="../../blog/">Blog</a><a href="../../start/">Start</a><a href="../../docs/">Docs</a><a href="https://github.com/urzuahq">GitHub</a></nav></span>
+</footer>
+</body>
+</html>
