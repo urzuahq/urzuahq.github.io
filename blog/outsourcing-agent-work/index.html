@@ -72,11 +72,11 @@
 </picture>
 </figure>
 <ul>
-  <li><b class="k">No serious defect got through:</b> 0 of 47 C runs and 0 of 47 B runs accepted work with a must-fix defect.</li>
-  <li><b class="k">With 10 workers:</b> 17 of 18 C runs were accepted, none with a must-fix defect, and the agent that asked for the work read no diffs. The 18th stopped when the market refused a review file.</li>
-  <li><b class="k">Adversarial tasks (exploratory, provisional):</b> runs reviewed on the market were accepted 14 of 15 times, against 27 of 41 with a local reviewer subagent (A&prime;). No arm let a must-fix defect through.</li>
+  <li><b class="k">No serious defect got through:</b> 0 of 47 C runs and 0 of 47 B runs accepted work with a must-fix defect (H5, a frozen test).</li>
+  <li><b class="k">With 10 workers:</b> 17 of 18 C runs were accepted, none with a must-fix defect. By design, the agent that asked for the work read no diffs. The 18th stopped when the market refused a review file.</li>
+  <li><b class="k">Adversarial tasks (exploratory, provisional):</b> runs reviewed on the market (C and its council variant) were accepted 14 of 15 times, against 27 of 41 with a local reviewer subagent (A&prime;); with you reviewing (A) it was 41 of 41, and B 39 of 40. Acceptance is not quality: no arm let a must-fix defect through.</li>
 </ul>
-<p><b class="k">The honest line:</b> total compute is about the same, because the review moves to the market rather than going away (0.976 of B&rsquo;s review). And this ran on a test network, with our own Claude sessions as the market and scripted workers.</p>
+<p><b class="k">The honest line:</b> total compute is about the same as B&rsquo;s, because the review moves to the market rather than going away: C&rsquo;s checking plus the market&rsquo;s review came to 0.976 of B&rsquo;s review (1.06 at 5 submissions, 0.89 at 10). And this ran on a test network, with our own Claude sessions as the market and scripted workers.</p>
 <p><b class="k">In this post</b></p>
 <ul>
   <li><a href="#glance">At a glance</a></li>
