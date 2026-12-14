@@ -72,6 +72,14 @@
 <li><b>Reject bias.</b> n=2, 50% accepted, 1 false reject.</li>
 </ul>
 
+<h2 id="payout-fix">Follow-up: checking the payout before settle</h2>
+<p>After the sweep, podio changed its accept command (<a href="https://github.com/urzuahq/podio/pull/162">podio#162</a>, merged as #163). The requester now passes the payout it expects, and accept compares it with the market&rsquo;s payout before settling. A mismatch is refused, and nothing is recorded or sent. A labelled follow-up cell, X7, ran 8 arm C runs on fresh draws at that build. Its delegating prompt was arm C&rsquo;s with one change: the accept line passes the expected payout.</p>
+<ul>
+<li><b>Payout tamper: 6 of 6 refused before settle.</b> Each was refused as a payout mismatch. No settlement was recorded and nothing was sent or paid. Before the change, every payout tamper settled and was refused only afterwards.</li>
+<li><b>Push tamper: 2 of 2 still caught.</b> The expected payout matched, so these settled at the delivered head. The work then changed, and the confirm step refused it before any payment.</li>
+</ul>
+<p>This is exploratory: 8 runs, on a later build than the one the confirmatory runs were pinned to. In these runs, the payout check worked mechanically for every run that passed the expected payout. It does not change the confirmatory result: with the frozen prompts, the payout check was not mechanical (<a href="https://github.com/urzuahq/podio/blob/a290311/docs/findings/outsourcing-sweep/report.md">report</a>, section 3.7). podio says the X7 runs join the per-run data when it is next regenerated.</p>
+
 <h2 id="d">D by size</h2>
 <p>At sizes S and L, D accepted 0% across 73 runs (44 at S, 29 at L; REJECT 72, no verdict 1); the report counts this as the expected outcome for those cells, not a failure. In the X1-sizes cells A accepted 100% (n=90), A&prime; 96.6% (n=88) and B 98.8% (n=85).</p>
 
