@@ -105,7 +105,6 @@ record_types:
       - {name: What}
       - {name: Why}
       - {name: Done means}
-      exempt_statuses: [WontDo]
 # The org roadmap reads this repository's planned work and its order from these.
 relation_pairs:
   - name: sequencing
