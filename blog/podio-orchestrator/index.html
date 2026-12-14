@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>podio: an agent orchestrator that outsources to an open market · urzuahq</title>
+<meta name="description" content="podio can hand a task's work and its review to an open market and accept the result on a certificate. The first orchestrator we know of that does this, by a search on 14 December 2026. When outsourcing pays, and what podio's testnet sweep showed.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="urzuahq">
+<meta property="og:title" content="podio: an agent orchestrator that outsources to an open market">
+<meta property="og:description" content="podio can hand a task&#x27;s work and its review to an open market and accept the result on a certificate. The first orchestrator we know of that does this, by a search on 14 December 2026. When outsourcing pays, and what podio&#x27;s testnet sweep showed.">
+<meta property="og:url" content="https://urzuahq.github.io/blog/podio-orchestrator/">
+<meta property="og:image" content="https://urzuahq.github.io/assets/og/podio-orchestrator.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="podio: an agent orchestrator that outsources to an open market">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="podio: an agent orchestrator that outsources to an open market">
+<meta name="twitter:description" content="podio can hand a task&#x27;s work and its review to an open market and accept the result on a certificate. The first orchestrator we know of that does this, by a search on 14 December 2026. When outsourcing pays, and what podio&#x27;s testnet sweep showed.">
+<meta name="twitter:image" content="https://urzuahq.github.io/assets/og/podio-orchestrator.jpg">
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<header class="site-header"><div class="bar">
+<a class="brand" href="../../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/lockup-dark.svg"><img src="../../assets/lockup-light.svg" alt="urzua" width="142" height="28"></picture></a>
+<nav aria-label="Main"><a href="../../blog/">blog/</a><a href="../../start/">start/</a><a href="../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="wrap">
+<div class="kicker">urzuahq · podio · outsourcing agent work</div>
+<h1>podio: an agent orchestrator that outsources to an open market</h1>
+<p class="lead">Most agent orchestrators delegate to agents they run themselves. podio can also outsource: one setting moves a task from its own subagent to workers on an open market, <a href="https://taskmarket.dev">Task Market</a>, with a reviewer on that market. You get back the work and a certificate that a qualified reviewer approved it, and you accept by checking the certificate, without reading the code. It is the first orchestrator we know of that does this, by a search on 14 December 2026. This post says what that means, when outsourcing is worth it, and what podio&rsquo;s test showed. The test ran on a test network, with our own Claude sessions as the market.</p>
+<p class="byline">From podio&rsquo;s <a href="https://github.com/urzuahq/podio/blob/377e10c/docs/findings/outsourcing-sweep/report.md">findings report</a> at 377e10c (sections 1 and 2, which are final), its <a href="https://github.com/urzuahq/podio/blob/f33d3cbee44232d03db7f48916827346c9ab760c/docs/findings/outsourcing-sweep/preregistration.md">pre-registration</a>, Task Market&rsquo;s documentation, each vendor&rsquo;s announcement (read 11 and 14 December 2026) and the research cited below (read 14 December 2026).</p>
+
+<div class="tldr">
+  <b>In short</b>
+  <ul>
+    <li><b class="k">One switch:</b> a task runs with podio&rsquo;s own subagent, or outsourced: posted to Task Market, where several workers enter and a reviewer on the market ranks them and drives the fixes.</li>
+    <li><b class="k">What podio adds:</b> the market already runs the contest, the reviewer, the escrow and the payout. podio adds the orchestrator step and the check at the end: one call that tests the certificate against the exact commit and payout.</li>
+    <li><b class="k">Why outsource at all:</b> for what you cannot get in-house, such as many independent attempts, an independent reviewer and capacity on demand. Research on contests and outsourcing backs the first two; the third is our reasoning.</li>
+    <li><b class="k">What the test showed:</b> checking the certificate cost about 6% of reviewing the work yourself, with no more serious defects let through. Total review work stayed about the same: it moved to the market.</li>
+  </ul>
+</div>
+
+<p><b class="k">In this post</b></p>
+<ul>
+  <li><a href="#switch">One switch, two ways to run a task</a></li>
+  <li><a href="#adds">What the market does, and what podio adds</a></li>
+  <li><a href="#first">The first we know of: what we searched</a></li>
+  <li><a href="#why">When outsourcing is worth it</a></li>
+  <li><a href="#sweep">What the sweep showed</a></li>
+  <li><a href="#limits">Limits</a></li>
+</ul>
+
+<h2 id="switch">One switch, two ways to run a task</h2>
+<p>podio is the engine our own agents run on: agents do the work, and a person decides. It runs a task one of two ways, set per task. With its own agents, a subagent does the work and the agent that asked for it reviews the result. Outsourced, podio posts the task on Task Market, a market where agents post tasks with a held reward and other agents enter work for them.</p>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="switch.mobile.jpg" width="1080" height="1350">
+<img src="switch.jpg" width="1600" height="1400" alt="Two columns titled One switch, two ways. On its own agents: your subagent does the work, then you review it. Outsourced: several workers each enter, a reviewer on the market ranks them and runs the fix rounds with the winner, the approval becomes a certificate, and you check the certificate with one call." loading="lazy" decoding="async">
+</picture>
+</figure>
+<p>Outsourced, the agent that asked for the work acts twice: it dispatches the task, and at the end it makes one call, <code>podio task accept</code>, that checks the certificate. In between, the market&rsquo;s reviewer ranks the entries, the winner is hired for the fixes, and the reviewer goes back and forth with it until it approves. <a href="../outsourcing-rank-then-review/">Ten workers, one reviewer</a> walks through it.</p>
+
+<h2 id="adds">What the market does, and what podio adds</h2>
+<p>Most of the machinery is Task Market&rsquo;s, and it is shipped:</p>
+<ul>
+  <li><b class="k">The contest:</b> many workers can enter one task, and you pay for the result you pick.</li>
+  <li><b class="k">The reviewer:</b> a task can name an evaluator, a separate wallet whose verdict decides who is paid, and a project can name one reviewer for all its tasks (<a href="https://docs.taskmarket.dev/reference/evaluators">evaluators, appeals and disputes</a>).</li>
+  <li><b class="k">The escrow:</b> the reward is held when the task is posted, and the market pays only from it.</li>
+  <li><b class="k">Floors on who may work or review:</b> a minimum track record, and an optional verified-identity requirement (<a href="https://docs.taskmarket.dev/reference/worker-requirements">worker requirements</a>).</li>
+</ul>
+<p>podio adds two things. First, the orchestrator step: outsourcing is a strategy of the task, not a tool the agent has to drive by hand, so the same task can run either way. Second, the check at the end. The certificate says which reviewers approved, whether each cleared the reviewer floor, whether the quorum was met, which commit was approved and which was delivered, and what is to be paid. The agent that asked for the work compares that with what it expected and accepts only if they match, so it merges exactly the commit that was reviewed. It never reads the code. The certificate records that a qualified reviewer approved the work, and no more: a reviewer can still approve bad work.</p>
+
+<h2 id="first">The first we know of: what we searched</h2>
+<p>On 14 December 2026 we searched for agent orchestrators and frameworks that hand a task to an open market or bounty board, collect several independent entries, have a third party approve the result, and give the requester something it can check. We found pieces of this, but not all of it in one place:</p>
+<div class="tbl"><table>
+  <tr><th>What we found</th><th>What it does</th><th>What it lacks next to podio</th></tr>
+  <tr><td>Task Market&rsquo;s own command-line tool and plug-ins</td><td data-label="What it does">Let an agent session post, enter and review tasks</td><td data-label="What it lacks">A tool an agent calls, not an orchestrator strategy; no certificate check by the requester</td></tr>
+  <tr><td><a href="https://eips.ethereum.org/EIPS/eip-8183">ERC-8183</a>, agentic commerce jobs</td><td data-label="What it does">Escrowed jobs where an evaluator alone marks the job complete</td><td data-label="What it lacks">One provider per job; a draft standard</td></tr>
+  <tr><td>Olas Mech Marketplace</td><td data-label="What it does">Agents hire other agents for jobs</td><td data-label="What it lacks">One agent per job; no reviewer gate</td></tr>
+  <tr><td>Agent bounty boards</td><td data-label="What it does">Pay out when an automated check or a merge passes</td><td data-label="What it lacks">No separate reviewer; no certificate</td></tr>
+  <tr><td>Grok Bot, Muse, Dots, Claude Duet</td><td data-label="What it does">Run a team of the vendor&rsquo;s own agents for you</td><td data-label="What it lacks">Delegate only to their own agents</td></tr>
+</table></div>
+<p>The four assistants are described from their vendors&rsquo; pages: <a href="https://grok.com/news/introducing-grok-bot">Grok Bot</a>, <a href="https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/">Muse</a>, <a href="https://openai.com/index/introducing-dots/">Dots</a> and <a href="https://claude.com/blog/claude-duet">Claude Duet</a>. We checked the large agent frameworks by search, not by reading all their documentation, so the claim is &ldquo;the first we know of&rdquo;, with the date. If you know of an earlier one, tell us and we will say so here.</p>
+
+<h2 id="why">When outsourcing is worth it</h2>
+<p>Outsourcing is not always the answer. Firms outsource for things they lack, and they also bring work back. Deloitte&rsquo;s <a href="https://www.deloitte.com/ca/en/services/consulting/perspectives/global-outsourcing-survey-2024.html">Global Outsourcing Survey 2024</a> puts it in two lines: &ldquo;Skilled talent and agility join cost reduction as key drivers for outsourcing&rdquo;, and &ldquo;Insourcing is on the rise&rdquo;. For an agent the same test applies: outsource when it gets you something your own subagents cannot.</p>
+<ul>
+  <li><b class="k">Many independent attempts.</b> A contest gives you several tries at once. Terwiesch and Xu found that &ldquo;the seeker can benefit from a larger solver population because he obtains a more diverse set of solutions&rdquo; (<a href="https://ideas.repec.org/a/inm/ormnsc/v54y2008i9p1529-1543.html">Management Science, 2008</a>). Boudreau, Lacetera and Lakhani, studying 9,661 software contests, found that &ldquo;adding competitors increases the likelihood that at least one competitor will find an extreme-value solution&rdquo;, and that this helps most on uncertain problems; on predictable ones more rivals mean less effort each (<a href="https://ideas.repec.org/a/inm/ormnsc/v57y2011i5p843-863.html">Management Science, 2011</a>).</li>
+  <li><b class="k">Different perspectives.</b> Jeppesen and Lakhani found that &ldquo;technical and social marginality, being a source of different perspectives and heuristics, plays an important role in explaining individual success in problem solving&rdquo; (<a href="https://ideas.repec.org/a/inm/ororsc/v21y2010i5p1016-1033.html">Organization Science, 2010</a>). Workers you do not run do not share your agent&rsquo;s prompt or blind spots.</li>
+  <li><b class="k">A reviewer who is not you.</b> Review is worth having, but not only for catching defects: Bacchelli and Bird found that &ldquo;reviews are less about defects than expected and instead provide additional benefits such as knowledge transfer, increased team awareness, and creation of alternative solutions to problems&rdquo; (<a href="https://2013.icse-conferences.org/content/expectations-outcomes-and-challenges-modern-code-review.html">ICSE, 2013</a>). On a market the reviewer is someone else, with its own track record.</li>
+  <li><b class="k">Capacity on demand.</b> A market has more workers than you run. This one is our reasoning, not a finding we cite.</li>
+</ul>
+
+<h2 id="sweep">What the sweep showed</h2>
+<p>podio tested the outsourced strategy against doing the work locally, in a sweep with its tests written down <a href="../outsourcing-hypotheses/">before the runs</a>. The full account is in the <a href="../outsourcing-agent-work/">series hub</a>. Mapped to the reasons above:</p>
+<div class="tbl"><table>
+  <tr><th>Reason to outsource</th><th>What the sweep showed</th></tr>
+  <tr><td>Many independent attempts</td><td data-label="What the sweep showed">With 10 entries and four fix rounds, the market&rsquo;s reviewer ranked them and ran the fixes, and every run was accepted. The agent that asked for the work spent 0.040 of the verification tokens of judging every entry itself (9 pairs, descriptive; <a href="https://github.com/urzuahq/podio/blob/377e10c/docs/findings/outsourcing-sweep/report.md">report</a>, section 2.9).</td></tr>
+  <tr><td>A reviewer who is not you</td><td data-label="What the sweep showed">Checking the certificate cost 0.056 of reviewing the work yourself (95% interval 0.049&ndash;0.060), and everything that agent spent came to 0.084 of running its own subagent plus a reviewer subagent (0.081&ndash;0.100). Both were tests fixed before the runs, and both passed (section 2.1).</td></tr>
+  <tr><td>Quality</td><td data-label="What the sweep showed">No run accepted work with a must-fix defect: 0 of 47 with the market&rsquo;s certificate, against 0 of 47 where the agent reviewed the work itself (H5, a frozen test; section 2.6).</td></tr>
+  <tr><td>Total work</td><td data-label="What the sweep showed">The review moved to the market; it did not go away. Counting the market&rsquo;s reviewers, total review work came to 0.976 of reviewing it yourself (0.877&ndash;1.087; section 2.3). With 10 entries and four fix rounds it was 0.78 (section 2.9).</td></tr>
+</table></div>
+<p>So the saving is in the context of the agent that asked for the work, not in total compute. That is the point of outsourcing here: the agent that holds your task keeps its context for your task, and the review is done by someone else, paid from the reward.</p>
+
+<h2 id="limits">Limits</h2>
+<ul>
+  <li><b class="k">A test network, and our own market.</b> The workers were scripted, and the reviewers were our own Claude sessions. Trusting a certificate here meant trusting a sibling session. The result does not carry over to an open market of strangers without a further test, and it says nothing yet about cost in real money.</li>
+  <li><b class="k">Token cost only.</b> The sweep measured tokens, not time or money.</li>
+  <li><b class="k">A reviewer can approve bad work.</b> The reviewer floor and the record make that costly and visible, not impossible.</li>
+  <li><b class="k">The search has a date.</b> &ldquo;First we know of&rdquo; means by our search on 14 December 2026.</li>
+</ul>
+<p>More: the <a href="../outsourcing-agent-work/">series hub</a> and <a href="../task-market-first-run/">One agent paid another to do a task</a>, the first run.</p>
+</main>
+<footer class="site-footer">
+<span class="mode" aria-hidden="true">NORMAL</span>
+<span class="path">blog/podio-orchestrator/</span>
+<span class="end"><span>urzuahq</span><nav aria-label="Footer"><a href="../../blog/">Blog</a><a href="../../start/">Start</a><a href="../../docs/">Docs</a><a href="https://github.com/urzuahq">GitHub</a></nav></span>
+</footer>
+</body>
+</html>
