@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quality held: no more defects got through, and what it cost · urzuahq</title>
+<meta name="description" content="In podio's outsourcing test, accepting on the market's certificate let through no more serious defects than reviewing the work yourself. The false rejection, the one-shot judge, councils, and the runs that did not finish.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="urzuahq">
+<meta property="og:title" content="Quality held: no more defects got through, and what it cost">
+<meta property="og:description" content="In podio&#x27;s outsourcing test, accepting on the market&#x27;s certificate let through no more serious defects than reviewing the work yourself. The false rejection, the one-shot judge, councils, and the runs that did not finish.">
+<meta property="og:url" content="https://urzuahq.github.io/blog/outsourcing-quality-held/">
+<meta property="og:image" content="https://urzuahq.github.io/assets/og/outsourcing-quality-held.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Quality held: no more defects got through, and what it cost">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Quality held: no more defects got through, and what it cost">
+<meta name="twitter:description" content="In podio&#x27;s outsourcing test, accepting on the market&#x27;s certificate let through no more serious defects than reviewing the work yourself. The false rejection, the one-shot judge, councils, and the runs that did not finish.">
+<meta name="twitter:image" content="https://urzuahq.github.io/assets/og/outsourcing-quality-held.jpg">
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<header class="site-header"><div class="bar">
+<a class="brand" href="../../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/lockup-dark.svg"><img src="../../assets/lockup-light.svg" alt="urzua" width="142" height="28"></picture></a>
+<nav aria-label="Main"><a href="../../blog/">blog/</a><a href="../../start/">start/</a><a href="../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="wrap">
+<div class="kicker">urzuahq · podio · outsourcing agent work</div>
+<h1>Quality held: no more defects got through, and what it cost</h1>
+<p class="lead">podio tested whether an agent can accept bought work by checking a certificate, a record that a qualified reviewer approved the work, instead of reviewing it. The <a href="../outsourcing-agent-work/">main result</a> is about cost. This post is about the other side: did quality hold, and what did the gating cost in runs that did not finish? On a testnet, with our own Claude sessions as the market, no more serious defects got through. That is a narrow result.</p>
+<p class="byline">From podio&rsquo;s <a href="https://github.com/urzuahq/podio/blob/961a86b/docs/findings/outsourcing-sweep/report.md">findings report</a> (sections 2.3 to 2.6, 3.5 and 4.2 to 4.3), read 14 December 2026. The tests were <a href="../outsourcing-hypotheses/">stated in advance</a>.</p>
+
+<div class="tldr">
+  <b>TL;DR</b>
+  <ul>
+    <li><b class="k">Defects:</b> 0 of 47 runs let a serious defect through in arm C (certificate only), and 0 of 47 in arm B (the delegating agent reviews). Quality counted as not worse by more than the 0.10 margin.</li>
+    <li><b class="k">One false rejection:</b> a good delivery in C was refused once, because of a market error that podio did not retry. Fixed since.</li>
+    <li><b class="k">Cost:</b> C finished 60 of 62 runs and councils 8 of 10. The H1 cost ratios leave out runs that did not finish; their spend still counts in the arm&rsquo;s total.</li>
+    <li><b class="k">The limit:</b> defects were planted, the reviewers and the grader are all Claude, and workers were scripted. Zero misses here does not show review never misses.</li>
+  </ul>
+</div>
+
+<h2 id="h5">Did quality hold?</h2>
+<p>Terms first. Arm B is a market bounty where the delegating agent reviews the work itself. Arm C is the same market, but a market reviewer picks the work and runs the fix rounds, and the delegating agent only checks the certificate. A run is one delegated task, taken from the sweep&rsquo;s cells P1, P5, P10, R0, R2 and Z, with every non-excluded run counted: 47 in C and 47 in B. Each run gets a 0 or a 1 for each outcome. Whether a must defect got through was scored by the experiment&rsquo;s oracles, not by any reviewer.</p>
+<p>The decision rule was written before the runs. Verbatim: &ldquo;non-inferiority shown if the bound is &lt; 0.10; falsifying if the point difference C &minus; B is &ge; 0.10; otherwise &lsquo;inconclusive (underpowered)&rsquo;.&rdquo; The bound is the upper end of a one-sided 95% interval on the difference in rates, C minus B.</p>
+<figure class="shot"><picture><source media="(max-width: 640px)" srcset="h5.mobile.jpg" width="1080" height="1350"><img src="h5.jpg" width="1600" height="1400" alt="Dot and bar chart of the difference in rates, C minus B, against a margin of 0.10. Must defects through: 0 of 47 versus 0 of 47, difference 0.000, upper bound 0.054. False rejection, primary count: 1 of 47 versus 0 of 47, difference 0.021, upper bound 0.090. False rejection under the post-freeze collect rule: 0 of 47 versus 0 of 47, difference 0.000, upper bound 0.054. All bounds are under 0.10." loading="lazy" decoding="async"></picture></figure>
+<ul>
+<li><b>Must defects through:</b> 0/47 in C, 0/47 in B, difference 0.000, bound 0.054. Under 0.10, so non-inferiority shown.</li>
+<li><b>False rejection:</b> good work delivered but the run was not accepted. 1/47 in C, 0/47 in B, difference 0.021, bound 0.090. Still under 0.10.</li>
+<li><b>False rejection under the post-freeze collect rule:</b> 0/47 and 0/47, bound 0.054.</li>
+</ul>
+<p>The one false rejection is run P5 C-r5. The good patch was delivered. At collect, the market returned a 502 error on a read, and podio did not retry it, so the run ended not accepted. podio fixed that afterwards. Its re-run was accepted. The pre-registered definition includes this run, so the primary count keeps it. The post-freeze row shows the count without it.</p>
+
+<h2 id="h3">One judge instead of a review loop</h2>
+<p>Arm D is a one-shot evaluator verdict on a bounty, with no fix rounds. Before any run, we stated what to expect: the difference in must-clean rate, C minus D, should be 0.000. Must-clean is oracle-scored; a run that was not accepted counts as 0. Across 18 pairs of repeats at five or more submissions, C was must-clean in 16 and D in 17. The mean paired difference was &minus;0.056, with a bootstrap 95% interval of &minus;0.278 to 0.111. The interval holds the expected 0.000. It is an estimate, not a test.</p>
+<p>The rubric-total difference has no number. No frozen instrument scored the good patch, so (ruling 5 in the report) we report the formula and not a figure. A later 0/1/2 rubric supplement gave a difference of &minus;1.28 (&minus;6.11 to 3.39). It is exploratory and provisional: descriptive, post-freeze, with no test and no correction.</p>
+
+<h2 id="h4">Councils</h2>
+<p>A council is three reviewers with a quorum of two. A miss is a run where a certified approval let a must defect through. Councils had 0 misses in 10 runs (Clopper-Pearson 95% interval 0.000 to 0.308). A single reviewer in cells P1 and P10 had 0 in 18 (0.000 to 0.185). With zero misses on both sides, this cannot show whether a council helps. The pre-registration said as much.</p>
+
+<h2 id="cost">What gating cost</h2>
+<p>Some runs did not finish. A run is <code>review_invalid</code> when the market refused a review or evaluation file as invalid. The harness cancels it, and it ends not accepted. It counts as an outcome of the arm, not an exclusion.</p>
+<figure class="shot"><picture><source media="(max-width: 640px)" srcset="completion.mobile.jpg" width="1080" height="1350"><img src="completion.jpg" width="1600" height="1400" alt="Dot and bar chart of completion rates with 95% Wilson intervals. C: 60 of 62, 0.968, interval 0.89 to 0.991. C plus spot check: 9 of 10, 0.900, 0.596 to 0.982. C council: 8 of 10, 0.800, 0.49 to 0.943. D: 27 of 27, 1.000, 0.875 to 1." loading="lazy" decoding="async"></picture></figure>
+<p>C finished 60 of 62 runs. The 95% Wilson interval is 0.89 to 0.991. C with a spot check finished 9 of 10 (0.596 to 0.982), councils 8 of 10 (0.49 to 0.943), and D 27 of 27 (0.875 to 1). The counts are small and the intervals overlap. Five confirmatory runs in the C family ended this way. The H1 cost ratios (see the <a href="../outsourcing-agent-work/">main post</a>) are computed on completed runs only, so they do not show what those runs spent; H2 keeps them, and their spend counts in the arm&rsquo;s total.</p>
+<p>The review also did not vanish. Counting the market reviewers&rsquo; tokens, total review work is about the same as B&rsquo;s (pooled median ratio 0.976). The saving is in the delegating agent&rsquo;s own context.</p>
+
+<h2 id="limits">Limits</h2>
+<ul>
+<li>The defects were planted, and oracles, not reviewers, scored whether they got through.</li>
+<li>The planter, reviewers, council, evaluator and grader are all Claude. Trusting a certificate here meant trusting a sibling session, on a testnet.</li>
+<li>Workers were scripted. No incentives, collusion or hostile worker were tested.</li>
+<li>Zero misses in this sweep is not evidence that review never misses. Before the sweep, the pilot had 1 miss in 24 market-reviewed runs (<a href="https://github.com/urzuahq/podio/blob/f33d3cbee44232d03db7f48916827346c9ab760c/docs/findings/outsourcing-sweep/preregistration.md">pre-registration</a>, H4).</li>
+<li>This is a token-cost result on test money. It says nothing about real prices; that needs a later trial with real money.</li>
+</ul>
+<p>Full tables are in the <a href="https://github.com/urzuahq/podio/blob/961a86b/docs/findings/outsourcing-sweep/report.md">report</a>.</p>
+</main>
+<footer class="site-footer">
+<span class="mode" aria-hidden="true">NORMAL</span>
+<span class="path">blog/outsourcing-quality-held/</span>
+<span class="end"><span>urzuahq</span><nav aria-label="Footer"><a href="../../blog/">Blog</a><a href="../../start/">Start</a><a href="../../docs/">Docs</a><a href="https://github.com/urzuahq">GitHub</a></nav></span>
+</footer>
+</body>
+</html>
