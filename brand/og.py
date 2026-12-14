@@ -25,6 +25,10 @@ PAGES = {
 }
 for p in sorted(Path("blog").glob("*/index.html")):
     PAGES[str(p)] = (p.parent.name, "urzuahq · blog")
+# Pages whose card is a drawn headline figure (brand/figures/*.py), not card(): image, height, alt.
+HERO = {
+    "blog/outsourcing-agent-work/index.html": ("assets/og/outsourcing-agent-work-hero.jpg", 627, "Outsource the work and its review. Check one certificate. Four tiles, testnet: 92% fewer of your agent's tokens than a subagent plus a reviewer (pre-registered test, 18 pairs); 94% fewer tokens to check than judging every entry (pre-registered test, 17 pairs); 0 of 47 runs let a must-fix defect through, and B let none through either (estimate); about 5x smaller largest context than B, median (descriptive). Flow: 10 entries, a reviewer ranks them, rank 1 fixes, certified, you make one call. The token tiles count your side only; pooled, review work on both sides is about the same as B's (0.976): it moved to the market. Data: podio sweep 377e10c."),
+}
 
 def font(name, px):
     return ImageFont.truetype(str(FONTS / name), px * K)
@@ -63,12 +67,12 @@ def card(title, kicker, out):
         d.rectangle([int(i * band * K), (H - 18) * K, int((i + 1) * band * K), H * K], fill=c)
     im.resize((W, H), Image.LANCZOS).save(out, quality=88, optimize=True, progressive=True)
 
-def tags(title, desc, url, image, alt):
+def tags(title, desc, url, image, alt, height=630):
     t = [("property", "og:type", "article" if "/blog/" in url and not url.endswith("/blog/") else "website"),
          ("property", "og:site_name", "urzuahq"),
          ("property", "og:title", title), ("property", "og:description", desc),
          ("property", "og:url", url), ("property", "og:image", image),
-         ("property", "og:image:width", "1200"), ("property", "og:image:height", "630"),
+         ("property", "og:image:width", "1200"), ("property", "og:image:height", str(height)),
          ("property", "og:image:alt", alt),
          ("name", "twitter:card", "summary_large_image"), ("name", "twitter:title", title),
          ("name", "twitter:description", desc), ("name", "twitter:image", image)]
@@ -93,10 +97,10 @@ for page, (name, kicker) in PAGES.items():
     if page == "index.html":
         title = "Routine agent changes pass; risky ones get people."  # ADR-4 headline
     url = SITE + page.removesuffix("index.html")
-    img = f"assets/og/{name}.jpg"
-    if kicker:
+    img, height, alt = HERO.get(page, (f"assets/og/{name}.jpg", 630, title if kicker else SHARED.get(name)))
+    if kicker and page not in HERO:
         card(title, kicker, img)
-    block = tags(title, desc, url, SITE + img, title if kicker else SHARED[name])
+    block = tags(title, desc, url, SITE + img, alt, height)
     anchor = m.end() if m else s.index("</title>\n") + len("</title>\n")
     Path(page).write_text(s[:anchor] + block + s[anchor:], encoding="utf-8")
     print(page, "->", img)
