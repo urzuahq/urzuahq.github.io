@@ -27,7 +27,7 @@ for p in sorted(Path("blog").glob("*/index.html")):
     PAGES[str(p)] = (p.parent.name, "urzuahq · blog")
 # Pages whose card is a drawn headline figure (brand/figures/*.py), not card(): image, height, alt.
 HERO = {
-    "blog/outsourcing-agent-work/index.html": ("assets/og/outsourcing-agent-work-hero.jpg", 627, "Outsource the work and its review. Check one certificate. Four tiles, your agent's side, testnet: 92% fewer of your tokens than a subagent plus a reviewer; 94% fewer tokens to check than judging every entry; 0 of 47 runs let a must-fix defect through, and B let none through either; up to 5x smaller largest context than B. Flow: 10 entries, a reviewer ranks them, rank 1 fixes, certified, you make one call. Your side only: review work on both sides is about the same, it moves to the market. Testnet, pre-registered tests, 17-18 pairs. Data: podio sweep 377e10c."),
+    "blog/outsourcing-agent-work/index.html": ("assets/og/outsourcing-agent-work-hero.jpg", 627, "Outsource the work and its review. Check one certificate. Four tiles, testnet: 92% fewer of your agent's tokens than a subagent plus a reviewer (pre-registered test, 18 pairs); 94% fewer tokens to check than judging every entry (pre-registered test, 17 pairs); 0 of 47 runs let a must-fix defect through, and B let none through either (estimate); about 5x smaller largest context than B, median (descriptive). Flow: 10 entries, a reviewer ranks them, rank 1 fixes, certified, you make one call. The token tiles count your side only; pooled, review work on both sides is about the same as B's (0.976): it moved to the market. Data: podio sweep 377e10c."),
 }
 
 def font(name, px):

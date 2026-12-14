@@ -442,10 +442,10 @@ STATS = [
     ("92% fewer", "of your tokens vs subagent + reviewer · frozen test"),
     ("94% fewer", "tokens to check than judging every entry · frozen test"),
     ("0 of 47", "runs let a must-fix defect through; B: 0 too · estimate"),
-    ("up to 5x", "smaller largest context than B · descriptive"),
+    ("about 5x", "smaller largest context than B, median · descriptive"),
     ("11% less", "review, both sides, vs B; 10 workers only; 6% more at 5"),
 ]
-STATS_LINE = "Your side, except the last. Both sides' review is about B's: it moves to the market."
+STATS_LINE = "Tiles 1, 2, 4: your side. Review on both sides is about B's: it moves to the market."
 
 
 def stats():
@@ -479,12 +479,12 @@ HERO = {
         ("92% fewer", "of your tokens vs a subagent + reviewer"),
         ("94% fewer", "tokens to check than judging every entry"),
         ("0 of 47", "runs let a must-fix defect through; B: 0 too"),
-        ("up to 5x", "smaller largest context than B"),
+        ("about 5x", "smaller largest context than B (median)"),
     ],
     "flow": ["10 entries", "Reviewer ranks", "Rank 1 fixes", "Certified", "You: one call"],
     "foot": [
-        "Your side only. Review work on both sides is about the same: it moves to the market.",
-        "Testnet · pre-registered tests, 17-18 pairs",
+        "Token tiles: your side. Review on both sides, pooled: about B's (0.976). It moved to the market.",
+        "Testnet · tested: 92%, 94% (17-18 pairs) · 0 of 47: estimate · 5x: descriptive",
         "urzuahq.github.io/blog/outsourcing-agent-work",
         "Data: podio sweep 377e10c",
     ],
