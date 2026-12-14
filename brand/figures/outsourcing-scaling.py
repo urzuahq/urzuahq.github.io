@@ -6,7 +6,8 @@ blog/outsourcing-rank-then-review/.
 Every number is podio's, from the outsourcing sweep at 377e10c:
 - analysis-final.json: family.*.per_N and pooled (H1a, H1b, H2), social_cost.per_N and pairs,
   medians of run_tokens over the primary runs (status sweep, groups P5 and P10, no exclusion).
-- analysis-explore.json (cutoff 2026-12-14T12:15:40Z): strata.panel_size, cells.X5-adv,
+- run_tokens phase totals plus local_reviewer, averaged over the same primary runs (scale-split).
+- analysis-explore.json (cutoff 2026-12-14T12:15:40Z): strata.panel_size, strata.reviewer_model, cells.X5-adv,
   and the X6-k and chain rows of runs-explore.jsonl.
 - Cell F: report section 2.9.
 Each chart is drawn tall, phone and as a 1200x675 share image.
@@ -427,6 +428,88 @@ def rounds(c, name):
     finish(c, name)
 
 
+# Your tokens by segment: per-run means over the primary runs (9 per arm and N), from run_tokens.
+# requester_total = dispatch + review + verify + settle + local_reviewer in every run, so the means stack.
+SPLIT = {
+    "title": "Your tokens,",
+    "accent": "by step",
+    "max": 950_000,
+    "segments": [("dispatch", "blue"), ("review", "orange"), ("verify", "green"), ("settle", "yellow"), ("own reviewer", "red")],
+    "rows": [
+        ("A' · N=5", [11_647, 276_252, 0, 0, 158_137]),
+        ("B · N=5", [24_056, 479_255, 44_212, 198_470, 0]),
+        ("C · N=5", [31_936, 2_623, 22_594, 0, 0]),
+        ("A' · N=10", [11_650, 302_412, 0, 0, 203_448]),
+        ("B · N=10", [24_077, 581_010, 71_908, 256_131, 0]),
+        ("C · N=10", [18_905, 0, 21_591, 0, 0]),
+    ],
+    "note": "Means per run, 9 runs per arm and N, task M1, so the steps add up to the total; the tokens chart shows medians. H1's check figure is a different cut and is not stacked here.",
+    "short": "Means per run, 9 runs each, task M1: the steps add up to the total.",
+}
+
+# Market runs (C family, A' left out) by reviewer model, strata.reviewer_model:
+# (model, accepted, review invalid, other not accepted, evaluable).
+MODELS = {
+    "title": "Reviewer model:",
+    "accent": "outcomes",
+    "rows": [("Sonnet", 120, 7, 24, 151), ("Haiku", 4, 1, 1, 6), ("Opus", 0, 6, 0, 6)],
+    "note": "PROVISIONAL. Market runs, mixed cells and tasks. Review invalid: the market refused the review, so no verdict was recorded (Haiku, Opus: a format error); it counts as not accepted. Acceptance is not quality. Must defects through: 0. Grey: n under 10.",
+    "short": "PROVISIONAL. Review invalid: the market refused the review, no verdict. Acceptance is not quality.",
+}
+
+
+def stacked_rows(c, y, end, rows, scale, label_w):
+    """Horizontal stacked bars; rows are (label, [(value, colour)], right text, grey)."""
+    mono = c.px["mono"]
+    y += 16
+    if wide(c):
+        x0, x1 = c.margin + label_w, c.w - c.margin - 190
+        pitch = min(170, (end - y) / len(rows))
+        bh = min(64, pitch * 0.55)
+    else:
+        x0, x1 = c.margin, c.w - c.margin
+        pitch = min(118, (end - y) / len(rows))
+        bh = pitch - mono - 24
+    for label, parts, right, grey in rows:
+        col = rgb("muted") if grey else rgb("ink")
+        if wide(c):
+            mtext(c, c.margin, y + bh / 2 - mono / 2 - 4, label, fill=col)
+            by = y
+        else:
+            mtext(c, c.margin, y, f"{label} · {right}", fill=col)
+            by = y + mono + 10
+        x = x0
+        for v, f in parts:
+            w = (x1 - x0) * v / scale
+            if w > 0:
+                c.d.rectangle([x * K, by * K, (x + max(w, 3)) * K, (by + bh) * K], fill=fruit(f) if f else rgb("muted"))
+                x += max(w, 3)
+        if wide(c):
+            mtext(c, x + 14, by + bh / 2 - mono / 2 - 4, right, fill=col)
+        y += pitch
+
+
+def split(c, name):
+    s = SPLIT
+    y = head(c, s)
+    y = legend(c, y, [(f, n) for n, f in s["segments"]])
+    end = foot(c, s["note"], s.get("short"))
+    rows = [(lbl, list(zip(v, (f for _, f in s["segments"]))), kfmt(sum(v)), False) for lbl, v in s["rows"]]
+    stacked_rows(c, y, end, rows, s["max"], 300)
+    finish(c, name)
+
+
+def models(c, name):
+    s = MODELS
+    y = head(c, s)
+    y = legend(c, y, [("green", "accepted"), ("yellow", "review invalid"), (None, "not accepted")])
+    end = foot(c, s["note"], s.get("short"))
+    rows = [(f"{m} · n={n}", [(a, "green"), (inv, "yellow"), (other, None)], f"{a}/{n}", n < 10) for m, a, inv, other, n in s["rows"]]
+    rows = [(l, [(v / n, f) for v, f in parts], r, g) for (l, parts, r, g), (_, _, _, _, n) in zip(rows, s["rows"])]
+    stacked_rows(c, y, end, rows, 1, 300)
+    finish(c, name)
+
+
 CHARTS = [
     ("scale-tokens", tokens),
     ("scale-review", review),
@@ -434,6 +517,8 @@ CHARTS = [
     ("scale-tests", tests),
     ("scale-adversarial", adversarial),
     ("scale-rounds", rounds),
+    ("scale-split", split),
+    ("scale-models", models),
 ]
 
 
