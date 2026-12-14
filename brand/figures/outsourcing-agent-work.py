@@ -16,6 +16,7 @@ carries no data.
 """
 
 import json
+import os
 import math
 import statistics
 import sys
@@ -350,6 +351,124 @@ def glance_flow(path, shape):
     c.save(path)
 
 
+# Standalone 16:9 images for sharing the At a glance charts, drawn at 1600x900 and saved at 1200x675.
+import figure as _figure  # noqa: E402
+
+_figure.SIZES["social"] = (1600, 900)
+_figure.MIN_PX["social"] = _figure.MIN_PX["wide"]
+_figure.DEFAULT_PX["social"] = dict(_figure.DEFAULT_PX["wide"])
+SHARE = ROOT / "brand" / "social" / "outsourcing-agent-work"
+SHARE_SOURCE = "Testnet, market = our own Claude sessions · podio sweep 377e10c"
+
+
+def share_save(c, name):
+    path = SHARE / f"{name}.png"
+    c.save(path)
+    if not os.environ.get("FIGURE_DRY_RUN"):
+        from PIL import Image
+        Image.open(path).resize((1200, 675), Image.LANCZOS).save(path, optimize=True)
+
+
+def share_bars(spec, name, caption):
+    c = C("social")
+    top = c.title(spec["title"], accent=spec["accent"]) + 26
+    mono, body = c.px["mono"], c.px["body"]
+    name_x, x0, x1, pitch, row_h = 110, 760, 1300, 88, 46
+    lo, hi, step = spec["axis"]
+    sx = lambda v: x0 + (v - lo) / (hi - lo) * (x1 - x0)
+    f_mono = font("mono", mono)
+    for v in range(lo, hi + 1, step):
+        lbl = "0" if v == 0 else k(v)
+        w = c.d.textlength(lbl, font=f_mono) / K
+        c.d.text(((sx(v) - w / 2) * K, top * K), lbl, font=f_mono, fill=rgb("muted"))
+    first = top + mono + 24
+    rows = spec["rows"]
+    last = first + (len(rows) - 1) * pitch + row_h
+    for v in range(lo, hi + 1, step):
+        c.d.line([sx(v) * K, (first - 8) * K, sx(v) * K, (last + 8) * K], fill=rgb("rule"), width=2 * K)
+    y = first
+    for label, med, a, b, f in rows:
+        mid = y + row_h / 2
+        c.label(name_x, mid - mono * 0.6, label, px=mono, fill=rgb("ink"))
+        c.d.rectangle([sx(lo) * K, y * K, max(sx(med), sx(lo) + 6) * K, (y + row_h) * K], fill=fruit(f))
+        c.d.line([sx(a) * K, mid * K, sx(b) * K, mid * K], fill=rgb("ink"), width=4 * K)
+        for v in (a, b):
+            c.d.line([sx(v) * K, (mid - 12) * K, sx(v) * K, (mid + 12) * K], fill=rgb("ink"), width=4 * K)
+        c.text(max(sx(b), sx(med)) + 20, mid - body * 0.65, k(med), role="display", px=body)
+        y += pitch
+    note(c, last + 44, caption)
+    c.source(SHARE_SOURCE)
+    share_save(c, name)
+
+
+def share_moved():
+    spec = GLANCE_MOVED
+    c = C("social")
+    top = c.title(spec["title"], accent=spec["accent"]) + 26
+    mono, body = c.px["mono"], c.px["body"]
+    x0, x1 = 110, 1150
+    hi = spec["axis"][1]
+    sx = lambda v: x0 + v / hi * (x1 - x0)
+    lx = x0
+    for f, label in spec["legend"]:
+        c.d.rectangle([lx * K, (top + 4) * K, (lx + 32) * K, (top + 36) * K], fill=fruit(f))
+        c.text(lx + 44, top - 2, label, px=body)
+        lx += 44 + c.d.textlength(label, font=font("sans", body)) / K + 56
+    y = top + body + 34
+    for label, parts, value in spec["rows"]:
+        c.label(x0, y, label, px=mono, fill=rgb("ink"))
+        by = y + mono + 12
+        x = x0
+        for v, f in parts:
+            w = max(sx(v) - x0, 8)
+            c.d.rectangle([x * K, by * K, (x + w) * K, (by + 56) * K], fill=fruit(f))
+            x += w
+        c.text(x + 20, by + 28 - body * 0.65, value, role="display", px=body)
+        y = by + 56 + 30
+    note(c, y + 4, "Medians, 17 paired runs. Per pair: 0.976 of B.")
+    c.source(SHARE_SOURCE)
+    share_save(c, "where-review-goes")
+
+
+SHARE_STEPS = [
+    ("Rank, hire", "A reviewer ranks them; only rank 1 is hired.", "green", False),
+    ("Fix", "Rank 1 fixes until the reviewer approves.", "green", False),
+    ("You", "One call checks the certificate.", "orange", True),
+]
+
+
+def share_flow():
+    c = C("social")
+    top = c.title("Ten workers,", accent="one call for you") + 26
+    x, w = 110, 1380
+    n, gap, side = 10, 16, 64
+    row_w = n * side + (n - 1) * gap
+    c.label(x, top, "10 workers each submit an entry", px=c.px["mono"], fill=rgb("ink"))
+    sy = top + c.px["mono"] + 16
+    for i in range(n):
+        bx = x + i * (side + gap)
+        c.d.rounded_rectangle([bx * K, sy * K, (bx + side) * K, (sy + side) * K], radius=8 * K, fill=fruit("blue"), outline=rgb("ink"), width=2 * K)
+    cy = sy + side + 50
+    cg = 34
+    cw = (w - 2 * cg) / 3
+    ch = 900 - cy - 70
+    for i, (label, row, f, accent) in enumerate(SHARE_STEPS):
+        cx = x + i * (cw + cg)
+        c.card(cx, cy, cw, ch, label, [row], fruit_name=f, accent=accent)
+        if i < 2:
+            c.arrow([(cx + cw + 3, cy + ch / 2), (cx + cw + cg - 3, cy + ch / 2)], head=12)
+    c.arrow([(x + cw / 2, sy + side + 4), (x + cw / 2, cy - 4)], head=12)
+    share_save(c, "flow")
+
+
+def build_share():
+    SHARE.mkdir(parents=True, exist_ok=True)
+    share_bars(GLANCE_TOKENS, "tokens-per-run", "Median per run, 18 runs per arm, 95% intervals.")
+    share_bars(GLANCE_PEAK, "largest-context", "Median peak context, 18 runs per arm, 95% intervals.")
+    share_moved()
+    share_flow()
+
+
 def build():
     runs = load()
     for spec in FIGURES:
@@ -370,6 +489,7 @@ def build():
     glance_moved(OUT / "glance-moved.mobile.jpg", "phone")
     glance_flow(OUT / "glance-flow.jpg", "tall")
     glance_flow(OUT / "glance-flow.mobile.jpg", "phone")
+    build_share()
 
 
 if __name__ == "__main__":
