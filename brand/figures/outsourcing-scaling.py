@@ -470,6 +470,99 @@ def stats():
     finish(c, "stats")
 
 
+# The headline visual: title, four stat tiles, the flow at ten workers and the honest footer.
+# Variants: (width, height, centre column width or None, title px, big px, mono px, file targets).
+HERO = {
+    "title": "Outsource the work and its review.",
+    "accent": "Check one certificate.",
+    "tiles": [
+        ("92% fewer", "of your tokens vs a subagent + reviewer"),
+        ("94% fewer", "tokens to check than judging every entry"),
+        ("0 of 47", "runs let a must-fix defect through; B: 0 too"),
+        ("up to 5x", "smaller largest context than B"),
+    ],
+    "flow": ["10 entries", "Reviewer ranks", "Rank 1 fixes", "Certified", "You: one call"],
+    "foot": [
+        "Your side only. Review work on both sides is about the same: it moves to the market.",
+        "Testnet · pre-registered tests, 17-18 pairs",
+        "urzuahq.github.io/blog/outsourcing-agent-work",
+        "Data: podio sweep 377e10c",
+    ],
+}
+HERO_SHAPES = {
+    "hero_x": (1600, 900, 900, 54, 54, 26, 2),
+    "hero_og": (1200, 627, None, 48, 44, 22, 4),
+    "hero_sq": (1080, 1080, None, 64, 60, 30, 2),
+}
+for _k, (_w, _h, _c, _t, _b, _m, _cols) in HERO_SHAPES.items():
+    _figure.SIZES[_k] = (_w, _h)
+    _figure.MIN_PX[_k] = {"title": _t, "body": _m, "mono": _m}
+    _figure.DEFAULT_PX[_k] = {"title": _t, "body": _m, "mono": _m}
+
+
+def hero(shape, out):
+    w, h, centre, tpx, big, mono, cols = HERO_SHAPES[shape]
+    c = C(shape)
+    left = (w - centre) / 2 if centre else (60 if w < 1100 else 60)
+    right = w - left
+    c.margin = left
+    fm = font("mono", mono)
+    y = c.title(HERO["title"], accent=HERO["accent"], y=36 if h < 700 else 48, px=tpx) + 6
+    gap = 14
+    rows = (len(HERO["tiles"]) + cols - 1) // cols
+    tw_ = (right - left - (cols - 1) * gap) / cols
+    lab = [c.wrap(t[1], fm, tw_ - 32) for t in HERO["tiles"]]
+    th = 12 + big * 1.15 + max(len(l) for l in lab) * mono * 1.25 + 14
+    for i, (fig_, _) in enumerate(HERO["tiles"]):
+        r, col = divmod(i, cols)
+        x, ty = left + col * (tw_ + gap), y + r * (th + gap)
+        c.box(x, ty, tw_, th, fill=rgb("box"), outline=rgb("rule"), width=2, radius=12)
+        c.text(x + 16, ty + 10, fig_, role="display", px=big, fill=rgb("ink"))
+        for j, ln in enumerate(lab[i]):
+            c.d.text(((x + 16) * K, (ty + 12 + big * 1.15 + j * mono * 1.25) * K), ln, font=fm, fill=rgb("muted"))
+    y += rows * (th + gap) + 4
+    steps = HERO["flow"]
+    n = len(steps)
+    agap = 22
+    cw = (right - left - (n - 1) * agap) / n
+    wrapped = [c.wrap(t, fm, cw - 16) for t in steps]
+    ch = max(len(l) for l in wrapped) * mono * 1.25 + 18
+    for i, lines in enumerate(wrapped):
+        x = left + i * (cw + agap)
+        f = "blue" if i == 0 else "orange" if i == n - 1 else "green"
+        c.box(x, y, cw, ch, fill=rgb("box"), outline=fruit(f), width=3, radius=10)
+        for j, ln in enumerate(lines):
+            lw = c.d.textlength(ln, font=fm) / K
+            c.d.text(((x + (cw - lw) / 2) * K, (y + 9 + j * mono * 1.25) * K), ln, font=fm, fill=rgb("ink"))
+        if i < n - 1:
+            c.arrow([(x + cw + 2, y + ch / 2), (x + cw + agap - 2, y + ch / 2)], width=3, head=8)
+    y += ch + 14
+    for j, line in enumerate(HERO["foot"]):
+        for ln in c.wrap(line, fm, right - left):
+            c.d.text((left * K, y * K), ln, font=fm, fill=rgb("ink") if j == 0 else rgb("muted"))
+            y += mono * 1.3
+    if y > h - 16:
+        sys.exit(f"hero {shape}: content ends at {y:.0f}, past {h - 16}")
+    if centre:
+        # Outside the 1:1 crop: the ten entries on the left and the certificate on the right.
+        side = (w - centre) / 2
+        sq, g = 34, 12
+        gx = (side - (2 * sq + g)) / 2
+        gy = (h - (5 * sq + 4 * g)) / 2
+        for i in range(10):
+            r, col = divmod(i, 2)
+            bx, by = gx + col * (sq + g), gy + r * (sq + g)
+            c.d.rounded_rectangle([bx * K, by * K, (bx + sq) * K, (by + sq) * K], radius=6 * K, fill=fruit("blue"))
+        cx, cy, cr = w - side / 2, h / 2, 70
+        c.d.ellipse([(cx - cr) * K, (cy - cr) * K, (cx + cr) * K, (cy + cr) * K], outline=fruit("green"), width=8 * K)
+        c.d.line([((cx - 32) * K, (cy + 2) * K), ((cx - 8) * K, (cy + 26) * K), ((cx + 34) * K, (cy - 24) * K)], fill=fruit("green"), width=10 * K)
+    c.save(out)
+    if out.suffix == ".png" and not os.environ.get("FIGURE_DRY_RUN"):
+        from PIL import Image
+
+        Image.open(out).save(out, optimize=True)
+
+
 def build():
     OUT.mkdir(parents=True, exist_ok=True)
     SHARE.mkdir(parents=True, exist_ok=True)
@@ -478,6 +571,12 @@ def build():
         draw(C("phone"), OUT / f"{name}.mobile.jpg")
         draw(C("social"), name)
     stats()
+    hero("hero_x", OUT / "hero.jpg")
+    hero("hero_sq", OUT / "hero.square.jpg")
+    hero("hero_x", SHARE / "hero-x.png")
+    hero("hero_og", SHARE / "hero-linkedin.png")
+    hero("hero_sq", SHARE / "hero-square.png")
+    hero("hero_og", ROOT / "assets" / "og" / "outsourcing-agent-work-hero.jpg")
 
 
 if __name__ == "__main__":
