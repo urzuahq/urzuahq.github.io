@@ -26,6 +26,10 @@ from figure import C, K, font, fruit, rgb  # noqa: E402
 _figure.SIZES.setdefault("social", (1600, 900))
 _figure.MIN_PX.setdefault("social", _figure.MIN_PX["wide"])
 _figure.DEFAULT_PX.setdefault("social", dict(_figure.DEFAULT_PX["wide"]))
+# 1:1 share images: X crops 1200x675 cards to a square in the feed, cutting off edge labels.
+_figure.SIZES.setdefault("square", (1080, 1080))
+_figure.MIN_PX.setdefault("square", _figure.MIN_PX["phone"])
+_figure.DEFAULT_PX.setdefault("square", dict(_figure.DEFAULT_PX["phone"], title=72))
 
 OUT = ROOT / "blog" / "outsourcing-agent-work"
 SHARE = ROOT / "brand" / "social" / "outsourcing-agent-work"
@@ -59,6 +63,7 @@ REVIEW = {
         ("F: 10 workers, 4 fix rounds · 9 pairs", 0.78, 0.51, 0.94, "range"),
     ],
     "note": "Your check plus the market's review, over B's own review. Line at 1: same as B. Bars: 95% interval; F: range. Descriptive.",
+    "short": "Your check + market review, over B's. 1 = same. Descriptive.",
 }
 
 # Exploratory, provisional: (panel size, evaluable runs, median market review, median C check).
@@ -133,6 +138,16 @@ def kfmt(n):
     return f"{n / 1000:,.0f}k"
 
 
+def square():
+    c = C("square")
+    c.margin = 60
+    return c
+
+
+def share(c):
+    return c.h in (900, 1080)
+
+
 def wide(c):
     return c.w > 1200
 
@@ -173,7 +188,9 @@ def head(c, spec):
 
 def finish(c, path):
     c.source(SOURCE)
-    if c.h == 900:
+    if c.h == 1080:
+        c.save(SHARE / f"{path}-square.png")
+    elif c.h == 900:
         path = SHARE / f"{path}.png"
         c.save(path)
         if not os.environ.get("FIGURE_DRY_RUN"):
@@ -191,7 +208,7 @@ def src_top(c):
 
 def foot(c, text, short=None):
     """Draws the note just above the source line; returns the y where the chart must end."""
-    if c.h == 900 and short:
+    if share(c) and short:
         text = short
     body = c.px["body"]
     lines = c.wrap(text, font("sans", body), c.w - 2 * c.margin)
@@ -206,12 +223,26 @@ def tokens(c, name):
     mono = c.px["mono"]
     rows = sum(len(b) for _, b in s["groups"])
     end = foot(c, s["note"], s.get("short"))
-    if c.h == 900:
+    if share(c):
         flat = []
         for g, bars in s["groups"]:
             what, n, ratio = g.split(", ")[0], g.split(", ")[1].split(" ")[0], "paired " + g.split(" · ")[1].split(" ")[-1]
             for arm, v, f in bars:
                 flat.append((f"{arm} · {what.lower()}, N={n}", v, f, ratio if arm == "C" else ""))
+        if c.h == 1080:
+            x0, x1 = c.margin + 300, c.w - c.margin - 230
+            sx = lambda v: x0 + v / s["max"] * (x1 - x0)
+            pitch = (end - y) / len(flat)
+            bh = pitch - 14
+            for label, v, f, ratio in flat:
+                arm, rest = label.split(" · ")
+                what, n = rest.split(", ")
+                mtext(c, c.margin, y + bh / 2 - mono / 2 - 4, f"{arm} {what.split()[-1]} {n}")
+                c.d.rectangle([x0 * K, y * K, max(sx(v), x0 + 6) * K, (y + bh) * K], fill=fruit(f))
+                mtext(c, max(sx(v), x0 + 6) + 12, y + bh / 2 - mono / 2 - 4, kfmt(v) + (f" · {ratio.split()[-1]}" if ratio else ""))
+                y += pitch
+            finish(c, name)
+            return
         x0, x1 = c.margin + 560, c.w - c.margin - 330
         sx = lambda v: x0 + v / s["max"] * (x1 - x0)
         pitch = (end - y) / len(flat)
@@ -275,7 +306,7 @@ def intervals(c, y, rows, lo, hi, ticks, x0, x1, ref=None, pitch=None, value_x=N
 def review(c, name):
     s = REVIEW
     y = head(c, s)
-    foot_y = foot(c, s["note"])
+    foot_y = foot(c, s["note"], s.get("short"))
     lo, hi = s["axis"]
     x0 = (c.margin + 600) if wide(c) else (c.margin + 20)
     x1 = c.w - c.margin - (150 if wide(c) else 120)
@@ -284,10 +315,11 @@ def review(c, name):
         y = intervals(c, y, rows, lo, hi, s["ticks"], x0, x1, ref=1.0, pitch=min(100, (foot_y - y - c.px["mono"] - 18) / 4), value_x=x1 + 30)
     else:
         mono = c.px["mono"]
+        step = min(mono + 68, (foot_y - y - mono - 10) / len(s["rows"]))
         for lbl, m, a, b, kind in s["rows"]:
             mtext(c, c.margin, y, f"{lbl}: {m:g}")
             y += mono + 8
-            y = intervals(c, y - mono - 6, [("", m, a, b, "green", False)], lo, hi, (), x0, x1, ref=1.0, pitch=44) + 16
+            y = intervals(c, y - mono - 6, [("", m, a, b, "green", False)], lo, hi, (), x0, x1, ref=1.0, pitch=step - mono - 24) + 16
         for t in s["ticks"]:
             sx = x0 + (t - lo) / (hi - lo) * (x1 - x0)
             mtext(c, sx, y, f"{t:g}", fill=rgb("muted"), anchor="c")
@@ -337,9 +369,9 @@ def tests(c, name):
     x0 = c.margin + (330 if wide(c) else 200)
     x1 = c.w - c.margin - (40 if wide(c) else 30)
     end = foot(c, s["note"], s.get("short"))
-    if c.h == 900:
+    if share(c):
         rows = [(f"{t.split(' ')[0]} · " + (f"N={lbl}" if lbl != "All" else "pooled") + f" · n={n}", m, a, b, "green" if lbl == "All" else "orange", False) for t, pts in s["panels"] if not t.startswith("H1b") for lbl, m, a, b, n in pts]
-        intervals(c, y, rows, lo, hi, s["ticks"], x0 + 80, x1, pitch=(end - y - mono - 18) / len(rows))
+        intervals(c, y, rows, lo, hi, s["ticks"], c.margin + 410, x1, pitch=(end - y - mono - 18) / len(rows))
         finish(c, name)
         return
     gap = 20
@@ -358,8 +390,9 @@ def adversarial(c, name):
     mono = c.px["mono"]
     rows = s["rows"]
     end = foot(c, s["note"], s.get("short"))
-    if wide(c):
-        x0, x1 = c.margin + 560, c.w - c.margin - 230
+    side = wide(c) or c.h == 1080
+    if side:
+        x0, x1 = c.margin + (560 if wide(c) else 230), c.w - c.margin - (230 if wide(c) else 130)
         pitch = min(130, (end - y - mono - 18) / len(rows))
         bh = min(56, pitch * 0.6)
     else:
@@ -374,8 +407,8 @@ def adversarial(c, name):
     for label, acc, n in rows:
         grey = n < 10
         col = rgb("muted") if grey else rgb("ink")
-        if wide(c):
-            mtext(c, c.margin, y + bh / 2 - mono / 2 - 4, label, fill=col)
+        if side:
+            mtext(c, c.margin, y + bh / 2 - mono / 2 - 4, label if wide(c) else label.split(" · ")[0], fill=col)
             by = y
         else:
             mtext(c, c.margin, y, label, fill=col)
@@ -462,8 +495,9 @@ def stacked_rows(c, y, end, rows, scale, label_w):
     """Horizontal stacked bars; rows are (label, [(value, colour)], right text, grey)."""
     mono = c.px["mono"]
     y += 16
-    if wide(c):
-        x0, x1 = c.margin + label_w, c.w - c.margin - 190
+    side = wide(c) or c.h == 1080
+    if side:
+        x0, x1 = c.margin + (label_w if wide(c) else 300), c.w - c.margin - (190 if wide(c) else 130)
         pitch = min(170, (end - y) / len(rows))
         bh = min(64, pitch * 0.55)
     else:
@@ -472,7 +506,7 @@ def stacked_rows(c, y, end, rows, scale, label_w):
         bh = pitch - mono - 24
     for label, parts, right, grey in rows:
         col = rgb("muted") if grey else rgb("ink")
-        if wide(c):
+        if side:
             mtext(c, c.margin, y + bh / 2 - mono / 2 - 4, label, fill=col)
             by = y
         else:
@@ -484,7 +518,7 @@ def stacked_rows(c, y, end, rows, scale, label_w):
             if w > 0:
                 c.d.rectangle([x * K, by * K, (x + max(w, 3)) * K, (by + bh) * K], fill=fruit(f) if f else rgb("muted"))
                 x += max(w, 3)
-        if wide(c):
+        if side:
             mtext(c, x + 14, by + bh / 2 - mono / 2 - 4, right, fill=col)
         y += pitch
 
@@ -655,6 +689,7 @@ def build():
         draw(C("tall"), OUT / f"{name}.jpg")
         draw(C("phone"), OUT / f"{name}.mobile.jpg")
         draw(C("social"), name)
+        draw(square(), name)
     stats()
     hero("hero_x", OUT / "hero.jpg")
     hero("hero_sq", OUT / "hero.square.jpg")
