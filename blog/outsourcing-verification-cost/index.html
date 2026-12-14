@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checking the certificate cost about 6% of reviewing the work · urzuahq</title>
+<meta name="description" content="In podio's sweep, a delegating agent that checked the certificate spent about 6% of the tokens it spent reviewing the work itself. The review moved to the market; it did not vanish.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="urzuahq">
+<meta property="og:title" content="Checking the certificate cost about 6% of reviewing the work">
+<meta property="og:description" content="In podio&#x27;s sweep, a delegating agent that checked the certificate spent about 6% of the tokens it spent reviewing the work itself. The review moved to the market; it did not vanish.">
+<meta property="og:url" content="https://urzuahq.github.io/blog/outsourcing-verification-cost/">
+<meta property="og:image" content="https://urzuahq.github.io/assets/og/outsourcing-verification-cost.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Checking the certificate cost about 6% of reviewing the work">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Checking the certificate cost about 6% of reviewing the work">
+<meta name="twitter:description" content="In podio&#x27;s sweep, a delegating agent that checked the certificate spent about 6% of the tokens it spent reviewing the work itself. The review moved to the market; it did not vanish.">
+<meta name="twitter:image" content="https://urzuahq.github.io/assets/og/outsourcing-verification-cost.jpg">
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<header class="site-header"><div class="bar">
+<a class="brand" href="../../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/lockup-dark.svg"><img src="../../assets/lockup-light.svg" alt="urzua" width="142" height="28"></picture></a>
+<nav aria-label="Main"><a href="../../blog/">blog/</a><a href="../../start/">start/</a><a href="../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="wrap">
+<div class="kicker">urzuahq · podio · outsourcing agent work</div>
+<h1>Checking the certificate cost about 6% of reviewing the work</h1>
+<p class="lead">An agent that hands work to a market can review what comes back, or it can let a market reviewer do that and check only the certificate: a record that a qualified reviewer approved the work. In podio&rsquo;s sweep, checking the certificate cost the delegating agent about 6% of the tokens it spent reviewing the work itself. All three cost tests passed. The catch: the review did not vanish. It moved to the market, and counted together, the two sides spent about what reviewing alone did.</p>
+<p class="byline">From podio&rsquo;s <a href="https://github.com/urzuahq/podio/blob/961a86b/docs/findings/outsourcing-sweep/report.md">findings report</a> (draft, confirmatory sections final), read 14 December 2026. Part of the <a href="../outsourcing-agent-work/">outsourcing agent work</a> series; the predictions were <a href="../outsourcing-hypotheses/">published first</a>.</p>
+
+<div class="tldr">
+  <b>TL;DR</b>
+  <ul>
+    <li><b class="k">Result:</b> with 5 or 10 submissions, checking the certificate cost 0.056 of reviewing the work yourself, and 0.067 of reviewing it with a local reviewer. The line to beat was 0.20.</li>
+    <li><b class="k">All in:</b> everything the delegating side spent came to 0.084 of the local-reviewer setup.</li>
+    <li><b class="k">Where it loses:</b> add the market reviewers&rsquo; tokens and total review work is 0.976 of reviewing it yourself. The saving is in the delegating agent&rsquo;s context, not in total compute.</li>
+    <li><b class="k">The limit:</b> token cost only, on a testnet, and the market was our own Claude sessions with scripted workers. Real-money cost comes in later trials.</li>
+  </ul>
+</div>
+
+<h2 id="setup">What was compared</h2>
+<p>Each run hands one change to a set of workers and ends with the delegating agent accepting one of the N submissions, or none. Three arms matter here:</p>
+<ul>
+<li><b>B:</b> the delegating agent posts a bounty on Task Market, then reviews the submissions itself, ranks them, asks for fixes and picks a winner.</li>
+<li><b>A&prime;:</b> local workers, with a local reviewer that reviews and ranks; the delegating agent follows it.</li>
+<li><b>C:</b> a market reviewer picks a submission and runs the fix rounds. The delegating agent checks the resulting certificate with one command and never reads the code.</li>
+</ul>
+<p><b>Verification cost</b> is every token the delegating agent spends after it hands the work out, except calls tagged as paying out: uncached input, cache reads, cache writes and output. In C the single accept command also pays out, and it counts in full. For A&prime; the cost also counts the local reviewer. Runs were paired: the same task, the same N and the same planted fix rounds in each arm, so each pair gives one ratio. The <a href="https://github.com/urzuahq/podio/blob/f33d3cbee44232d03db7f48916827346c9ab760c/docs/findings/outsourcing-sweep/preregistration.md">pre-registration</a> fixed the tests and the 0.20 line before any run.</p>
+
+<h2 id="result">The result</h2>
+<figure class="shot"><picture><source media="(max-width: 640px)" srcset="tests.mobile.jpg" width="1080" height="1350"><img src="tests.jpg" width="1600" height="1400" alt="Chart: checking the certificate cost about 6% of reviewing it. Median paired ratios with 95% intervals, N of 5 and 10 pooled. H1a, C against B, checking: 0.056, interval 0.049 to 0.060, line 0.20. H1b, C against A prime, checking: 0.067, interval 0.064 to 0.086, line 0.20. H2, C against A prime, all spend: 0.084, interval 0.081 to 0.100, line 1.0." loading="lazy" decoding="async"></picture></figure>
+<p>Each number is the median of the paired ratios: half the pairs came out below it. The interval is a 95% bootstrap interval around that median. Each test is a one-sided paired rank test, with a correction for running three.</p>
+<div class="tbl"><table>
+  <tr><th>Test</th><th>Pairs</th><th>Median ratio</th><th>95% interval</th><th>Line</th><th>Adjusted p</th></tr>
+  <tr><td>H1a: C vs B, checking</td><td data-label="Pairs" class="n">17</td><td data-label="Median ratio" class="n">0.056</td><td data-label="95% interval" class="n">0.049&ndash;0.060</td><td data-label="Line" class="n">0.20</td><td data-label="Adjusted p" class="n">3.05e-05</td></tr>
+  <tr><td>H1b: C vs A&prime;, checking</td><td data-label="Pairs" class="n">17</td><td data-label="Median ratio" class="n">0.067</td><td data-label="95% interval" class="n">0.064&ndash;0.086</td><td data-label="Line" class="n">0.20</td><td data-label="Adjusted p" class="n">3.05e-05</td></tr>
+  <tr><td>H2: C vs A&prime;, all spend</td><td data-label="Pairs" class="n">18</td><td data-label="Median ratio" class="n">0.084</td><td data-label="95% interval" class="n">0.081&ndash;0.100</td><td data-label="Line" class="n">1.0</td><td data-label="Adjusted p" class="n">1.14e-05</td></tr>
+</table></div>
+<p>All three tests rejected their null. H1a and H1b passing is what selects the pre-written headline: at N of 5 or more, a delegating agent that accepted on the market&rsquo;s certificate spent at least 80% fewer tokens verifying than one that reviewed the work itself or with a local reviewer. An independent recompute matched every figure in the table.</p>
+
+<h2 id="by-n">By number of submissions</h2>
+<div class="tbl"><table>
+  <tr><th>Test</th><th>N = 5</th><th>N = 10</th></tr>
+  <tr><td>H1a</td><td data-label="N = 5" class="n">0.060 (9 pairs)</td><td data-label="N = 10" class="n">0.048 (8 pairs)</td></tr>
+  <tr><td>H1b</td><td data-label="N = 5" class="n">0.086 (9 pairs)</td><td data-label="N = 10" class="n">0.064 (8 pairs)</td></tr>
+  <tr><td>H2</td><td data-label="N = 5" class="n">0.107 (9 pairs)</td><td data-label="N = 10" class="n">0.080 (9 pairs)</td></tr>
+</table></div>
+<p>The ratio fell as N rose: reviewing grows with every submission, while checking a certificate does not. One H1a pair went above the 0.20 line, at 0.292: four retries after refused hand-offs landed in that run&rsquo;s count, about 106K tokens.</p>
+<p>H2 was the weakest test. At its size it had a 0.61 chance of detecting the planned effect, against a planned 0.80, and could not have told a ratio closer to 1 than 0.759 from no difference. It passed only because the observed ratio, 0.084, was so far below 1.</p>
+
+<h2 id="moved">The review moved; it did not vanish</h2>
+<figure class="shot"><picture><source media="(max-width: 640px)" srcset="moved.mobile.jpg" width="1080" height="1350"><img src="moved.jpg" width="1600" height="1400" alt="Chart: the review moved to the market, it did not vanish. Share of B's review tokens, medians over 17 pairs. B reviewing: 1.00. C, the delegating agent checking: 0.056. C checking plus the market's review, median per pair: 0.98." loading="lazy" decoding="async"></picture></figure>
+<p>In C, the market&rsquo;s reviewer sessions did the reading: a median of 540,000 tokens per run across 3 to 4 sessions. Add them to the delegating agent&rsquo;s checking and compare with B, and the median ratio is 0.976, with a 95% interval of 0.877 to 1.087. Pair by pair it ranged from 0.664 to 1.440, and 8 of 17 pairs cost more in total than B. At N = 5 the median was 1.057; at N = 10 it was 0.892.</p>
+<figure class="shot"><picture><source media="(max-width: 640px)" srcset="pairs.mobile.jpg" width="1080" height="1350"><img src="pairs.jpg" width="1600" height="1400" alt="Chart: pair by pair, checking stayed small and total review did not. Top: C checking over B reviewing, one dot per pair. At N = 5 the pairs run from 0.053 to 0.099, with one at 0.292 above the 0.20 line. At N = 10 they run from 0.038 to 0.058. Bottom: C checking plus market review over B reviewing. At N = 5 the pairs run from 0.664 to 1.440, seven of nine above 1. At N = 10 they run from 0.726 to 1.087, one of eight above 1." loading="lazy" decoding="async"></picture></figure>
+<p>Pair by pair, the split is plain. Checking stayed far under the line in every pair but one. Total review sat on both sides of break-even, mostly above it at N = 5 and mostly below at N = 10. The per-pair figures are in podio&rsquo;s <a href="https://github.com/urzuahq/podio/tree/268ef7f9ff23642e200eedcc4ba11c7e1d77ba91/docs/findings/outsourcing-sweep/data">published sweep data</a>.</p>
+<p>So the saving is in the delegating agent&rsquo;s context, not in total inference. Here the market&rsquo;s reviewers were our own sessions, so their cost never reached the delegating agent&rsquo;s bill. In a real market the reward has to cover it. This line was descriptive, with no test.</p>
+
+<h2 id="robust">Does it hold up?</h2>
+<p>The report reruns the tests with flagged runs dropped and with excluded runs put back. Every version kept p at or below 0.0005, with medians between 0.050 and 0.085. Leaving out calls made after the hand-off but tagged as part of it lowers the H1 medians to 0.040 and 0.046.</p>
+
+<h2 id="limits">Limits</h2>
+<ul>
+<li><b>Sibling sessions.</b> The market reviewers were our own Claude sessions using the experiment&rsquo;s rubric. Trusting a certificate here meant trusting a sibling session. Nothing tested incentives, collusion or a hostile worker.</li>
+<li><b>Scripted workers</b> spent no tokens, so A&prime;&rsquo;s totals leave out what real workers would add.</li>
+<li><b>One task at N above 1.</b> Every N = 5 and N = 10 pair used the same task, so the result does not generalise across tasks.</li>
+<li><b>Failed reviews are not in the H1 ratios.</b> 2 of 62 C runs ended with the market refusing a review file. H1 uses completed runs, so that cost is not in H1a or H1b; H2 keeps those runs.</li>
+<li><b>Tokens, not money.</b> Testnet only. Real-money cost comes in later trials.</li>
+</ul>
+<p>Whether quality held is the next post in the series. Every number here is from sections 2.1 to 2.5 and 4.3 of the <a href="https://github.com/urzuahq/podio/blob/961a86b/docs/findings/outsourcing-sweep/report.md">report</a>.</p>
+</main>
+<footer class="site-footer">
+<span class="mode" aria-hidden="true">NORMAL</span>
+<span class="path">blog/outsourcing-verification-cost/</span>
+<span class="end"><span>urzuahq</span><nav aria-label="Footer"><a href="../../blog/">Blog</a><a href="../../start/">Start</a><a href="../../docs/">Docs</a><a href="https://github.com/urzuahq">GitHub</a></nav></span>
+</footer>
+</body>
+</html>
