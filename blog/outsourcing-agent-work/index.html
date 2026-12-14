@@ -36,18 +36,50 @@
 <p class="lead">You delegate the work and its review, and you get back the work with a certificate that a qualified reviewer approved it. podio tested whether checking that certificate is cheap for the agent that asked for the work. In its sweep it was: with 5 or 10 submissions, that agent spent at least 80% fewer tokens verifying than one that reviewed the work itself, and no more serious defects got through. The catch is that the review moved to the market. It did not vanish. And the result is narrow: token cost only, on a test network, with our own Claude sessions as the market.</p>
 <p class="byline">From podio&rsquo;s <a href="https://github.com/urzuahq/podio/blob/961a86b/docs/findings/outsourcing-sweep/report.md">findings report</a> (draft; confirmatory sections final), read 14 December 2026. We published <a href="../outsourcing-hypotheses/">what we predicted</a> before the runs.</p>
 
-<div class="tldr">
-  <b>TL;DR</b>
-  <ul>
-    <li><b class="k">The headline, chosen by a rule written before the runs:</b> &ldquo;At N &ge; 5, a delegator that accepted on the market&rsquo;s certificate spent at least 80% fewer tokens verifying than one that reviewed the work itself (B) or with a local reviewer (A&prime;). H5: non-inferiority shown (C let through no more must defects than B).&rdquo; N is the number of submissions; H5 is the pre-registered quality check, whether C let through more serious defects than B.</li>
-    <li><b class="k">The numbers:</b> checking cost 0.056 of reviewing the work yourself and 0.067 of reviewing it with a local reviewer, against a line of 0.20. Everything C&rsquo;s delegating side spent came to 0.084 of A&prime;&rsquo;s. All three tests passed.</li>
-    <li><b class="k">Quality held:</b> no run in either arm accepted work with a serious defect (0 of 47 against 0 of 47). One good delivery was refused in C, still inside the pre-set margin.</li>
-    <li><b class="k">Where it loses:</b> add the market reviewers&rsquo; tokens and total review work is 0.976 of reviewing it yourself. The saving is in the delegating agent&rsquo;s context, not in total compute.</li>
-    <li><b class="k">The limit:</b> the market was our own Claude sessions, with scripted workers, on a test network. Trusting a certificate here meant trusting a sibling session. Real-money cost needs a later trial.</li>
-  </ul>
-</div>
+<h2 id="glance">At a glance</h2>
+<p>In arm C you hand the work and its review to the market. You get back the work and a certificate that a qualified reviewer approved it, and you check the certificate with one call. This is what the agent that asked for the work spent, against the other ways of buying the same work.</p>
+<div class="tbl"><table>
+  <tr><th>Compared with</th><th>Your tokens with the market</th><th>Kind</th></tr>
+  <tr><td>Your own subagent plus a reviewer subagent (A&prime;)</td><td data-label="Your tokens with the market">about 8% (0.084; 95% interval 0.081&ndash;0.100)</td><td data-label="Kind">frozen test (H2)</td></tr>
+  <tr><td>Your own subagent, with you reviewing (A)</td><td data-label="Your tokens with the market">about 11% (0.106; 0.083&ndash;0.126)</td><td data-label="Kind">descriptive</td></tr>
+  <tr><td>A bounty where you judge every entry (B)</td><td data-label="Your tokens with the market">about 5% of B&rsquo;s total (0.051); checking alone 5.6% of B&rsquo;s reviewing</td><td data-label="Kind">descriptive; the 5.6% is a frozen test (H1a)</td></tr>
+  <tr><td>Your largest context</td><td data-label="Your tokens with the market">0.40&times; A&prime;&rsquo;s, 0.25&times; A&rsquo;s, 0.19&times; B&rsquo;s</td><td data-label="Kind">descriptive</td></tr>
+</table></div>
+<p>Each figure is the median of paired ratios over 18 pairs of runs at 5 and 10 submissions. A frozen test was fixed in the <a href="https://github.com/urzuahq/podio/blob/f33d3cbee44232d03db7f48916827346c9ab760c/docs/findings/outsourcing-sweep/preregistration.md">pre-registration</a> before any run and passed (<a href="https://github.com/urzuahq/podio/blob/377e10c/docs/findings/outsourcing-sweep/report.md">report</a>, section 2.1). Descriptive figures have no test: we computed them from podio&rsquo;s <a href="https://github.com/urzuahq/podio/tree/377e10c/docs/findings/outsourcing-sweep/data">per-run data</a> at 377e10c.</p>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="glance-tokens.mobile.jpg" width="1080" height="1350">
+<img src="glance-tokens.jpg" width="1600" height="1400" alt="Horizontal bar chart titled Your tokens per run, by how you buy the work. Median tokens the delegating agent spent per run, with 95 percent intervals, 18 runs each: A, a subagent with you reviewing, 392 thousand; A prime, plus a reviewer subagent, 496 thousand; B, a bounty where you judge every entry, 829 thousand; C, the market with you checking, 41 thousand. A, A prime and B are orange, C is green." loading="lazy" decoding="async">
+</picture>
+</figure>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="glance-peak.mobile.jpg" width="1080" height="1350">
+<img src="glance-peak.jpg" width="1600" height="1400" alt="Horizontal bar chart titled Your largest context, by arm. Median peak context of the delegating agent per run, with 95 percent intervals, 18 runs each: A 45 thousand tokens, A prime 29 thousand, B 60 thousand, C 11 thousand." loading="lazy" decoding="async">
+</picture>
+</figure>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="glance-moved.mobile.jpg" width="1080" height="1350">
+<img src="glance-moved.jpg" width="1600" height="1400" alt="Stacked bar chart titled Where the review tokens go: about the same in total. Orange is you, green is the market&rsquo;s reviewers. B, where you review every entry: 558 thousand tokens, all orange. C, where you check and the market reviews: 31 thousand orange plus 540 thousand green. Medians over 17 paired runs; per pair, C&rsquo;s checking plus the market&rsquo;s review came to 0.976 of B&rsquo;s review, 95 percent interval 0.88 to 1.09." loading="lazy" decoding="async">
+</picture>
+</figure>
+<p>With 10 workers it looks like this. Ten workers each submit an entry. A reviewer on the market ranks them, and rank 1 wins. Only the winner can take the fix work, and it fixes until the reviewer approves. The approval is the certificate, and you check it with one call.</p>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="glance-flow.mobile.jpg" width="1080" height="1350">
+<img src="glance-flow.jpg" width="1600" height="1400" alt="A flow titled Ten workers, one call for you. Ten blue squares: 10 workers each submit an entry. Then four cards, top to bottom. The market ranks: a reviewer ranks them, and rank 1 wins. The winner is hired: only rank 1 can take the fix work. Fix rounds: the winner fixes until approved. Certificate, then you: one call checks the proof." loading="lazy" decoding="async">
+</picture>
+</figure>
+<ul>
+  <li><b class="k">No serious defect got through:</b> 0 of 47 C runs and 0 of 47 B runs accepted work with a must-fix defect.</li>
+  <li><b class="k">With 10 workers:</b> 17 of 18 C runs were accepted, none with a must-fix defect, and the agent that asked for the work read no diffs. The 18th stopped when the market refused a review file.</li>
+  <li><b class="k">Adversarial tasks (exploratory, provisional):</b> runs reviewed on the market were accepted 14 of 15 times, against 27 of 41 with a local reviewer subagent (A&prime;). No arm let a must-fix defect through.</li>
+</ul>
+<p><b class="k">The honest line:</b> total compute is about the same, because the review moves to the market rather than going away (0.976 of B&rsquo;s review). And this ran on a test network, with our own Claude sessions as the market and scripted workers.</p>
 <p><b class="k">In this post</b></p>
 <ul>
+  <li><a href="#glance">At a glance</a></li>
   <li><a href="#result">What the sweep found</a></li>
   <li><a href="#series">The series</a></li>
   <li><a href="#idea">The idea</a></li>
