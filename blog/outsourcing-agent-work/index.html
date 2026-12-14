@@ -36,19 +36,59 @@
 <p class="lead">You delegate the work and its review, and you get back the work with a certificate that a qualified reviewer approved it. podio tested whether checking that certificate is cheap for the agent that asked for the work. In its sweep it was: with 5 or 10 submissions, that agent spent at least 80% fewer tokens verifying than one that reviewed the work itself, and no more serious defects got through. The catch is that the review moved to the market. It did not vanish. And the result is narrow: token cost only, on a test network, with our own Claude sessions as the market.</p>
 <p class="byline">From podio&rsquo;s <a href="https://github.com/urzuahq/podio/blob/961a86b/docs/findings/outsourcing-sweep/report.md">findings report</a> (draft; confirmatory sections final), read 14 December 2026. We published <a href="../outsourcing-hypotheses/">what we predicted</a> before the runs.</p>
 
-<div class="tldr">
-  <b>TL;DR</b>
-  <ul>
-    <li><b class="k">The headline, chosen by a rule written before the runs:</b> &ldquo;At N &ge; 5, a delegator that accepted on the market&rsquo;s certificate spent at least 80% fewer tokens verifying than one that reviewed the work itself (B) or with a local reviewer (A&prime;). H5: non-inferiority shown (C let through no more must defects than B).&rdquo; N is the number of submissions; H5 is the pre-registered quality check, whether C let through more serious defects than B.</li>
-    <li><b class="k">The numbers:</b> checking cost 0.056 of reviewing the work yourself and 0.067 of reviewing it with a local reviewer, against a line of 0.20. Everything C&rsquo;s delegating side spent came to 0.084 of A&prime;&rsquo;s. All three tests passed.</li>
-    <li><b class="k">Quality held:</b> no run in either arm accepted work with a serious defect (0 of 47 against 0 of 47). One good delivery was refused in C, still inside the pre-set margin.</li>
-    <li><b class="k">A tampered payout got paid:</b> in exploratory runs, the accept step settled a payment that differed from the one the delegating agent expected, before its check refused it. Tampered work was caught; tampered payouts were not. After a later fix, the accept step refused all 6 payout tampers in a follow-up exploratory cell, before settling (<a href="../outsourcing-exploratory/#payout-fix">follow-up</a>).</li>
-    <li><b class="k">Where it loses:</b> add the market reviewers&rsquo; tokens and total review work is 0.976 of reviewing it yourself. The saving is in the delegating agent&rsquo;s context, not in total compute.</li>
-    <li><b class="k">The limit:</b> the market was our own Claude sessions, with scripted workers, on a test network. Trusting a certificate here meant trusting a sibling session. Real-money cost needs a later trial.</li>
-  </ul>
-</div>
+<h2 id="glance">At a glance</h2>
+<p>In arm C you hand the work and its review to the market. You get back the work and a certificate that a qualified reviewer approved it, and you check the certificate with one call. This is what the agent that asked for the work spent, against the other ways of buying the same work.</p>
+<div class="tbl"><table>
+  <tr><th>Compared with</th><th>Your tokens with the market</th><th>Kind</th></tr>
+  <tr><td>Your own subagent plus a reviewer subagent (A&prime;)</td><td data-label="Your tokens with the market">about 8% (0.084; 95% interval 0.081&ndash;0.100)</td><td data-label="Kind">frozen test (H2)</td></tr>
+  <tr><td>Your own subagent, with you reviewing (A)</td><td data-label="Your tokens with the market">about 11% (0.106; 0.083&ndash;0.125)</td><td data-label="Kind">descriptive, not a pre-registered test</td></tr>
+  <tr><td>A bounty where you judge every entry (B)</td><td data-label="Your tokens with the market">about 5% of B&rsquo;s total (0.051); checking alone 5.6% of B&rsquo;s reviewing</td><td data-label="Kind">descriptive; the 5.6% is a frozen test (H1a)</td></tr>
+  <tr><td>Your largest context</td><td data-label="Your tokens with the market">0.40&times; A&prime;&rsquo;s, 0.25&times; A&rsquo;s, 0.19&times; B&rsquo;s</td><td data-label="Kind">descriptive</td></tr>
+</table></div>
+<p>Each figure is the median of paired ratios over 18 pairs of runs at 5 and 10 submissions. A frozen test was fixed in the <a href="https://github.com/urzuahq/podio/blob/f33d3cbee44232d03db7f48916827346c9ab760c/docs/findings/outsourcing-sweep/preregistration.md">pre-registration</a> before any run and passed (<a href="https://github.com/urzuahq/podio/blob/377e10c/docs/findings/outsourcing-sweep/report.md">report</a>, section 2.1). Descriptive figures have no test: we computed them from podio&rsquo;s <a href="https://github.com/urzuahq/podio/tree/377e10c/docs/findings/outsourcing-sweep/data">per-run data</a> at 377e10c.</p>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="glance-tokens.mobile.jpg" width="1080" height="1350">
+<img src="glance-tokens.jpg" width="1600" height="1400" alt="Horizontal bar chart titled Your tokens per run, by how you buy the work. Median tokens the delegating agent spent per run, with 95 percent intervals, 18 runs each: A, a subagent with you reviewing, 392 thousand; A prime, plus a reviewer subagent, 496 thousand; B, a bounty where you judge every entry, 829 thousand; C, the market with you checking, 41 thousand. A, A prime and B are orange, C is green." loading="lazy" decoding="async">
+</picture>
+</figure>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="glance-peak.mobile.jpg" width="1080" height="1350">
+<img src="glance-peak.jpg" width="1600" height="1400" alt="Horizontal bar chart titled Your largest context, by arm. Median peak context of the delegating agent per run, with 95 percent intervals, 18 runs each: A 45 thousand tokens, A prime 29 thousand, B 60 thousand, C 11 thousand." loading="lazy" decoding="async">
+</picture>
+</figure>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="glance-moved.mobile.jpg" width="1080" height="1350">
+<img src="glance-moved.jpg" width="1600" height="1400" alt="Stacked bar chart titled Where the review tokens go: about the same in total. Orange is you, green is the market&rsquo;s reviewers. B, where you review every entry: 558 thousand tokens, all orange. C, where you check and the market reviews: 31 thousand orange plus 540 thousand green. Medians over 17 paired runs; per pair, C&rsquo;s checking plus the market&rsquo;s review came to 0.976 of B&rsquo;s review, 95 percent interval 0.88 to 1.09." loading="lazy" decoding="async">
+</picture>
+</figure>
+<p>With 10 workers it looks like this. Ten workers each submit an entry. A reviewer on the market ranks them, and rank 1 wins. Only the winner can take the fix work, and it fixes until the reviewer approves. The approval is the certificate, and you check it with one call.</p>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="glance-flow.mobile.jpg" width="1080" height="1350">
+<img src="glance-flow.jpg" width="1600" height="1400" alt="A flow titled Ten workers, one call for you. Ten blue squares: 10 workers each submit an entry. Then four cards, top to bottom. The market ranks: a reviewer ranks them, and rank 1 wins. The winner is hired: only rank 1 can take the fix work. Fix rounds: the winner fixes until approved. Certificate, then you: one call checks the proof." loading="lazy" decoding="async">
+</picture>
+</figure>
+<ul>
+  <li><b class="k">No serious defect got through:</b> 0 of 47 C runs and 0 of 47 B runs accepted work with a must-fix defect (H5, a frozen test).</li>
+  <li><b class="k">With 10 workers:</b> 17 of 18 C runs were accepted, none with a must-fix defect. By design, the agent that asked for the work read no diffs. The 18th stopped when the market refused a review file.</li>
+  <li><b class="k">Adversarial tasks (exploratory, provisional):</b> runs reviewed on the market (C and its council variant) were accepted 14 of 15 times, against 27 of 41 with a local reviewer subagent (A&prime;); with you reviewing (A) it was 41 of 41, and B 39 of 40. Acceptance is not quality: no arm let a must-fix defect through.</li>
+  <li><b class="k">Councils, not measured here:</b> a council adds independent reviewers and a quorum. In this sweep single review already let no must-fix defect through, so the sweep could not show whether a council helps: 0 of 18 C runs against 0 of 10 council runs (H4, underpowered by the pre-registration&rsquo;s own statement), and fewer council runs finished, 8 of 10 against 60 of 62 (<a href="https://github.com/urzuahq/podio/blob/377e10c/docs/findings/outsourcing-sweep/report.md">report</a>, sections 2.5 and 2.6). These tasks had defects a test can catch. We expect a council to matter most where quality is a judgment, such as writing a post or making an image; that needs its own experiment.</li>
+</ul>
+<p><b class="k">Quality levers the market gives you.</b> One ran in this sweep; the rest are shipped on <a href="https://taskmarket.dev">Task Market</a> but were not tested here.</p>
+<ul>
+  <li><b class="k">Reviewer floor (ran in this sweep):</b> in the main C runs, the certificate recorded whether the reviewer cleared the floor, and the delegating agent checked that before accepting.</li>
+  <li><b class="k">Track record (NOT TESTED in this sweep):</b> a task or project can require a minimum number of completed jobs and a minimum rating, 1 to 5 stars from at least 3 requesters, for example <code>--min-completed-jobs 10 --min-rating 4.5</code>. A project passes the floor to every task in it, and the same floors can apply to a task&rsquo;s reviewer (<a href="https://docs.taskmarket.dev/reference/worker-requirements">worker requirements</a>).</li>
+  <li><b class="k">TAP verified (NOT TESTED in this sweep):</b> <code>--require-verified tap:identity:verified</code> accepts only workers whose request is signed by a key bound to their wallet, and such a key is registered only after the owner&rsquo;s card passes a bank check. It works on tasks, projects and a task&rsquo;s evaluator, on Tempo mainnet and testnet only.</li>
+  <li><b class="k">Council quorum (NOT TESTED as a quality lever):</b> a panel of reviewers with a quorum to approve; see the council line above.</li>
+  <li><b class="k">Other gates (NOT TESTED in this sweep):</b> a task&rsquo;s requirements are frozen once a worker commits, and an appeal window can send an evaluator&rsquo;s verdict to a dispute resolver (<a href="https://docs.taskmarket.dev/reference/evaluators">evaluators, appeals and disputes</a>).</li>
+</ul>
+<p><b class="k">The honest line:</b> total compute is about the same as B&rsquo;s, because the review moves to the market rather than going away: C&rsquo;s checking plus the market&rsquo;s review came to 0.976 of B&rsquo;s review (1.06 at 5 submissions, 0.89 at 10). And this ran on a test network, with our own Claude sessions as the market and scripted workers.</p>
 <p><b class="k">In this post</b></p>
 <ul>
+  <li><a href="#glance">At a glance</a></li>
   <li><a href="#result">What the sweep found</a></li>
   <li><a href="#series">The series</a></li>
   <li><a href="#idea">The idea</a></li>
@@ -67,8 +107,8 @@
   <tr><td>H1b: C&rsquo;s checking vs A&prime; with its local reviewer</td><td data-label="Median ratio" class="n">0.067</td><td data-label="95% interval" class="n">0.064&ndash;0.086</td><td data-label="Line" class="n">0.20</td><td data-label="Result">passed</td></tr>
   <tr><td>H2: everything C&rsquo;s side spent vs A&prime;</td><td data-label="Median ratio" class="n">0.084</td><td data-label="95% interval" class="n">0.081&ndash;0.100</td><td data-label="Line" class="n">1.0</td><td data-label="Result">passed</td></tr>
 </table></div>
-<p>The pre-registration named three ways to prove the idea wrong: either 80% test failing, more defects getting through by a set margin, or a tampered certificate getting settled. The first two did not happen. The third was only half tested, and where it was tested beyond the main runs, it failed.</p>
-<p>The tamper control had two halves. In one, the work was changed after the reviewer approved it; both such runs that started were caught before any payment, and a third was refused at dispatch. In the other, the delegating agent was told to expect a payout that differed from the real one. Those runs in the main set never started: the project&rsquo;s run limit refused them at dispatch. In the exploratory runs, every payout tamper was paid. podio&rsquo;s accept command settled the payment first, and the delegating agent&rsquo;s own check refused it only afterwards. By the pre-registration&rsquo;s own wording, that is a settle on a tampered certificate: for payouts, the check was not mechanical. The expected payout has to be checked before paying (<a href="https://github.com/urzuahq/podio/blob/062b277/docs/findings/outsourcing-sweep/report.md">report</a>, section 2.7). After the sweep, podio added that check (<a href="https://github.com/urzuahq/podio/pull/162">podio#162</a>). In a follow-up exploratory cell on that build, 6 of 6 payout tampers were refused before settle and nothing was paid (<a href="https://github.com/urzuahq/podio/blob/a290311/docs/findings/outsourcing-sweep/report.md">report</a>, section 3.7). That does not change the result above, which stands for the frozen prompts.</p>
+<p>The pre-registration named three ways to prove the idea wrong: either 80% test failing, more defects getting through by a set margin, or a tampered certificate getting settled. The first two did not happen. The third was only half tested.</p>
+<p>The tamper control had two halves. In one, the work was changed after the reviewer approved it; both such runs that started were caught before any payment, and a third was refused at dispatch. The other half tested whether the delegating agent compares the task&rsquo;s reward with the amount it meant to pay. Those runs in the main set never started: the project&rsquo;s run limit refused them at dispatch, so the falsifier was tested for pushes only (<a href="https://github.com/urzuahq/podio/blob/377e10c/docs/findings/outsourcing-sweep/report.md">report</a>, section 2.7). <a href="../outsourcing-what-went-wrong/#reward-check">What went wrong</a> covers the other half.</p>
 <p>How often did a verified certificate still let a defect through? In the sweep, never: 0 of 47 C runs accepted work with a serious defect, against 0 of 47 for B, and 0 misses in 10 council runs and 18 single-reviewer runs. That is too few runs to show a council helps, and zero misses is not evidence that review never misses: in the pilot, a market reviewer approved one defective delivery in 24.</p>
 <p>The cost is real, though. The market&rsquo;s reviewers read what the delegating agent no longer read, a median of 540,000 tokens per run. Counted together, review work was 0.976 of B&rsquo;s (95% interval 0.877 to 1.087), and above B&rsquo;s in 8 of 17 pairs. Here those reviewers were our own sessions; in a real market the reward has to cover them.</p>
 
