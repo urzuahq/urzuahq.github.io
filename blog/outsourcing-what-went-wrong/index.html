@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What went wrong in the outsourcing sweep · urzuahq</title>
+<meta name="description" content="Every deviation, bug and limit in podio's outsourcing sweep, told plainly: a reversed pilot design, a matcher changed after seeing data, 43 dated deviations, and the limits.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="urzuahq">
+<meta property="og:title" content="What went wrong in the outsourcing sweep">
+<meta property="og:description" content="Every deviation, bug and limit in podio&#x27;s outsourcing sweep, told plainly: a reversed pilot design, a matcher changed after seeing data, 43 dated deviations, and the limits.">
+<meta property="og:url" content="https://urzuahq.github.io/blog/outsourcing-what-went-wrong/">
+<meta property="og:image" content="https://urzuahq.github.io/assets/og/outsourcing-what-went-wrong.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="What went wrong in the outsourcing sweep">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="What went wrong in the outsourcing sweep">
+<meta name="twitter:description" content="Every deviation, bug and limit in podio&#x27;s outsourcing sweep, told plainly: a reversed pilot design, a matcher changed after seeing data, 43 dated deviations, and the limits.">
+<meta name="twitter:image" content="https://urzuahq.github.io/assets/og/outsourcing-what-went-wrong.jpg">
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<header class="site-header"><div class="bar">
+<a class="brand" href="../../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/lockup-dark.svg"><img src="../../assets/lockup-light.svg" alt="urzua" width="142" height="28"></picture></a>
+<nav aria-label="Main"><a href="../../blog/">blog/</a><a href="../../start/">start/</a><a href="../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="wrap">
+<div class="kicker">urzuahq · podio · outsourcing agent work</div>
+<h1>What went wrong in the outsourcing sweep</h1>
+<p class="lead">podio tested whether a delegating agent can accept review-gated work from a market by checking a certificate, a record that a qualified reviewer approved the work. This post lists what went wrong along the way: a pilot design we reversed, a matching rule we changed after seeing data, 43 dated deviations, and the limits of the result. The market was our own Claude sessions, with scripted workers, on a testnet.</p>
+<p class="byline">From podio&rsquo;s <a href="https://github.com/urzuahq/podio/blob/961a86b/docs/findings/outsourcing-sweep/report.md">findings report</a> (draft at 961a86b), its <a href="https://github.com/urzuahq/podio/blob/3c02d3b/docs/findings/outsourcing-sweep/pilot.md">pilot</a> and its <a href="https://github.com/urzuahq/podio/blob/f33d3cbee44232d03db7f48916827346c9ab760c/docs/findings/outsourcing-sweep/preregistration.md">pre-registration</a>, read 14 December 2026.</p>
+
+<div class="tldr">
+  <b>TL;DR</b>
+  <ul>
+    <li><b class="k">Two changes matter most:</b> the pilot&rsquo;s design for arm C was replaced before the freeze, and the matching rule was changed after we saw the first outcomes. The second is a weakness, and it touches catches, H4 and H5, not token counts.</li>
+    <li><b class="k">Everything else:</b> 41 more dated deviations, grouped below, with the full list in the report. 268 runs are primary, 34 were excluded, and 24 primary runs did not end accepted.</li>
+    <li><b class="k">The limits:</b> the saving is on the requester&rsquo;s side and the review moved to the market. H2 had power 0.61. At more than one submission, only one task was tested.</li>
+  </ul>
+</div>
+
+<p>This is a spoke of the <a href="../outsourcing-agent-work/">outsourcing hub post</a>. The predictions are in <a href="../outsourcing-hypotheses/">What we predicted, before the runs</a>. Terms: arm A has local workers and the delegating agent reviews; A&prime; adds a local reviewer; B is a market bounty the delegating agent reviews; C has a market reviewer who runs the fix rounds while the delegating agent checks only the certificate; D is a one-shot evaluator verdict. N is the number of submissions. k is the number of planted fix rounds.</p>
+
+<h2 id="pilot">The pilot said the opposite, then we fixed the design</h2>
+<p>The exploratory pilot told its C arms that they were accountable for what they accepted. They took that seriously and re-reviewed the diff before settling. Their peak context, the largest the delegating agent&rsquo;s working memory got, came out 1.29 times the local arm&rsquo;s (95% interval 1.22 to 1.39). By the pilot&rsquo;s own rule, the claim failed for C against A and against A&prime;. Before the freeze we replaced that design with a certificate-only C, in which the delegating agent is blocked from reading the delivered code. The pilot runs were relabelled and no pilot run counts toward the pre-registered tests.</p>
+<p>The pilot&rsquo;s first figures were also incomplete. B&rsquo;s settle step could only run after the market&rsquo;s 24-hour appeal window, so it arrived a day late. With it counted, the ratio of C to B moved from 1.13 to 0.94 on peak context and from 0.73 to 0.48 on total input. The figures now include it, and the earlier ones stay in the pilot report, labelled as before the settle step.</p>
+
+<h2 id="matcher">The matching rule changed after we saw data</h2>
+<p>A catch counts only when a finding names the criterion it breaks. The frozen rule counted a criterion as named when its id appeared in the same finding, the same list item or paragraph, as the word &ldquo;must&rdquo;. It missed findings written as labelled lists. One run was excluded for that (deviation 3), and the rule was patched to read a label line as covering the list under it.</p>
+<p>Then we dropped the rule for a blind judge (deviation 6). We chose that after seeing the first outcomes at N = 1: A 8 of 9, A&prime; 8 of 9, B 7 of 9 and C 4 of 9. The report&rsquo;s reason is that the frozen rule measured how often a review cited criterion ids, not how good the review was. No arm&rsquo;s prompt changed, and the judge&rsquo;s spend is counted in total spend and in no arm&rsquo;s tokens.</p>
+<p>A choice made after seeing data is a weakness, and here C had the lowest figure. It touches catches, H4 (councils and missed defects) and H5 (whether C let through more defects than B). It does not touch token counts, so H1a, H1b and H2 do not depend on it (report <a href="https://github.com/urzuahq/podio/blob/961a86b/docs/findings/outsourcing-sweep/report.md#24-named-sensitivity-analyses-descriptive">2.4</a>). The report counts the runs where the frozen rule would have given a different answer: A 28, A&prime; 38, B 40, C 45, C+spot 8 and C-council 9.</p>
+
+<h2 id="deviations">The other 41 deviations</h2>
+<p>The report lists 43 dated deviations from the frozen plan, one line each. Every one is published in <a href="https://github.com/urzuahq/podio/blob/961a86b/docs/findings/outsourcing-sweep/report.md#41-dated-post-freeze-deviations">section 4.1</a>. Many of the rest fall into four kinds; the others are one-off fixes listed in the report.</p>
+<ul>
+<li><b>Market limits and refusals.</b> The market refused a second submission of the same commit, deferred some submissions, and capped one wallet at 200 upload URLs per rolling 24 hours. Its 50-workflow project limit refused 17 runs at dispatch, because our own harness had assigned them to a full project. We excluded those and re-ran them (deviations 5, 11, 12). Four review submissions were also refused, and we reordered the runs.</li>
+<li><b>Harness bugs and stalls.</b> A restart fix-up set a wrong flag, a harness error stopped a tamper run, and one run stalled after a resumed agent moved its worktree. Ten P5 runs ran in the picked entrant&rsquo;s worktree, so for A&prime; the measured verification may be lower than intended. A chained fix-round bug stalled four runs after round 4. All four ended accepted.</li>
+<li><b>podio bugs.</b> A market 502 on a stats read became a false refusal (podio#148). podio did not retry a transient read when collecting (podio#152), and we re-ran that run once on a fixed build. A misleading loop status contributed to the stall above (podio#154).</li>
+<li><b>Infrastructure and cost caps.</b> The agent runtime exited at about 16:26Z on 13 December and every driver and session died. They were relaunched, and one frozen run in flight was flagged (deviation 37). The cause was memory. podio&rsquo;s status page read every event payload in its store, and the sweep&rsquo;s harness had written about 5,700 large strategy-config events (1.29 GB), so the page&rsquo;s server grew to 5 to 21 GB. The host&rsquo;s out-of-memory killer stopped that server several times between 15:59Z and 21:55Z, and at 16:26Z it also stopped the agent runtime the sweep drivers ran inside. The drivers were moved to their own services, so later runtime exits stopped nothing, and podio changed the page to read event marks without payloads, with a memory cap (<a href="https://github.com/urzuahq/podio/issues/158">podio#158</a>, <a href="https://github.com/urzuahq/podio/pull/159">#159</a>, <a href="https://github.com/urzuahq/podio/pull/160">#160</a>). Nothing has been killed for memory since 21:55Z. The sweep&rsquo;s spend cap was raised twice (deviations 38 and 39); the second, to USD 1,200, was user approved. The 130 frozen confirmatory runs had finished before that change. From about 23:22Z the market&rsquo;s runner ran out of funds. Seven exploratory attempts failed on that and are kept, and no confirmatory run was in flight (deviation 40; the exploratory side is provisional).</li>
+</ul>
+
+<h2 id="rulings">Seven analysis rulings</h2>
+<p>The pre-registration left seven points open. The report records rulings made on 14 December 2026, after the runs. The confirmatory figures in the report use them (report <a href="https://github.com/urzuahq/podio/blob/961a86b/docs/findings/outsourcing-sweep/report.md#42-analysis-rulings-and-scoring">4.2</a>).</p>
+<ol>
+<li>H1&rsquo;s primary keeps calls tagged as dispatch; leaving them out is a named sensitivity check.</li>
+<li>Verification cost uses the Metrics definition; the review-segments-only wording is reported beside it.</li>
+<li>H2 keeps the run where the market refused a review file; only H1 uses completed runs.</li>
+<li>With excluded runs included, an excluded original takes its re-run&rsquo;s place.</li>
+<li>H3&rsquo;s rubric-total difference is reported with no number, because no frozen instrument scores the good patch.</li>
+<li>H5&rsquo;s primary false-rejection count keeps the run podio refused on a market 502 (1 of 47); 0 of 47 under the later collect rule sits beside it.</li>
+<li>Bootstrap seeds are the freeze commit plus a key, with 4,000 resamples.</li>
+</ol>
+
+<h2 id="outcomes">Exclusions and outcomes</h2>
+<p>The ledger holds 306 rows: 268 primary, 34 excluded, 3 post-fix re-runs and 1 kept for sensitivity checks only. Of the 268 primary runs, 244 ended accepted and 24 did not. None of the accepted primary heads failed the repository&rsquo;s CI script. The figure shows why the 24 did not.</p>
+<figure class="shot"><picture><source media="(max-width: 640px)" srcset="not-accepted.mobile.jpg" width="1080" height="1350"><img src="not-accepted.jpg" width="1600" height="1400" alt="Bar chart of the 24 primary runs that did not end accepted, out of 268. 9 were arm D at one submission, whose certificate carried no evaluator verdict. 5 were runs where the market refused a review file. 4 were tamper-control runs refused at dispatch. 2 were tampered pushes caught by the certificate check, in green. 1 each: an arm D run whose certificate named no evaluator, an arm B dispatch refusal, an arm C collect refused on a market 502, and an arm C-council false refusal." loading="lazy" decoding="async"></picture></figure>
+<p>The two caught pushes are the push half of the tamper control working. The four refused tamper runs are not catches, so the control is not 6 of 6, and three of them were the payout half, so the main runs never tested payout tampering. In the exploratory runs they failed: podio&rsquo;s accept settled every tampered payout before the delegating agent&rsquo;s check refused it, because its payout check compares the payment with the market&rsquo;s reward, not with what the requester expected. An earlier version of the report counted those runs as caught; podio corrected it (<a href="https://github.com/urzuahq/podio/blob/062b277/docs/findings/outsourcing-sweep/report.md">report</a>, section 2.7). One arm D run is the sweep&rsquo;s only terminal false rejection: its certificate failed a check because the strategy named no evaluator, and its re-run after a fix was accepted.</p>
+<p>Completion rates count runs where the market&rsquo;s runner did not refuse a review or evaluation file as invalid. C completed 60 of 62 (0.968), C+spot 9 of 10, C-council 8 of 10 (0.80, 95% Wilson interval 0.49 to 0.94, wide because the count is small) and D 27 of 27. The H1 ratios use completed runs only, so they do not show the cost of those failures.</p>
+
+<h2 id="limits">The limits</h2>
+<ul>
+<li><b>A sibling-session market.</b> The reviewer, council and evaluator were our own Claude sessions on a testnet, with scripted workers. Trusting a certificate here meant trusting a sibling session. Nothing tests incentives, collusion or an adversarial worker.</li>
+<li><b>The saving is requester-side.</b> The review moved to the market. Counting the market reviewers&rsquo; tokens, total review work is about B&rsquo;s: median ratio 0.976, 95% interval 0.877 to 1.087, and 8 of 17 pairs above 1. In a real market the reward would have to cover that work.</li>
+<li><b>Scripted workers spend no tokens</b>, so A&prime;&rsquo;s requester-side figures understate what real workers would add.</li>
+<li><b>H2 power was 0.61</b> pooled, against a planned 0.80. The rejection stands because the observed ratio, 0.084, is far from 1, but H2 could not detect a ratio closer to 1 than 0.759.</li>
+<li><b>At N above 1, only task M1 was tested.</b> The result does not generalise across tasks there.</li>
+<li><b>The second reviewer wallet&rsquo;s stratum is too small</b> (3 or 4 pairs); no test there can reach 0.05.</li>
+<li><b>Payout tampering was not caught.</b> The main runs tested only the push half of the tamper control; the exploratory payout tampers were all settled before the check refused them.</li>
+<li><b>H4 is underpowered</b>: 0 of 10 and 0 of 18 misses cannot show whether a council helps.</li>
+<li><b>The good patch has no frozen rubric total</b>, so H3&rsquo;s rubric difference has no number.</li>
+<li><b>Real money is untested.</b> This is a token-cost result on a testnet; real-money cost needs a later trial.</li>
+</ul>
+<p>The full list of deviations and limits is in the <a href="https://github.com/urzuahq/podio/blob/961a86b/docs/findings/outsourcing-sweep/report.md">report</a>, section 4.</p>
+</main>
+<footer class="site-footer">
+<span class="mode" aria-hidden="true">NORMAL</span>
+<span class="path">blog/outsourcing-what-went-wrong/</span>
+<span class="end"><span>urzuahq</span><nav aria-label="Footer"><a href="../../blog/">Blog</a><a href="../../start/">Start</a><a href="../../docs/">Docs</a><a href="https://github.com/urzuahq">GitHub</a></nav></span>
+</footer>
+</body>
+</html>
