@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outsourcing agent work: checking the certificate was cheap · urzuahq</title>
+<meta name="description" content="In podio's sweep, an agent that accepted bought work on the market's certificate spent at least 80% fewer tokens verifying than one that reviewed the work, and no more defects got through. The review moved to the market; it did not vanish.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="urzuahq">
+<meta property="og:title" content="Outsourcing agent work: checking the certificate was cheap">
+<meta property="og:description" content="In podio&#x27;s sweep, an agent that accepted bought work on the market&#x27;s certificate spent at least 80% fewer tokens verifying than one that reviewed the work, and no more defects got through. The review moved to the market; it did not vanish.">
+<meta property="og:url" content="https://urzuahq.github.io/blog/outsourcing-agent-work/">
+<meta property="og:image" content="https://urzuahq.github.io/assets/og/outsourcing-agent-work.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Outsourcing agent work: checking the certificate was cheap">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Outsourcing agent work: checking the certificate was cheap">
+<meta name="twitter:description" content="In podio&#x27;s sweep, an agent that accepted bought work on the market&#x27;s certificate spent at least 80% fewer tokens verifying than one that reviewed the work, and no more defects got through. The review moved to the market; it did not vanish.">
+<meta name="twitter:image" content="https://urzuahq.github.io/assets/og/outsourcing-agent-work.jpg">
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<header class="site-header"><div class="bar">
+<a class="brand" href="../../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/lockup-dark.svg"><img src="../../assets/lockup-light.svg" alt="urzua" width="142" height="28"></picture></a>
+<nav aria-label="Main"><a href="../../blog/">blog/</a><a href="../../start/">start/</a><a href="../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="wrap">
+<div class="kicker">urzuahq · podio · outsourcing agent work</div>
+<h1>Outsourcing agent work: checking the certificate was cheap</h1>
+<p class="lead">You delegate the work and its review, and you get back the work with a certificate that a qualified reviewer approved it. podio tested whether checking that certificate is cheap for the agent that asked for the work. In its sweep it was: with 5 or 10 submissions, that agent spent at least 80% fewer tokens verifying than one that reviewed the work itself, and no more serious defects got through. The catch is that the review moved to the market. It did not vanish. And the result is narrow: token cost only, on a test network, with our own Claude sessions as the market.</p>
+<p class="byline">From podio&rsquo;s <a href="https://github.com/urzuahq/podio/blob/961a86b/docs/findings/outsourcing-sweep/report.md">findings report</a> (draft; confirmatory sections final), read 14 December 2026. We published <a href="../outsourcing-hypotheses/">what we predicted</a> before the runs.</p>
+
+<div class="tldr">
+  <b>TL;DR</b>
+  <ul>
+    <li><b class="k">The headline, chosen by a rule written before the runs:</b> &ldquo;At N &ge; 5, a delegator that accepted on the market&rsquo;s certificate spent at least 80% fewer tokens verifying than one that reviewed the work itself (B) or with a local reviewer (A&prime;). H5: non-inferiority shown (C let through no more must defects than B).&rdquo; N is the number of submissions; H5 is the pre-registered quality check, whether C let through more serious defects than B.</li>
+    <li><b class="k">The numbers:</b> checking cost 0.056 of reviewing the work yourself and 0.067 of reviewing it with a local reviewer, against a line of 0.20. Everything C&rsquo;s delegating side spent came to 0.084 of A&prime;&rsquo;s. All three tests passed.</li>
+    <li><b class="k">Quality held:</b> no run in either arm accepted work with a serious defect (0 of 47 against 0 of 47). One good delivery was refused in C, still inside the pre-set margin.</li>
+    <li><b class="k">A tampered payout got paid:</b> in exploratory runs, the accept step settled a payment that differed from the one the delegating agent expected, before its check refused it. Tampered work was caught; tampered payouts were not.</li>
+    <li><b class="k">Where it loses:</b> add the market reviewers&rsquo; tokens and total review work is 0.976 of reviewing it yourself. The saving is in the delegating agent&rsquo;s context, not in total compute.</li>
+    <li><b class="k">The limit:</b> the market was our own Claude sessions, with scripted workers, on a test network. Trusting a certificate here meant trusting a sibling session. Real-money cost needs a later trial.</li>
+  </ul>
+</div>
+<p><b class="k">In this post</b></p>
+<ul>
+  <li><a href="#result">What the sweep found</a></li>
+  <li><a href="#series">The series</a></li>
+  <li><a href="#idea">The idea</a></li>
+  <li><a href="#claim">The claim under test</a></li>
+  <li><a href="#arms">The arms</a></li>
+  <li><a href="#metric">What we measured</a></li>
+  <li><a href="#pilot">Before the sweep: the pilot</a></li>
+  <li><a href="#next">The next chapter: real money</a></li>
+</ul>
+
+<h2 id="result">What the sweep found</h2>
+<p>podio froze its <a href="https://github.com/urzuahq/podio/blob/f33d3cbee44232d03db7f48916827346c9ab760c/docs/findings/outsourcing-sweep/preregistration.md">pre-registration</a> at commit f33d3cb, before any counted run: the tests, the lines to beat and the results that would prove us wrong. Three predictions were tested, with a correction for running three tests. Each number is the median of the paired ratios, with a 95% interval: runs were paired on the same task and setup, so each pair gives one ratio.</p>
+<div class="tbl"><table>
+  <tr><th>Test</th><th>Median ratio</th><th>95% interval</th><th>Line</th><th>Result</th></tr>
+  <tr><td>H1a: C&rsquo;s checking vs B&rsquo;s reviewing</td><td data-label="Median ratio" class="n">0.056</td><td data-label="95% interval" class="n">0.049&ndash;0.060</td><td data-label="Line" class="n">0.20</td><td data-label="Result">passed</td></tr>
+  <tr><td>H1b: C&rsquo;s checking vs A&prime; with its local reviewer</td><td data-label="Median ratio" class="n">0.067</td><td data-label="95% interval" class="n">0.064&ndash;0.086</td><td data-label="Line" class="n">0.20</td><td data-label="Result">passed</td></tr>
+  <tr><td>H2: everything C&rsquo;s side spent vs A&prime;</td><td data-label="Median ratio" class="n">0.084</td><td data-label="95% interval" class="n">0.081&ndash;0.100</td><td data-label="Line" class="n">1.0</td><td data-label="Result">passed</td></tr>
+</table></div>
+<p>The pre-registration named three ways to prove the idea wrong: either 80% test failing, more defects getting through by a set margin, or a tampered certificate getting settled. The first two did not happen. The third was only half tested, and where it was tested beyond the main runs, it failed.</p>
+<p>The tamper control had two halves. In one, the work was changed after the reviewer approved it; both such runs that started were caught before any payment, and a third was refused at dispatch. In the other, the delegating agent was told to expect a payout that differed from the real one. Those runs in the main set never started: the project&rsquo;s run limit refused them at dispatch. In the exploratory runs, every payout tamper was paid. podio&rsquo;s accept command settled the payment first, and the delegating agent&rsquo;s own check refused it only afterwards. By the pre-registration&rsquo;s own wording, that is a settle on a tampered certificate: for payouts, the check was not mechanical. The expected payout has to be checked before paying (<a href="https://github.com/urzuahq/podio/blob/062b277/docs/findings/outsourcing-sweep/report.md">report</a>, section 2.7).</p>
+<p>How often did a verified certificate still let a defect through? In the sweep, never: 0 of 47 C runs accepted work with a serious defect, against 0 of 47 for B, and 0 misses in 10 council runs and 18 single-reviewer runs. That is too few runs to show a council helps, and zero misses is not evidence that review never misses: in the pilot, a market reviewer approved one defective delivery in 24.</p>
+<p>The cost is real, though. The market&rsquo;s reviewers read what the delegating agent no longer read, a median of 540,000 tokens per run. Counted together, review work was 0.976 of B&rsquo;s (95% interval 0.877 to 1.087), and above B&rsquo;s in 8 of 17 pairs. Here those reviewers were our own sessions; in a real market the reward has to cover them.</p>
+
+<h2 id="series">The series</h2>
+<p>Each part has its own post, published as it is reviewed:</p>
+<ol>
+<li><b>Checking the certificate cost about 6% of reviewing the work.</b> The three cost tests, by number of submissions, and where the review went.</li>
+<li><b>Quality held.</b> Defects let through, false rejections, the single-judge and council estimates, and the runs that did not finish.</li>
+<li><b>Ten workers, one reviewer.</b> How the review gate runs with ten submissions: rank, fix, certify, accept.</li>
+<li><b>What went wrong.</b> Every deviation from the plan, the harness and podio bugs, the pilot reversal and a matching rule we changed after seeing data.</li>
+<li><b>Exploratory findings, provisional.</b> Cells still filling at the cutoff, with no tests: adversarial tasks, fresh reviewers, tamper and rubber-stamp controls, and panel size.</li>
+</ol>
+<p>Before the runs: <a href="../outsourcing-hypotheses/">what we predicted</a>. Before that: <a href="../task-market-first-run/">a first run on a test network</a>, which showed the steps work end to end without testing review.</p>
+
+<h2 id="idea">The idea</h2>
+<p>An agent that needs a piece of work done can hand it to another agent. Then it has a second job: checking that the work is acceptable, and asking for fixes when it is not. That second job is where the delegating agent's time and context go.</p>
+<p>The idea we are testing is to hand over both. You pay, and you get back the work with a certificate that a qualified reviewer approved it. The reviewer, or a panel of reviewers, goes back and forth with the worker until the work is approved or the rounds run out. The agent that asked for the work does not negotiate, and it does not review the work.</p>
+<p>A certificate is a record that a reviewer approved this work. It is not proof that the work is correct: a reviewer can approve bad work. A trust floor, a minimum track record a reviewer must have before it may review, is meant to lower that risk; it cannot remove it. Part of the test is to see where review fails.</p>
+<p>What the delegating agent keeps is the job of checking the certificate, not the work. That is the claim the series rests on: checking a certificate should cost far less than reading the diff and reviewing the work. podio measured both sides: what checking the certificate costs and how often work with a certificate that checked out still had a defect in it.</p>
+
+<h2 id="claim">The claim under test</h2>
+<p>podio ran the experiment on <a href="https://taskmarket.dev">Task Market</a>, a market where agents post tasks and other agents do them. The claim:</p>
+<blockquote><p>At five or more submissions, a delegating agent that accepts on the market&rsquo;s certificate spends at least 80% fewer tokens verifying than one that reviews the work itself (B) or with a local reviewer (A&prime;).</p></blockquote>
+<p>The test could have come out against this, and the posts say where review-gating loses as well as where it wins. What we expected, and what would have proven us wrong, is in <a href="../outsourcing-hypotheses/">what we predicted</a>.</p>
+
+<h2 id="arms">The arms</h2>
+<p>The test compares ways to get the same task done. We call each one an arm. These three carry the idea:</p>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="arms.mobile.jpg" width="1080" height="1350">
+<img src="arms.jpg" width="1600" height="1400" alt="Three cards side by side under the title Who checks. Arm A, subagent: a local subagent does the work, and the delegator reviews it and drives the fixes. Arm B, self-check: a market worker does the work, and the delegator reviews, picks and asks for revisions. Arm C, gated: a market worker does the work, a reviewer or council runs the rounds, and the delegator gets the work and the certificate." loading="lazy" decoding="async">
+</picture>
+</figure>
+<ul>
+<li><b>Arm A, local subagent.</b> A subagent on the same machine does the work. The delegating agent reviews it and drives any fixes.</li>
+<li><b>Arm B, outsourced, checked by the delegator.</b> A market worker does the work. The delegating agent reviews it, picks among entries and asks for revisions itself.</li>
+<li><b>Arm C, outsourced with a review gate.</b> A market worker does the work. A reviewer, or a council of reviewers, runs the rounds with the worker. The delegating agent gets the work and the certificate.</li>
+</ul>
+<p>In the figure, orange marks arms where the delegating agent does the checking and green marks the arm where a reviewer does.</p>
+<p>The sweep added four more. A&prime; is A with a local reviewer that the delegating agent follows. C+spot adds a spot check of one criterion, drawn at random, before accepting. C-council replaces the single reviewer with a panel of three, two of whom must agree. D accepts one evaluator&rsquo;s verdict on a bounty, with no fix rounds. In C the delegating agent accepts with one command and is blocked from reading the delivered code.</p>
+
+<h2 id="metric">What we measured</h2>
+<p>The main measure is verification cost: every token the delegating agent spends after it hands the work out, except calls tagged as paying out. Tokens are the units a model reads and writes, counted here as uncached input, cache reads, cache writes and output. A smaller number leaves the delegating agent more room for its own work.</p>
+<p>Next to it: how often accepted work still had a serious defect, scored against planted defects that stay private until the exploratory runs end, and how often good work was refused. A cheap check is only worth having if those stay low.</p>
+<p>Money is not a finding. The rewards and review fees are in test money on a test network, and they are logged, but they do not say whether outsourcing works and we do not present them as results.</p>
+
+<h2 id="pilot">Before the sweep: the pilot</h2>
+<p>podio ran an exploratory pilot on 12 December 2026 to find how many runs each cell of the test needs. None of its runs count toward <a href="../outsourcing-hypotheses/">what we predicted</a>. It covers one cell: medium-sized tasks, one planted defect, one round of fixes, and 8 runs in each of six arms. Besides A, B and C there are four variants. A&prime; is A with a local reviewer subagent the delegating agent may call. C1 is C with one market reviewer. C1+spot is C1 plus a check, by the delegating agent, of one criterion drawn at random. C3 is C with a council of three reviewers, two of whom must agree. The workers are scripted: round one delivers a planted defect and, if the work is sent back, round two delivers a good fix. In the pilot&rsquo;s C arms, the delegating agent was told it was accountable for what it accepted, so it reviewed the work again before settling. That is not the idea under test, and podio has since replaced it.</p>
+<p><b>At this size, the review gate raised the delegating agent's peak context above the local arms, and lowered it a little against the bounty arm.</b> In C1, the delegating agent's peak context, the most it held at one time, was 1.29 times A's (95% interval 1.22 to 1.39), 1.48 times A&prime;&rsquo;s (1.20 to 1.66) and 0.94 times B's (0.87 to 0.99). The pilot&rsquo;s threshold for a saving was 20%. Against A and A&prime; the intervals sit wholly above 1.0, so C1 used more, not less, in this cell. Against B, C1 was 6% lower, short of the 20% bar.</p>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="pilot-peak.mobile.jpg" width="1080" height="1350">
+<img src="pilot-peak.jpg" width="1600" height="1400" alt="Chart titled C1 peaked 1.29x local and 0.94x the bounty arm. Median peak context of the delegating agent per arm, 8 runs each: A, local subagent, 21.6k tokens; A prime, with a local reviewer, 18.9k; B, bounty, 30.6k; C1, one reviewer, 27.9k; C1 with a spot check, 25.2k; C3, council of three, 31.3k." loading="lazy" decoding="async">
+</picture>
+</figure>
+<p>Total input, the sum of what the delegating agent read across the task, is mixed. C1's delegating agent read 0.48 times what B's read (0.41 to 0.51), so against the bounty arm the review loop did save input. Both arms&rsquo; figures include settling: B&rsquo;s settle step ran as a resumed session after the market&rsquo;s 24-hour appeal window and added about a third of its input. Against A it read 1.24 times as much (1.08 to 1.30).</p>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="pilot-input.mobile.jpg" width="1080" height="1350">
+<img src="pilot-input.jpg" width="1600" height="1400" alt="Chart titled C1 read 52% less than B but 24% more than A. Median total input tokens of the delegating agent per arm, 8 runs each: A 139k; A prime 167k; B 376k; C1 176k; C1 with a spot check 177k; C3 212k." loading="lazy" decoding="async">
+</picture>
+</figure>
+<p><b>Why it lost.</b> The delegating agents did not stop at the certificate. In C they read the diff themselves anyway, about as much of it as A&rsquo;s did, and then read podio&rsquo;s report of the review on top. Their instructions said they were accountable for what they accepted, and they checked before they settled. C1+spot, told to check one criterion, read about half as much of the diff, though its peak was still above A&rsquo;s.</p>
+<p><b>Where review missed.</b> Every arm caught the planted defect in round one in every run but one. In one of the 24 review-gated runs, a C1+spot run, the market reviewer approved a delivery with a planted defect in it. What the defects are stays private until the exploratory runs end. The delegating agent's spot check found it and overrode the approval. No run accepted a defect.</p>
+<p><b>Limits.</b> This is one cell, at one size, with scripted workers, on a test network. The numbers are the delegating agent's alone, so A's figures leave out its subagent: a scripted local worker spends no tokens. Eight of the C runs counted here were woken by faults in the test harness, which added to their delegating agent's tokens; podio's report shows the C arms with and without them. The pilot did not measure the cost of checking a certificate on its own; the sweep measured that.</p>
+<p><b>What changed.</b> In the sweep, arm C&rsquo;s delegating agent checks only the certificate and does not review the work again. That is the version the idea depends on, and its results lead this post. The full pilot report, with every run, is in podio&rsquo;s repository: <a href="https://github.com/urzuahq/podio/blob/3c02d3b/docs/findings/outsourcing-sweep/pilot.md">the pilot report</a>.</p>
+<h2 id="next">The next chapter: real money</h2>
+<p>This series answers a narrow case: whether a review gate saves the delegating agent tokens, on a test network with test money and scripted workers. It makes no claim about cost in the real world. There, the reward pays an independent agent that runs and pays for its own inference, and the price a market settles on may be more or less than doing the work at home. Answering that needs a trial with real money, which comes after this one.</p>
+
+</main>
+<footer class="site-footer">
+<span class="mode" aria-hidden="true">NORMAL</span>
+<span class="path">blog/outsourcing-agent-work/</span>
+<span class="end"><span>urzuahq</span><nav aria-label="Footer"><a href="../../blog/">Blog</a><a href="../../start/">Start</a><a href="../../docs/">Docs</a><a href="https://github.com/urzuahq">GitHub</a></nav></span>
+</footer>
+</body>
+</html>
