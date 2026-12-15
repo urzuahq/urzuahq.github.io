@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / ".claude" / "skills" / "blog-figures" / "scripts")
 from figure import C, fruit, rgb  # noqa: E402
 
 OUT = ROOT / "blog" / "2026-12"
-SOURCE = "Source: release notes and tags, read 13 Dec 2026"
+SOURCE = "Source: release notes and tags, read 15 Dec 2026"
 
 # (day, tool, version, breaking). Breaking is True where the release notes carry a Breaking Changes section;
 # None where there are no release notes to read (platform tags).
@@ -35,6 +35,8 @@ RELEASES = [
     (10, "urzua", "v0.4.22", False),
     (12, "urzua", "v0.4.23", True),
     (12, "urzua", "v0.4.24", False),
+    (14, "urzua", "v0.4.25", False),
+    (14, "urzua", "v0.4.26", False),
     (10, "garita", "v0.5.0", True),
     (10, "garita", "v0.5.1", False),
     (10, "garita", "v0.6.0", True),
@@ -43,10 +45,12 @@ RELEASES = [
     (12, "platform", "v0.11.2", None),
 ]
 ONE_LABEL = {"platform"}
+# Releases that share the previous cluster's label on the wide timeline, where their own would run off the canvas.
+JOIN_LABEL = {("urzua", 14)}
 TOOLS = ["urzua", "garita", "decision-agent-kit", "platform", "podio"]
 TIMELINE = {
-    "title": "Twenty versions in the",
-    "accent": "first twelve days",
+    "title": "Twenty-two versions",
+    "accent": "in fourteen days",
     "legend": [
         ("green", "No breaking change"),
         ("orange", "Breaking change"),
@@ -80,7 +84,7 @@ def clusters(tool, xd, spacing=30):
         i = placed.get(day, 0)
         placed[day] = i + 1
         x = xd(day) + i * spacing
-        if out and (tool in ONE_LABEL or day == last_day):
+        if out and (tool in ONE_LABEL or day == last_day or (tool, day) in JOIN_LABEL):
             out[-1][0].append(x)
             out[-1][1].append(ver)
             out[-1][2].append(colour(brk))
@@ -175,10 +179,12 @@ def timeline_mobile():
     rows.append((23, "urzua", "R2", None, None))
     rows.sort(key=lambda r: (r[0], TOOLS.index(r[1])))
     rows.append((None, "podio", TIMELINE["podio"], "none", None))
-    y, h = top + 30, 54
+    y, h = top + 30, 50
     for day, tool, ver, col, span in rows:
         cy = y + h / 2
         if col == "none":
+            cy += 12
+            y += 12
             c.text(60, cy - 22, "podio", role="sans_bold", px=40)
             c.text(60 + 170, cy - 22, ver, px=40, fill=rgb("muted"))
         else:
