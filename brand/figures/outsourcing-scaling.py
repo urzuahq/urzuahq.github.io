@@ -3,7 +3,7 @@ blog/outsourcing-rank-then-review/.
 
     python3 -I brand/figures/outsourcing-scaling.py        # redraws every image
 
-Every number is podio's, from the outsourcing sweep at 4ddba2e (confirmatory data unchanged since 377e10c):
+Every number is podio's, from the outsourcing sweep at 06239ec, final (data unchanged since 4ddba2e; confirmatory data since 377e10c):
 - analysis-final.json: family.*.per_N and pooled (H1a, H1b, H2), social_cost.per_N and pairs,
   medians of run_tokens over the primary runs (status sweep, groups P5 and P10, no exclusion).
 - run_tokens phase totals plus local_reviewer, averaged over the same primary runs (scale-split).
@@ -33,7 +33,7 @@ _figure.DEFAULT_PX.setdefault("square", dict(_figure.DEFAULT_PX["phone"], title=
 
 OUT = ROOT / "blog" / "outsourcing-agent-work"
 SHARE = ROOT / "brand" / "social" / "outsourcing-agent-work"
-SOURCE = "Testnet, market = our own Claude sessions · podio sweep 4ddba2e"
+SOURCE = "Testnet, market = our own Claude sessions · podio sweep 06239ec"
 
 # Medians per run. Whole run: primary runs per N (9 each). Review: over H1a's pairs (9 at N=5, 8 at N=10).
 TOKENS = {
@@ -66,7 +66,7 @@ REVIEW = {
     "short": "Your check + market review, over B's. 1 = same. Descriptive.",
 }
 
-# Exploratory, provisional: (panel size, evaluable runs, median market review, median C check).
+# Exploratory: (panel size, evaluable runs, median market review, median C check).
 PANEL = {
     "title": "Review panel size:",
     "accent": "tokens",
@@ -78,8 +78,8 @@ PANEL = {
         (7, 3, 1_433_448, 53_287),
         (10, 3, 2_176_539, 53_881),
     ],
-    "note": "PROVISIONAL. Log scale. Sizes come from different cells and tasks. Grey: under 10 runs. Must defects let through: 0 at every size.",
-    "short": "PROVISIONAL. Log scale; mixed cells and tasks; grey: n under 10. Must defects through: 0.",
+    "note": "EXPLORATORY. Log scale. Sizes come from different cells and tasks. Grey: under 10 runs. Must defects let through: 0 at every size.",
+    "short": "EXPLORATORY. Log scale; mixed cells and tasks; grey: n under 10. Must defects through: 0.",
 }
 
 # Paired median ratios with bootstrap 95% intervals (report section 2.2).
@@ -97,7 +97,7 @@ TESTS = {
     "short": "Medians of paired ratios, 95% intervals, n = pairs. Pooled: frozen tests. H1b in the post.",
 }
 
-# X5-adv, exploratory and provisional: (arm, accepted, evaluable).
+# X5-adv, exploratory: (arm, accepted, evaluable).
 ADVERSARIAL = {
     "title": "Adversarial task:",
     "accent": "accepted",
@@ -109,8 +109,8 @@ ADVERSARIAL = {
         ("C-council · panel of three", 9, 10),
         ("D · one-shot verdict", 26, 40),
     ],
-    "note": "PROVISIONAL. Cell X5-adv, task M2. Acceptance is not quality. Must defects through: 0 in every arm. Grey: n under 10.",
-    "short": "PROVISIONAL. Cell X5-adv, task M2. Acceptance is not quality. Must defects through: 0.",
+    "note": "EXPLORATORY. Cell X5-adv, task M2. Acceptance is not quality. Must defects through: 0 in every arm. Grey: n under 10.",
+    "short": "EXPLORATORY. Cell X5-adv, task M2. Acceptance is not quality. Must defects through: 0.",
 }
 
 # X6-k (exploratory): medians by k over 10 runs per point, task M1: (median rounds, median requester total).
@@ -128,8 +128,8 @@ ROUNDS = {
     # (rounds, requester total, ended accepted). Runs refused for an unfunded runner, and the one
     # k = 10 run that hit the round cap, are left out, as podio leaves them out of every rate.
     "c": [(3, 39_238, False), (3, 38_674, False), (3, 38_963, False), (4, 39_891, False), (5, 38_518, False), (5, 61_565, True), (5, 61_236, True), (7, 61_514, True), (7, 61_542, True), (7, 61_383, False), (10, 39_774, False), (10, 61_762, False)],
-    "note": "PROVISIONAL. Lines join medians of 10 X6-k runs. C dots: one run each, from other cells; filled = accepted. Task M1.",
-    "short": "PROVISIONAL. C: one run per dot; filled = accepted.",
+    "note": "EXPLORATORY. Lines join medians of 10 X6-k runs. C dots: one run each, from other cells; filled = accepted. Task M1.",
+    "short": "EXPLORATORY. C: one run per dot; filled = accepted.",
 }
 
 
@@ -487,8 +487,8 @@ MODELS = {
     "title": "Reviewer model:",
     "accent": "outcomes",
     "rows": [("Sonnet", 141, 7, 26, 174), ("Haiku", 5, 2, 1, 8), ("Opus", 0, 6, 0, 6)],
-    "note": "PROVISIONAL. Market runs, mixed cells and tasks. Review invalid: the market refused the review, so no verdict was recorded (Haiku, Opus: a format error); it counts as not accepted. Acceptance is not quality. Must defects through: 0. Grey: n under 10.",
-    "short": "PROVISIONAL. Review invalid: the market refused the review, no verdict. Acceptance is not quality.",
+    "note": "EXPLORATORY. Market runs, mixed cells and tasks. Review invalid: the market refused the review, so no verdict was recorded (Haiku, Opus: a format error); it counts as not accepted. Acceptance is not quality. Must defects through: 0. Grey: n under 10.",
+    "short": "EXPLORATORY. Review invalid: the market refused the review, no verdict. Acceptance is not quality.",
 }
 
 
