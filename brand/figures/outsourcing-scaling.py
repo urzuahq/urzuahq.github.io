@@ -3,11 +3,11 @@ blog/outsourcing-rank-then-review/.
 
     python3 -I brand/figures/outsourcing-scaling.py        # redraws every image
 
-Every number is podio's, from the outsourcing sweep at 377e10c:
+Every number is podio's, from the outsourcing sweep at 4ddba2e (confirmatory data unchanged since 377e10c):
 - analysis-final.json: family.*.per_N and pooled (H1a, H1b, H2), social_cost.per_N and pairs,
   medians of run_tokens over the primary runs (status sweep, groups P5 and P10, no exclusion).
 - run_tokens phase totals plus local_reviewer, averaged over the same primary runs (scale-split).
-- analysis-explore.json (cutoff 2026-12-14T12:15:40Z): strata.panel_size, strata.reviewer_model, cells.X5-adv,
+- analysis-explore.json (final cutoff 2026-12-15T02:18:23Z): strata.panel_size, strata.reviewer_model, cells.X5-adv,
   and the X6-k and chain rows of runs-explore.jsonl.
 - Cell F: report section 2.9.
 Each chart is drawn tall, phone and as a 1200x675 share image.
@@ -33,7 +33,7 @@ _figure.DEFAULT_PX.setdefault("square", dict(_figure.DEFAULT_PX["phone"], title=
 
 OUT = ROOT / "blog" / "outsourcing-agent-work"
 SHARE = ROOT / "brand" / "social" / "outsourcing-agent-work"
-SOURCE = "Testnet, market = our own Claude sessions · podio sweep 377e10c"
+SOURCE = "Testnet, market = our own Claude sessions · podio sweep 4ddba2e"
 
 # Medians per run. Whole run: primary runs per N (9 each). Review: over H1a's pairs (9 at N=5, 8 at N=10).
 TOKENS = {
@@ -71,12 +71,12 @@ PANEL = {
     "title": "Review panel size:",
     "accent": "tokens",
     "rows": [
-        (1, 117, 222_392, 30_515),
-        (2, 7, 414_940, 43_184),
+        (1, 133, 227_897, 30_554),
+        (2, 12, 414_741, 47_759),
         (3, 33, 631_489, 30_959),
-        (5, 2, 1_049_064, 53_106),
-        (7, 2, 1_460_778, 53_363),
-        (10, 2, 2_311_983, 53_884),
+        (5, 4, 1_045_888, 52_963),
+        (7, 3, 1_433_448, 53_287),
+        (10, 3, 2_176_539, 53_881),
     ],
     "note": "PROVISIONAL. Log scale. Sizes come from different cells and tasks. Grey: under 10 runs. Must defects let through: 0 at every size.",
     "short": "PROVISIONAL. Log scale; mixed cells and tasks; grey: n under 10. Must defects through: 0.",
@@ -105,8 +105,8 @@ ADVERSARIAL = {
         ("A · subagent, you review", 41, 41),
         ("A' · plus reviewer subagent", 27, 41),
         ("B · bounty, you judge all", 39, 40),
-        ("C · market, you check", 6, 6),
-        ("C-council · panel of three", 8, 9),
+        ("C · market, you check", 8, 8),
+        ("C-council · panel of three", 9, 10),
         ("D · one-shot verdict", 26, 40),
     ],
     "note": "PROVISIONAL. Cell X5-adv, task M2. Acceptance is not quality. Must defects through: 0 in every arm. Grey: n under 10.",
@@ -125,8 +125,9 @@ ROUNDS = {
         ("B", "orange", [(1, 268_222), (3, 454_495), (4, 663_116), (5, 765_581), (6, 951_035), (8, 1_207_020), (10.5, 1_338_831)]),
     ],
     # C runs from the chain cells (X2-chain, X2-chain-postfix, X2-fresh-chain), one run per point:
-    # (rounds, requester total, ended accepted). Runs refused for an unfunded runner are left out.
-    "c": [(3, 39_238, False), (3, 38_674, False), (3, 38_963, False), (4, 39_891, False), (5, 38_518, False), (5, 61_565, True), (7, 61_514, True), (7, 61_542, True), (10, 39_444, False), (10, 39_774, False)],
+    # (rounds, requester total, ended accepted). Runs refused for an unfunded runner, and the one
+    # k = 10 run that hit the round cap, are left out, as podio leaves them out of every rate.
+    "c": [(3, 39_238, False), (3, 38_674, False), (3, 38_963, False), (4, 39_891, False), (5, 38_518, False), (5, 61_565, True), (5, 61_236, True), (7, 61_514, True), (7, 61_542, True), (7, 61_383, False), (10, 39_774, False), (10, 61_762, False)],
     "note": "PROVISIONAL. Lines join medians of 10 X6-k runs. C dots: one run each, from other cells; filled = accepted. Task M1.",
     "short": "PROVISIONAL. C: one run per dot; filled = accepted.",
 }
@@ -485,7 +486,7 @@ SPLIT = {
 MODELS = {
     "title": "Reviewer model:",
     "accent": "outcomes",
-    "rows": [("Sonnet", 120, 7, 24, 151), ("Haiku", 4, 1, 1, 6), ("Opus", 0, 6, 0, 6)],
+    "rows": [("Sonnet", 141, 7, 26, 174), ("Haiku", 5, 2, 1, 8), ("Opus", 0, 6, 0, 6)],
     "note": "PROVISIONAL. Market runs, mixed cells and tasks. Review invalid: the market refused the review, so no verdict was recorded (Haiku, Opus: a format error); it counts as not accepted. Acceptance is not quality. Must defects through: 0. Grey: n under 10.",
     "short": "PROVISIONAL. Review invalid: the market refused the review, no verdict. Acceptance is not quality.",
 }

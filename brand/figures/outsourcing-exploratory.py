@@ -2,8 +2,8 @@
 
     python3 -I brand/figures/outsourcing-exploratory.py        # redraws every image
 
-Both charts are podio outsourcing-sweep report.md at 961a86b, section 3.2 (cells X5-adv and X6-k).
-Exploratory and provisional: data cutoff 2026-12-14T00:26:27Z, 25 runs in flight.
+Both charts are podio outsourcing-sweep report.md at 4ddba2e, section 3.2 (cells X5-adv and X6-k).
+Exploratory and provisional: final data cutoff 2026-12-15T02:18:23Z, no runs in flight.
 """
 
 import sys
@@ -25,12 +25,12 @@ ADV = {
         ("A", 41, 100.0, "orange"),
         ("A'", 41, 65.9, "orange"),
         ("B", 40, 97.5, "orange"),
-        ("C", 6, 100.0, "green"),
-        ("C-council", 9, 88.9, "green"),
+        ("C", 8, 100.0, "green"),
+        ("C-council", 10, 90.0, "green"),
         ("D", 40, 65.0, "blue"),
     ],
     "note": "Provisional, no test. Cell X5-adv.",
-    "source": "Source: podio report 961a86b, section 3.2, 14 Dec 2026",
+    "source": "Source: podio report 4ddba2e, section 3.2, 15 Dec 2026",
 }
 
 MANY = {
@@ -43,7 +43,7 @@ MANY = {
         ("B", 69, 72.5, "orange"),
     ],
     "note": "Provisional, no test. Cell X6-k. B: 4 false rejects, median verification 446K vs 312K and 380K.",
-    "source": "Source: podio report 961a86b, section 3.2, 14 Dec 2026",
+    "source": "Source: podio report 4ddba2e, section 3.2, 15 Dec 2026",
 }
 
 
