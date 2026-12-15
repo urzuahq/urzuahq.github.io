@@ -34,7 +34,7 @@
 <div class="kicker">urzuahq · podio · outsourcing agent work</div>
 <h1>Quality held: no more defects got through, and what it cost</h1>
 <p class="lead">podio tested whether an agent can accept bought work by checking a certificate, a record that a qualified reviewer approved the work, instead of reviewing it. The <a href="../outsourcing-agent-work/">main result</a> is about cost. This post is about the other side: did quality hold, and what did the gating cost in runs that did not finish? On a testnet, with our own Claude sessions as the market, no more serious defects got through. That is a narrow result.</p>
-<p class="byline">From podio&rsquo;s <a href="https://github.com/urzuahq/podio/blob/961a86b/docs/findings/outsourcing-sweep/report.md">findings report</a> (sections 2.3 to 2.6, 3.5 and 4.2 to 4.3), read 14 December 2026. The tests were <a href="../outsourcing-hypotheses/">stated in advance</a>.</p>
+<p class="byline">From podio&rsquo;s <a href="https://github.com/urzuahq/podio/blob/06239ec/docs/findings/outsourcing-sweep/report.md">findings report</a> (sections 2.3 to 2.6, 3.5 and 4.2 to 4.3), read 15 December 2026. The tests were <a href="../outsourcing-hypotheses/">stated in advance</a>.</p>
 
 <div class="tldr">
   <b>TL;DR</b>
@@ -59,7 +59,7 @@
 
 <h2 id="h3">One judge instead of a review loop</h2>
 <p>Arm D is a one-shot evaluator verdict on a bounty, with no fix rounds. Before any run, we stated what to expect: the difference in must-clean rate, C minus D, should be 0.000. Must-clean is oracle-scored; a run that was not accepted counts as 0. Across 18 pairs of repeats at five or more submissions, C was must-clean in 16 and D in 17. The mean paired difference was &minus;0.056, with a bootstrap 95% interval of &minus;0.278 to 0.111. The interval holds the expected 0.000. It is an estimate, not a test.</p>
-<p>The rubric-total difference has no number. No frozen instrument scored the good patch, so (ruling 5 in the report) we report the formula and not a figure. A later 0/1/2 rubric supplement gave a difference of &minus;1.28 (&minus;6.11 to 3.39). It is exploratory and provisional: descriptive, post-freeze, with no test and no correction.</p>
+<p>The rubric-total difference has no number. No frozen instrument scored the good patch, so (ruling 5 in the report) we report the formula and not a figure. A later 0/1/2 rubric supplement gave a difference of &minus;1.28 (&minus;6.11 to 3.39). It is exploratory: descriptive, post-freeze, with no test and no correction.</p>
 
 <h2 id="h4">Councils</h2>
 <p>A council is three reviewers with a quorum of two. A miss is a run where a certified approval let a must defect through. Councils had 0 misses in 10 runs (Clopper-Pearson 95% interval 0.000 to 0.308). A single reviewer in cells P1 and P10 had 0 in 18 (0.000 to 0.185). With zero misses on both sides, this cannot show whether a council helps. The pre-registration said as much.</p>
@@ -78,7 +78,7 @@
 <li>Zero misses in this sweep is not evidence that review never misses. Before the sweep, the pilot had 1 miss in 24 market-reviewed runs (<a href="https://github.com/urzuahq/podio/blob/f33d3cbee44232d03db7f48916827346c9ab760c/docs/findings/outsourcing-sweep/preregistration.md">pre-registration</a>, H4).</li>
 <li>This is a token-cost result on test money. It says nothing about real prices; that needs a later trial with real money.</li>
 </ul>
-<p>Full tables are in the <a href="https://github.com/urzuahq/podio/blob/961a86b/docs/findings/outsourcing-sweep/report.md">report</a>.</p>
+<p>Full tables are in the <a href="https://github.com/urzuahq/podio/blob/06239ec/docs/findings/outsourcing-sweep/report.md">report</a>.</p>
 </main>
 <footer class="site-footer">
 <span class="mode" aria-hidden="true">NORMAL</span>

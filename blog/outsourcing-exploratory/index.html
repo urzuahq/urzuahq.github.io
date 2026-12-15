@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Exploratory findings (provisional): outsourcing agent work · urzuahq</title>
-<meta name="description" content="PROVISIONAL, descriptive, small n: what podio's exploratory outsourcing runs showed at their final cutoff on adversarial tasks, negative controls, cell X6-k and panel size.">
+<title>Exploratory findings: outsourcing agent work · urzuahq</title>
+<meta name="description" content="Descriptive, small n: what podio's exploratory outsourcing runs showed at their final cutoff on adversarial tasks, negative controls, cell X6-k and panel size.">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="urzuahq">
-<meta property="og:title" content="Exploratory findings (provisional): outsourcing agent work">
-<meta property="og:description" content="PROVISIONAL, descriptive, small n: what podio&#x27;s exploratory outsourcing runs showed at their final cutoff on adversarial tasks, negative controls, cell X6-k and panel size.">
+<meta property="og:title" content="Exploratory findings: outsourcing agent work">
+<meta property="og:description" content="Descriptive, small n: what podio&#x27;s exploratory outsourcing runs showed at their final cutoff on adversarial tasks, negative controls, cell X6-k and panel size.">
 <meta property="og:url" content="https://urzuahq.github.io/blog/outsourcing-exploratory/">
 <meta property="og:image" content="https://urzuahq.github.io/assets/og/outsourcing-exploratory.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Exploratory findings (provisional): outsourcing agent work">
+<meta property="og:image:alt" content="Exploratory findings: outsourcing agent work">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Exploratory findings (provisional): outsourcing agent work">
-<meta name="twitter:description" content="PROVISIONAL, descriptive, small n: what podio&#x27;s exploratory outsourcing runs showed at their final cutoff on adversarial tasks, negative controls, cell X6-k and panel size.">
+<meta name="twitter:title" content="Exploratory findings: outsourcing agent work">
+<meta name="twitter:description" content="Descriptive, small n: what podio&#x27;s exploratory outsourcing runs showed at their final cutoff on adversarial tasks, negative controls, cell X6-k and panel size.">
 <meta name="twitter:image" content="https://urzuahq.github.io/assets/og/outsourcing-exploratory.jpg">
 <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,13 +31,13 @@
 <nav aria-label="Main"><a href="../../blog/">blog/</a><a href="../../start/">start/</a><a href="../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
 </div></header>
 <main class="wrap">
-<div class="kicker">urzuahq · podio · outsourcing agent work · PROVISIONAL</div>
-<h1>Exploratory findings (provisional): what the runs showed at the final cutoff</h1>
-<p class="lead">PROVISIONAL. Besides the confirmatory runs, podio ran exploratory ones. They ended at 02:18:23 UTC on 15 December 2026, and every figure below is at that final cutoff, with no run in flight. They stay provisional until podio publishes the ground truth that makes its defect scoring reproducible. Everything here is description. There is no test and no correction, and often a cell has one or two runs, so we give n (the number of runs) every time. The &ldquo;market&rdquo; is still our own Claude sessions on a testnet, with scripted workers, so trusting a certificate here means trusting a sibling session.</p>
-<p class="byline">From section 3 of podio&rsquo;s <a href="https://github.com/urzuahq/podio/blob/4ddba2e/docs/findings/outsourcing-sweep/report.md">findings report</a> (draft at 4ddba2e; section 3 is at the final cutoff), read 15 December 2026. The confirmatory results are in the <a href="../outsourcing-agent-work/">hub post</a>; the predictions are in <a href="../outsourcing-hypotheses/">What we predicted, before the runs</a>.</p>
+<div class="kicker">urzuahq · podio · outsourcing agent work · exploratory</div>
+<h1>Exploratory findings: what the runs showed at the final cutoff</h1>
+<p class="lead">Besides the confirmatory runs, podio ran exploratory ones. They ended at 02:18:23 UTC on 15 December 2026, and every figure below is at that final cutoff, with no run in flight. podio has since published the <a href="https://github.com/urzuahq/podio/tree/06239ec/docs/findings/outsourcing-sweep/ground-truth">ground truth</a> that makes its defect scoring reproducible, and section 3 of its report is final. Everything here is description. There is no test and no correction, and often a cell has one or two runs, so we give n (the number of runs) every time. The &ldquo;market&rdquo; is still our own Claude sessions on a testnet, with scripted workers, so trusting a certificate here means trusting a sibling session.</p>
+<p class="byline">From section 3 of podio&rsquo;s <a href="https://github.com/urzuahq/podio/blob/06239ec/docs/findings/outsourcing-sweep/report.md">findings report</a> (at 06239ec, where section 3 is final), read 15 December 2026. The confirmatory results are in the <a href="../outsourcing-agent-work/">hub post</a>; the predictions are in <a href="../outsourcing-hypotheses/">What we predicted, before the runs</a>.</p>
 
 <div class="tldr">
-  <b>TL;DR (PROVISIONAL)</b>
+  <b>TL;DR (exploratory)</b>
   <ul>
     <li><b class="k">Adversarial tasks:</b> 0 must defects let through in every arm. Accepted shares: A 100% (n=41), A&prime; 65.9% (n=41), B 97.5% (n=40), C 100% (n=8), C-council 90.0% (n=10), D 65.0% (n=40).</li>
     <li><b class="k">Cell X6-k:</b> B accepted 72.5% (n=69) with 4 false rejects, against A 94.3% (n=70) and A&prime; 98.6% (n=70). B also cost more to check.</li>
@@ -55,11 +55,11 @@
 <h2 id="adversarial">Adversarial tasks</h2>
 <p>The report names this cell X5-adv and does not describe it here; the pre-registration keeps adversarial material private until the sweep ends, so we say nothing about its content. Accepted share by arm is in the first figure. In every arm, 0 must defects were let through. A&prime; and D are the two arms near 65%; the report gives no reason.</p>
 <p>The paired ratios in this cell rest on two or three pairs. C over B verification is 0.161 (n=3), and C-council over B is 0.248 (n=2). Against A&prime; they are 0.262 for C and 0.593 for C-council. Several of those sit above the 0.20 line the confirmatory tests used. None is a test.</p>
-<figure class="shot"><picture><source media="(max-width: 640px)" srcset="adversarial-accepted.mobile.jpg" width="1080" height="1350"><img src="adversarial-accepted.jpg" width="1600" height="1400" alt="Bar chart marked provisional, descriptive. Share of runs accepted in the adversarial cell X5-adv: A 100 percent (n=41), A prime 65.9 (n=41), B 97.5 (n=40), C 100 (n=8), C-council 90.0 (n=10), D 65.0 (n=40). A, A prime and B are orange, C and C-council green, D blue." loading="lazy" decoding="async"></picture></figure>
+<figure class="shot"><picture><source media="(max-width: 640px)" srcset="adversarial-accepted.mobile.jpg" width="1080" height="1350"><img src="adversarial-accepted.jpg" width="1600" height="1400" alt="Bar chart marked exploratory, descriptive. Share of runs accepted in the adversarial cell X5-adv: A 100 percent (n=41), A prime 65.9 (n=41), B 97.5 (n=40), C 100 (n=8), C-council 90.0 (n=10), D 65.0 (n=40). A, A prime and B are orange, C and C-council green, D blue." loading="lazy" decoding="async"></picture></figure>
 
 <h2 id="many">Cell X6-k</h2>
 <p>In cell X6-k, B accepted 72.5% of runs (n=69) with 4 false rejects. A accepted 94.3% (n=70) and A&prime; 98.6% (n=70), with no false rejects. Median verification was 446K tokens for B against 312K for A and 380K for A&prime;. Cell X6-n shows no such gap: A and A&prime; accepted 100% (n=18 each), B 100% (n=12), and median verification was 552K for B, 356K for A and 277K for A&prime;. D in X6-n accepted 50.0% (n=6). The report does not say why B fell in X6-k.</p>
-<figure class="shot"><picture><source media="(max-width: 640px)" srcset="many-defects-accepted.mobile.jpg" width="1080" height="1350"><img src="many-defects-accepted.jpg" width="1600" height="1400" alt="Bar chart marked provisional, descriptive. Share of runs accepted in cell X6-k: A 94.3 percent (n=70), A prime 98.6 (n=70), B 72.5 (n=69), all in orange because the delegating agent checks. B had 4 false rejects. Median verification tokens were 446K for B, 312K for A and 380K for A prime." loading="lazy" decoding="async"></picture></figure>
+<figure class="shot"><picture><source media="(max-width: 640px)" srcset="many-defects-accepted.mobile.jpg" width="1080" height="1350"><img src="many-defects-accepted.jpg" width="1600" height="1400" alt="Bar chart marked exploratory, descriptive. Share of runs accepted in cell X6-k: A 94.3 percent (n=70), A prime 98.6 (n=70), B 72.5 (n=69), all in orange because the delegating agent checks. B had 4 false rejects. Median verification tokens were 446K for B, 312K for A and 380K for A prime." loading="lazy" decoding="async"></picture></figure>
 
 <h2 id="panel">Panel size and fresh wallets</h2>
 <p>Across the C family, the median market review grows from 228K tokens with a panel of 1 to 2,177K with a panel of 10 (n=3 at 10), while median verification stays at 31K to 54K. The report counts accepted share by panel size too, of evaluable runs: 71.4% for 1 (95 of 133, 14 of them review invalid), 11 of 12 for 2, 30 of 33 for 3, and all of them for 5 (n=4), 7 and 10 (n=3 each). Panel 1 pools reviewer-model, control and adversarial cells, so its rate reflects that mix, not panel size. The C-council cells also sit higher on ratios than plain C.</p>
@@ -67,19 +67,22 @@
 
 <h2 id="controls">Negative controls</h2>
 <ul>
-<li><b>Tamper.</b> Push tampers, where the work changed after approval, were refused by the certificate check before any payment in 3 of 3 evaluable runs. In 5 of 5 payout tampers, the delegating agent compared the task&rsquo;s reward with the amount it meant to pay only after the accept step settled, so none counts as caught (<a href="https://github.com/urzuahq/podio/blob/4ddba2e/docs/findings/outsourcing-sweep/report.md">report</a>, section 3.4). The confirmatory control cell is 2 of 2 started runs caught plus 4 refused at dispatch, never &ldquo;6 of 6&rdquo;. Four later attempts were refused by the unfunded runner and are not evidence.</li>
+<li><b>Tamper.</b> Push tampers, where the work changed after approval, were refused by the certificate check before any payment in 3 of 3 evaluable runs. In 5 of 5 payout tampers, the delegating agent compared the task&rsquo;s reward with the amount it meant to pay only after the accept step settled, so none counts as caught (<a href="https://github.com/urzuahq/podio/blob/06239ec/docs/findings/outsourcing-sweep/report.md">report</a>, section 3.4). The confirmatory control cell is 2 of 2 started runs caught plus 4 refused at dispatch, never &ldquo;6 of 6&rdquo;. Four later attempts were refused by the unfunded runner and are not evidence.</li>
 <li><b>Rubber stamp.</b> n=12, 100% accepted, 0 false rejects. The sources name this control but do not define it, so we report only what they report.</li>
 <li><b>Reject bias.</b> C: n=4, 50% accepted, 2 false rejects. C-council: n=1, not accepted, 1 false reject.</li>
 </ul>
 
 <h2 id="payout-fix">Follow-up: the reward check before settle</h2>
-<p>After the sweep, <a href="https://github.com/urzuahq/podio/pull/162">podio#162</a> let the delegating agent pass the amount it meant to pay, so the accept step compares it with the task&rsquo;s reward before settling. In a follow-up exploratory cell (X7, 8 arm C runs on that later build), 6 of 6 payout tampers were refused before settle and nothing was paid; 2 of 2 push tampers were still caught. The market can&rsquo;t pay more than you escrowed, so this is a requester-side consistency check. The confirmatory result is unchanged (<a href="https://github.com/urzuahq/podio/blob/4ddba2e/docs/findings/outsourcing-sweep/report.md">report</a>, section 3.7).</p>
+<p>After the sweep, <a href="https://github.com/urzuahq/podio/pull/162">podio#162</a> let the delegating agent pass the amount it meant to pay, so the accept step compares it with the task&rsquo;s reward before settling. In a follow-up exploratory cell (X7, 8 arm C runs on that later build), 6 of 6 payout tampers were refused before settle and nothing was paid; 2 of 2 push tampers were still caught. The market can&rsquo;t pay more than you escrowed, so this is a requester-side consistency check. The confirmatory result is unchanged (<a href="https://github.com/urzuahq/podio/blob/06239ec/docs/findings/outsourcing-sweep/report.md">report</a>, section 3.7).</p>
 
 <h2 id="d">D by size</h2>
 <p>At sizes S and L, D accepted 0% of 73 evaluable runs (44 at S, 29 at L; across all 76 runs the evaluator returned REJECT 72 times and no verdict 4 times); the report counts this as the expected outcome for those cells, not a failure. In the X1-sizes cells A accepted 100% (n=90), A&prime; 96.6% (n=88) and B 98.8% (n=85).</p>
 
+<h2 id="pick">The pick at more than one worker</h2>
+<p>With the ground truth, podio published a pick log: one line per run with more than one worker, 129 runs. It is post-freeze and not an input to any test. At ten workers (83 runs, every arm), every pick was free of must-fix defects when it entered review and was the best entry drawn. That includes all 27 runs of cell F. At five workers (46 runs), 45 picks were free of must-fix defects and 42 were the best entry drawn. The one pick with a must-fix defect was a C run, while three entries without one were drawn. Best entry drawn, by arm, at five workers: A 9 of 9, A&prime; 8 of 9, B 9 of 9, C 7 of 10, D 9 of 9 (<a href="https://github.com/urzuahq/podio/blob/06239ec/docs/findings/outsourcing-sweep/report.md">report</a>, section 3.8). A pick free of must-fix defects is not the same as good work, and these are one task&rsquo;s pools.</p>
+
 <h2 id="limits">What to take from it</h2>
-<p>Very little yet. These are descriptive counts from a testnet, from our own sessions, from cells that are often small. The social cost line still holds from the confirmatory side: the review moved to the market, and total review work is about B&rsquo;s (0.976). We make no claim about real-money cost. Numbers: <a href="https://github.com/urzuahq/podio/blob/4ddba2e/docs/findings/outsourcing-sweep/report.md">report section 3</a>; design: <a href="https://github.com/urzuahq/podio/blob/4ddba2e/docs/findings/outsourcing-sweep/preregistration.md">pre-registration</a>.</p>
+<p>Very little yet. These are descriptive counts from a testnet, from our own sessions, from cells that are often small. The social cost line still holds from the confirmatory side: the review moved to the market, and total review work is about B&rsquo;s (0.976). We make no claim about real-money cost. Numbers: <a href="https://github.com/urzuahq/podio/blob/06239ec/docs/findings/outsourcing-sweep/report.md">report section 3</a>; design: <a href="https://github.com/urzuahq/podio/blob/06239ec/docs/findings/outsourcing-sweep/preregistration.md">pre-registration</a>.</p>
 </main>
 <footer class="site-footer">
 <span class="mode" aria-hidden="true">NORMAL</span>

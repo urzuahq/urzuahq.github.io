@@ -2,8 +2,8 @@
 
     python3 -I brand/figures/outsourcing-exploratory.py        # redraws every image
 
-Both charts are podio outsourcing-sweep report.md at 4ddba2e, section 3.2 (cells X5-adv and X6-k).
-Exploratory and provisional: final data cutoff 2026-12-15T02:18:23Z, no runs in flight.
+Both charts are podio outsourcing-sweep report.md at 06239ec (final), section 3.2 (cells X5-adv and X6-k).
+Exploratory: final data cutoff 2026-12-15T02:18:23Z, no runs in flight.
 """
 
 import sys
@@ -19,7 +19,7 @@ OUT = ROOT / "blog" / "outsourcing-exploratory"
 # Colour by meaning: orange is checked by the delegating agent, green by a market reviewer, blue is a one-shot verdict.
 ADV = {
     "file": "adversarial-accepted",
-    "title": "PROVISIONAL:",
+    "title": "EXPLORATORY:",
     "accent": "A' and D accepted 65%",
     "rows": [
         ("A", 41, 100.0, "orange"),
@@ -29,21 +29,21 @@ ADV = {
         ("C-council", 10, 90.0, "green"),
         ("D", 40, 65.0, "blue"),
     ],
-    "note": "Provisional, no test. Cell X5-adv.",
-    "source": "Source: podio report 4ddba2e, section 3.2, 15 Dec 2026",
+    "note": "Exploratory, no test. Cell X5-adv.",
+    "source": "Source: podio report 06239ec, section 3.2, 15 Dec 2026",
 }
 
 MANY = {
     "file": "many-defects-accepted",
-    "title": "PROVISIONAL:",
+    "title": "EXPLORATORY:",
     "accent": "B accepted 72.5%",
     "rows": [
         ("A", 70, 94.3, "orange"),
         ("A'", 70, 98.6, "orange"),
         ("B", 69, 72.5, "orange"),
     ],
-    "note": "Provisional, no test. Cell X6-k. B: 4 false rejects, median verification 446K vs 312K and 380K.",
-    "source": "Source: podio report 4ddba2e, section 3.2, 15 Dec 2026",
+    "note": "Exploratory, no test. Cell X6-k. B: 4 false rejects, median verification 446K vs 312K and 380K.",
+    "source": "Source: podio report 06239ec, section 3.2, 15 Dec 2026",
 }
 
 
