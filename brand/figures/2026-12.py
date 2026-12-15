@@ -49,8 +49,8 @@ ONE_LABEL = {"platform"}
 JOIN_LABEL = {("urzua", 14)}
 TOOLS = ["urzua", "garita", "decision-agent-kit", "platform", "podio"]
 TIMELINE = {
-    "title": "Twenty-two versions in the",
-    "accent": "first fourteen days",
+    "title": "Twenty-two versions",
+    "accent": "in fourteen days",
     "legend": [
         ("green", "No breaking change"),
         ("orange", "Breaking change"),
@@ -179,10 +179,12 @@ def timeline_mobile():
     rows.append((23, "urzua", "R2", None, None))
     rows.sort(key=lambda r: (r[0], TOOLS.index(r[1])))
     rows.append((None, "podio", TIMELINE["podio"], "none", None))
-    y, h = top + 20, 46
+    y, h = top + 30, 50
     for day, tool, ver, col, span in rows:
         cy = y + h / 2
         if col == "none":
+            cy += 12
+            y += 12
             c.text(60, cy - 22, "podio", role="sans_bold", px=40)
             c.text(60 + 170, cy - 22, ver, px=40, fill=rgb("muted"))
         else:
@@ -192,7 +194,7 @@ def timeline_mobile():
             vw = c.d.textlength(ver, font=figure.font("mono", 33)) / 2
             c.text(1020 - vw, cy - 20, ver, role="mono", px=33, fill=rgb("ink") if col else rgb("muted"))
         y += h
-    ly = y + 6
+    ly = y + 20
     for i, (name, text) in enumerate(TIMELINE["legend"]):
         lx = 80 + (i % 2) * 480
         dot(c, lx, ly + 18, 13, name, ring=name is None)
