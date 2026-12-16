@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / ".claude" / "skills" / "blog-figures" / "scripts")
 from figure import C, fruit, rgb  # noqa: E402
 
 OUT = ROOT / "blog" / "2026-12"
-SOURCE = "Source: release notes and tags, read 15 Dec 2026"
+SOURCE = "Source: release notes and tags, read 16 Dec 2026"
 
 # (day, tool, version, breaking). Breaking is True where the release notes carry a Breaking Changes section;
 # None where there are no release notes to read (platform tags).
@@ -37,6 +37,8 @@ RELEASES = [
     (12, "urzua", "v0.4.24", False),
     (14, "urzua", "v0.4.25", False),
     (14, "urzua", "v0.4.26", False),
+    (15, "urzua", "v0.4.27", False),
+    (15, "urzua", "v0.4.28", False),
     (10, "garita", "v0.5.0", True),
     (10, "garita", "v0.5.1", False),
     (10, "garita", "v0.6.0", True),
@@ -46,11 +48,11 @@ RELEASES = [
 ]
 ONE_LABEL = {"platform"}
 # Releases that share the previous cluster's label on the wide timeline, where their own would run off the canvas.
-JOIN_LABEL = {("urzua", 14)}
+JOIN_LABEL = {("urzua", 14), ("urzua", 15)}
 TOOLS = ["urzua", "garita", "decision-agent-kit", "platform", "podio"]
 TIMELINE = {
-    "title": "Twenty-two versions",
-    "accent": "in fourteen days",
+    "title": "Twenty-four versions",
+    "accent": "in fifteen days",
     "legend": [
         ("green", "No breaking change"),
         ("orange", "Breaking change"),
@@ -75,16 +77,25 @@ def colour(brk):
     return "yellow" if brk is None else "orange" if brk else "green"
 
 
-def clusters(tool, xd, spacing=30):
+def clusters(tool, xd, spacing=26):
     """Releases of one tool whose dots would touch share one label: (xs, versions, colours)."""
     out = []
     placed = {}
+    per_day = {}
+    for r in RELEASES:
+        if r[1] == tool:
+            per_day[r[0]] = per_day.get(r[0], 0) + 1
     last_day = None
     for day, t, ver, brk in sorted((r for r in RELEASES if r[1] == tool), key=lambda r: r[0]):
         i = placed.get(day, 0)
         placed[day] = i + 1
-        x = xd(day) + i * spacing
-        if out and (tool in ONE_LABEL or day == last_day or (tool, day) in JOIN_LABEL):
+        # Same-day dots centre on their date; a dot that would touch the previous one moves right.
+        x = xd(day) + (i - (per_day[day] - 1) / 2) * spacing
+        joins = out and (tool in ONE_LABEL or day == last_day or (tool, day) in JOIN_LABEL)
+        gap = spacing if joins else spacing + 12
+        if out and x < out[-1][0][-1] + gap:
+            x = out[-1][0][-1] + gap
+        if joins:
             out[-1][0].append(x)
             out[-1][1].append(ver)
             out[-1][2].append(colour(brk))
@@ -179,7 +190,8 @@ def timeline_mobile():
     rows.append((23, "urzua", "R2", None, None))
     rows.sort(key=lambda r: (r[0], TOOLS.index(r[1])))
     rows.append((None, "podio", TIMELINE["podio"], "none", None))
-    y, h = top + 30, 50
+    # Rows tighten as releases are added so the legend and source stay on the phone canvas.
+    y, h = top + 30, (50 if len(rows) <= 14 else max(40, 50 - 4 * (len(rows) - 14)))
     for day, tool, ver, col, span in rows:
         cy = y + h / 2
         if col == "none":
