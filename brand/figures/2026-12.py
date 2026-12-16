@@ -77,18 +77,25 @@ def colour(brk):
     return "yellow" if brk is None else "orange" if brk else "green"
 
 
-def clusters(tool, xd, spacing=30):
+def clusters(tool, xd, spacing=26):
     """Releases of one tool whose dots would touch share one label: (xs, versions, colours)."""
     out = []
     placed = {}
+    per_day = {}
+    for r in RELEASES:
+        if r[1] == tool:
+            per_day[r[0]] = per_day.get(r[0], 0) + 1
     last_day = None
     for day, t, ver, brk in sorted((r for r in RELEASES if r[1] == tool), key=lambda r: r[0]):
         i = placed.get(day, 0)
         placed[day] = i + 1
-        x = xd(day) + i * spacing
-        if out and x < out[-1][0][-1] + spacing:
-            x = out[-1][0][-1] + spacing
-        if out and (tool in ONE_LABEL or day == last_day or (tool, day) in JOIN_LABEL):
+        # Same-day dots centre on their date; a dot that would touch the previous one moves right.
+        x = xd(day) + (i - (per_day[day] - 1) / 2) * spacing
+        joins = out and (tool in ONE_LABEL or day == last_day or (tool, day) in JOIN_LABEL)
+        gap = spacing if joins else spacing + 12
+        if out and x < out[-1][0][-1] + gap:
+            x = out[-1][0][-1] + gap
+        if joins:
             out[-1][0].append(x)
             out[-1][1].append(ver)
             out[-1][2].append(colour(brk))
