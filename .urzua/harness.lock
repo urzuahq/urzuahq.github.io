@@ -1,16 +1,16 @@
 {
   "schema": 1,
-  "bundle_version": "0.4.19",
+  "bundle_version": "0.4.28",
   "adapters": [
     "claude-code"
   ],
   "files": {
-    ".claude/commands/adr.md": "words-sha256:2040e6ae3730d7c11272c2893d0e757ce7a3100f4cef1944d647ef132663f4d3",
-    ".claude/commands/amend.md": "words-sha256:017bf8f6a84941fca4a0961040e92e441b3d24a7e05568155895762abde47f46",
-    ".claude/commands/done.md": "words-sha256:da22cecde2102493e2ca4475f10f92a528b2a79846350a0844cb77d55660430f",
-    ".claude/commands/milestone.md": "words-sha256:a8889165151cd83d3592586326e288ca312ca864f08a538d19eeb97d151cad40",
-    ".claude/commands/repin.md": "words-sha256:b2fcc3662beca9bc0620531d58666b9cfeec0c087601ce50d49d2c1d7f2fe3aa",
-    ".claude/commands/reverify.md": "words-sha256:664514d41da06f3b7664c309bb163822da6cd32ae09470c4d9391b185b9c2943"
+    ".claude/commands/adr.md": "words-sha256:ee4246d60ef86f49678e01cb805df3b7acbadf0d5bf4a2fa2b14d5c15d7fea96",
+    ".claude/commands/amend.md": "words-sha256:f31193f45cd38a5f6a65ca18a984164fcbc3634f5071a0d5ca3333ae52ad968a",
+    ".claude/commands/done.md": "words-sha256:3e22c16a0aa8e9f8bb44398432a39af04cb75f083d62a10d4492c78db88bcae0",
+    ".claude/commands/milestone.md": "words-sha256:97e6ff4e6d7341274bdd503667b9632560151f873d8773a5e5ba2a17d98f798f",
+    ".claude/commands/repin.md": "words-sha256:f6d126259ec34cc84bebb8686517440cd3faa2cf02c84549f5961243da98e442",
+    ".claude/commands/reverify.md": "words-sha256:cd55067f5365066060f9be215de1877cce91887aae6b67f9da2a62ba551bc4cc"
   },
   "entries": [
     {
@@ -25,7 +25,7 @@
       "event": "PostToolUse",
       "matcher": "Bash",
       "handler": "post-command",
-      "hash": "sha256:bc37fa74e839cf39a43e02ffb1cea2fc2c9fb30f2fcb7ce67e84ca692d5e8ce2"
+      "hash": "sha256:ba0b654c360666db091d507da79be53cfc86149b9625efbd0fd25c565162aa9d"
     },
     {
       "file": ".claude/settings.json",
@@ -39,19 +39,19 @@
       "event": "PreToolUse",
       "matcher": "Write|Edit|MultiEdit|NotebookEdit|mcp__.*",
       "handler": "edit",
-      "hash": "sha256:a173dc96853f0b05958d8cf60ca7c3ffd2b20230b2fd0c6a1260166a606b2b30"
+      "hash": "sha256:a0c1ce2c95443b360426d6ac083674fa2a86ce8591c9635fddc9a06cb9a42498"
     },
     {
       "file": ".claude/settings.json",
       "event": "SessionStart",
       "handler": "session-start",
-      "hash": "sha256:c5988a53ee06b79b0344a8181bd4afcc80a8f8577a64e02488da2b06dc6fdc30"
+      "hash": "sha256:84c20954388771432d98d5d7ea3d056b06df7719464070b4a53a5bf8c574237a"
     }
   ],
   "blocks": [
     {
       "file": "AGENTS.md",
-      "hash": "words-sha256:eb79424b687bc4c6e16b93648c2cab762c538ed7c2e168cf79489418aba91c7a"
+      "hash": "words-sha256:68470c47b49bd3bd86e3db8ccb2598461f30f70b3cd9c45fd3f435c43a24b8ef"
     }
   ]
 }
