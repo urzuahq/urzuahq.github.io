@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / ".claude" / "skills" / "blog-figures" / "scripts")
 from figure import C, fruit, rgb  # noqa: E402
 
 OUT = ROOT / "blog" / "2026-12"
-SOURCE = "Source: release notes and tags, read 16 Dec 2026"
+SOURCE = "Source: release notes and tags, read 21 Dec 2026"
 
 # (day, tool, version, breaking). Breaking is True where the release notes carry a Breaking Changes section;
 # None where there are no release notes to read (platform tags).
@@ -39,6 +39,11 @@ RELEASES = [
     (14, "urzua", "v0.4.26", False),
     (15, "urzua", "v0.4.27", False),
     (15, "urzua", "v0.4.28", False),
+    (16, "urzua", "v0.4.29", False),
+    (18, "urzua", "v0.4.30", False),
+    (16, "garita", "v0.6.2", False),
+    (16, "garita", "v0.6.3", False),
+    (16, "decision-agent-kit", "v0.2.0", False),
     (10, "garita", "v0.5.0", True),
     (10, "garita", "v0.5.1", False),
     (10, "garita", "v0.6.0", True),
@@ -48,11 +53,11 @@ RELEASES = [
 ]
 ONE_LABEL = {"platform"}
 # Releases that share the previous cluster's label on the wide timeline, where their own would run off the canvas.
-JOIN_LABEL = {("urzua", 14), ("urzua", 15)}
+JOIN_LABEL = {("urzua", 14), ("urzua", 15), ("urzua", 16), ("urzua", 18)}
 TOOLS = ["urzua", "garita", "decision-agent-kit", "platform", "podio"]
 TIMELINE = {
-    "title": "Twenty-four versions",
-    "accent": "in fifteen days",
+    "title": "Twenty-nine versions",
+    "accent": "in eighteen days",
     "legend": [
         ("green", "No breaking change"),
         ("orange", "Breaking change"),
@@ -172,7 +177,7 @@ def timeline_mobile():
     import figure
 
     c = C("phone")
-    top = c.title(TIMELINE["title"], accent=TIMELINE["accent"])
+    top = c.title(TIMELINE["title"], accent=TIMELINE["accent"], px=72)
     rows = []
     for tool in TOOLS[:-1]:
         by_day = {}
@@ -191,7 +196,7 @@ def timeline_mobile():
     rows.sort(key=lambda r: (r[0], TOOLS.index(r[1])))
     rows.append((None, "podio", TIMELINE["podio"], "none", None))
     # Rows tighten as releases are added so the legend and source stay on the phone canvas.
-    y, h = top + 30, (50 if len(rows) <= 14 else max(40, 50 - 4 * (len(rows) - 14)))
+    y, h = top + 20, (50 if len(rows) <= 14 else max(43, 50 - 4 * (len(rows) - 14)))
     for day, tool, ver, col, span in rows:
         cy = y + h / 2
         if col == "none":
