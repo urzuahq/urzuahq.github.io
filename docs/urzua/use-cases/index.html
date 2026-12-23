@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Use cases: a demo script · urzua v0.4.20 docs · urzuahq</title>
+<title>Use cases: a demo script · urzua v0.5.0 docs · urzuahq</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="urzuahq">
-<meta property="og:title" content="Use cases: a demo script · urzua v0.4.20 docs">
+<meta property="og:title" content="Use cases: a demo script · urzua v0.5.0 docs">
 <meta property="og:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Docs for the urzuahq tools">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Use cases: a demo script · urzua v0.4.20 docs">
+<meta name="twitter:title" content="Use cases: a demo script · urzua v0.5.0 docs">
 <meta name="twitter:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <link rel="icon" href="../../../assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,8 +28,8 @@
 </div></header>
 <main class="wrap docs">
 <div class="docs-search"><label for="docs-search-input">Search the docs</label><input id="docs-search-input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"></div>
-<div class="kicker">docs / urzua v0.4.20</div>
-<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.4.20/docs/reference">urzua's docs at v0.4.20</a>. Edit them there, not here.</p>
+<div class="kicker">docs / urzua v0.5.0</div>
+<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.5.0/docs/reference">urzua's docs at v0.5.0</a>. Edit them there, not here.</p>
 <h1 id="use-cases-a-demo-script">Use cases: a demo script</h1>
 <p>This page is a script for showing urzua to someone, on screen, talking to a coding agent in a repository that
 uses it. It is a numbered list of scenes. Each one starts from a problem people actually have with decision
@@ -515,8 +515,7 @@ failure.</p>
 <code>hook-wired</code> (with a <code>fix</code>: <code>urzua hooks install</code>), <code>harness-installed</code>, <code>harness-registration</code>, and the authority
 declarations. <code>hooks install</code> reports <code>items</code> with a <code>state</code> per hook (<code>would-create</code> in the dry run). A hook that
 finds blocking findings stops the commit and prints each one's rule, file and message; if urzua is not installed it
-says the records were NOT checked and lets the commit through, because CI is the guarantee (<code>hooks.on_not_run:
-block</code> stops it instead). <code>harness status</code> reports a modified block or a removed hook.</p>
+prints the <code>not-run</code> report saying the records were NOT checked and lets the commit through, because CI is the guarantee. <code>harness status</code> reports a modified block or a removed hook.</p>
 <h3 id="16-the-tool-knows-the-right-value-and-leaves-the-record-wrong">16. The tool knows the right value and leaves the record wrong</h3>
 <p>An audit computes that a record's stated progress is out of date, prints a warning and stops. Someone must
 hand-edit the field to match what the machine just derived.</p>
@@ -620,7 +619,8 @@ declares no <code>bug</code> type has no <code>/bug</code>. <code>/amend</code>,
 <p><strong>Show it.</strong></p>
 <ol>
 <li>Prompt, after a design discussion: "/rfc Use a queue for retries." The command runs <code>urzua harness record new rfc
-   "&lt;title&gt;"</code>, which scaffolds through <code>urzua new</code> and prints <code>path</code>, <code>to_fill</code> and the starting status.</li>
+   "&lt;title&gt;"</code>, which scaffolds through <code>urzua new</code> and prints one report: the record's path in <code>record</code>, and
+   <code>urzua new</code>'s report (<code>to_fill</code> and the starting status) in <code>reports</code>.</li>
 <li>The agent fills the empty header fields and sections from the conversation only, then the command finishes:
    stages the record, regenerates declared indexes, runs <code>urzua check</code> on it and prints how many records it
    examined.</li>

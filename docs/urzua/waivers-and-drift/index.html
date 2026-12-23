@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Waivers and drift · urzua v0.4.20 docs · urzuahq</title>
+<title>Waivers and drift · urzua v0.5.0 docs · urzuahq</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="urzuahq">
-<meta property="og:title" content="Waivers and drift · urzua v0.4.20 docs">
+<meta property="og:title" content="Waivers and drift · urzua v0.5.0 docs">
 <meta property="og:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Docs for the urzuahq tools">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Waivers and drift · urzua v0.4.20 docs">
+<meta name="twitter:title" content="Waivers and drift · urzua v0.5.0 docs">
 <meta name="twitter:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <link rel="icon" href="../../../assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,8 +28,8 @@
 </div></header>
 <main class="wrap docs">
 <div class="docs-search"><label for="docs-search-input">Search the docs</label><input id="docs-search-input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"></div>
-<div class="kicker">docs / urzua v0.4.20</div>
-<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.4.20/docs/reference">urzua's docs at v0.4.20</a>. Edit them there, not here.</p>
+<div class="kicker">docs / urzua v0.5.0</div>
+<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.5.0/docs/reference">urzua's docs at v0.5.0</a>. Edit them there, not here.</p>
 <h1 id="waivers-and-drift">Waivers and drift</h1>
 <p>Two ways a record and the repository around it fall out of step are handled explicitly: a finding you
 have decided to live with for now (a waiver), and evidence that changed after a record claimed it
@@ -163,12 +163,25 @@ rules:
 </code></pre>
 <p><code>embodiment_state</code> and <code>embodiment_locator</code> are the roles of the <code>Embodiment</code> and <code>Realized-by</code>
 fields; if your fields are named differently, map them under <code>relation_fields</code>.</p>
+<p><code>test</code>, <code>code</code>, <code>spec</code> and <code>record</code> are built in. Any other <code>evidence</code> name declares a further
+category that every record type may cite, such as an eval or benchmark result:</p>
+<pre><code class="language-yaml">embodiment:
+  tiers:
+    - {state: Evaluated, evidence: result, claims_built: true}
+    - {state: Verified,  evidence: test, claims_built: true}
+    # ...
+</code></pre>
+<p>A record citing <code>result:results/eval.json</code> (pinned like any locator) then computes to <code>Evaluated</code>.
+urzua reads the file and never runs it; editing a pinned one is drift. A category name is a
+lowercase letter followed by lowercase letters, digits, <code>-</code> or <code>_</code>.</p>
 <h3 id="claim-it">Claim it</h3>
 <pre><code class="language-yaml">Embodiment: Verified
 Realized-by: &quot;code:src/lib.rs, test:tests/db.rs&quot;
 </code></pre>
 <p>A <code>Realized-by</code> value is a comma separated list of <code>category:path</code> locators. A comma separates two
-locators only when a category and a colon follow it, so a path may contain commas. The strongest
+locators only when a category and a colon follow it, so a path may contain commas. A locator whose
+category is neither built in nor declared is reported by <code>embodiment.locator-exists</code>
+(<code>locator-category-unknown</code>) and counts as no evidence. The strongest
 category present decides the computed state: here <code>test:</code> lifts the record to <code>Verified</code>.
 <code>embodiment.locator-exists</code> reports a locator whose path is not both tracked by git and present on disk.
 <code>embodiment.consistency</code> reports a record whose stated <code>Embodiment</code> is not the computed one:</p>
@@ -187,8 +200,9 @@ it off. A pin makes it exact: add <code>@sha256:&lt;hash&gt;</code> to a <code>c
 exactly when the file's content hash differs, with git history not consulted.</p>
 <pre><code class="language-yaml">Realized-by: &quot;code:src/lib.rs@sha256:8c72b9bc...ac8, test:tests/db.rs@sha256:76e95a3b...6823&quot;
 </code></pre>
-<p>You rarely write hashes by hand. <code>reverify --pin-only</code> pins every unpinned <code>code:</code> and <code>test:</code>
-locator and records who did it and why. It needs <code>embodiment.claim-expired</code> declared (next section).</p>
+<p>You rarely write hashes by hand. <code>fix --pin --apply</code> gives every unpinned <code>code:</code>, <code>test:</code> or
+declared-category locator its first pin, and <code>reverify --pin-only</code> pins every unpinned <code>code:</code> and <code>test:</code>
+locator; both record who did it and why. It needs <code>embodiment.claim-expired</code> declared (next section).</p>
 <pre><code class="language-sh">urzua reverify --pin-only --apply --ids docs/adr/ADR-0001-use-postgres.md \
   --reason &quot;pinned the evidence for the first time&quot; --actor human
 </code></pre>
@@ -228,7 +242,9 @@ urzua fix --conflicts --apply --ids docs/adr/ADR-0001-use-postgres.md --by alex 
 git add docs/adr/ADR-0001-use-postgres.md    # it never stages; then continue the merge or rebase
 </code></pre>
 <p>It handles a pin in <code>Realized-by</code> and a pin in a Done-means item's <code>evidence:</code> clause alike. It keeps
-both branches' rows (the branch you merge in first, your own rows last within a date), takes the higher
+both branches' rows (in a merge, the branch you merge in where it has them, then your own; in a
+cherry-pick, a rebase or a stash pop, the checked-out <code>HEAD</code>'s where it has them, then the picked or replayed
+commit's), takes the higher
 <code>Version</code>, recomputes the pin from git's automatic merge of the pinned file and adds a row saying so,
 with no reason written by a person; <code>check --base</code> lists that pin so the pull request's reviewer can
 confirm it. It recomputes a pin only when the pinned file at each branch's commit matches that branch's

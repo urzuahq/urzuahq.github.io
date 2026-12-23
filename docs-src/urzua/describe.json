@@ -1,7 +1,7 @@
 {
   "name": "urzua",
-  "version": "0.4.20",
-  "contract_version": "1.0",
+  "version": "0.5.0",
+  "contract_version": "1.3",
   "system": 0,
   "args": [],
   "env": [
@@ -26,10 +26,6 @@
       "means": "Read as URZUA_BIN when URZUA_BIN is unset."
     },
     {
-      "name": "URZUA_HOOKS_ON_NOT_RUN",
-      "means": "`block` makes `hooks run` block when the configuration cannot be read."
-    },
-    {
       "name": "URZUA_HOOKS_PROBE",
       "means": "Set by `hooks verify --run`: the directory in which a run that a hook reached writes a marker."
     },
@@ -44,6 +40,18 @@
     {
       "name": "GH_TOKEN",
       "means": "Read as GITHUB_TOKEN when GITHUB_TOKEN is unset."
+    },
+    {
+      "name": "GIT_CONFIG_PARAMETERS",
+      "means": "Kept for every git run, with the settings `check --at` gives git in its checkout appended last."
+    },
+    {
+      "name": "GIT_DIR",
+      "means": "Names the repository `check --at` and `--ref` check a commit out from, as in a git hook; removed, with GIT_WORK_TREE, GIT_INDEX_FILE and the other variables `git rev-parse --local-env-vars` lists, from every git run in the checkout."
+    },
+    {
+      "name": "GIT_NO_LAZY_FETCH",
+      "means": "Set to 1 for every git run in the `check --at` checkout, with GIT_ALLOW_PROTOCOL empty, so a partial clone fetches no missing object there."
     },
     {
       "name": "CLAUDE_PROJECT_DIR",
@@ -100,6 +108,14 @@
           "required": false,
           "repeatable": false,
           "means": "The folder to write the record into: one of the type's directories, or a folder beneath one when the type is declared `recursive`. Defaults to the type's `dir`"
+        },
+        {
+          "name": "--name",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": false,
+          "means": "The record's name, for a type whose id is its name (`identity: {from: name}`): lowercase letters, digits and hyphens. Defaults to a name derived from the title; agents should always pass it"
         },
         {
           "name": "--config",
@@ -174,7 +190,7 @@
           "type": "string",
           "required": false,
           "repeatable": false,
-          "means": "Evaluate every date comparison (waiver expiry, claim age, status expiry) as of this UTC date, `YYYY-MM-DD`, instead of today. Echoed in the report's `as_of`. Accepted by the read-only modes of `check`, `fix`, `reverify` and `waive` (and `audit`); refused with `--apply`, where it would write a revision row with a false date, and by commands that compare no dates",
+          "means": "Evaluate every date comparison (waiver expiry, claim age, status expiry) as of this UTC date, `YYYY-MM-DD`, instead of today. Echoed in the report's `as_of`. Accepted by the read-only modes of `check`, `fix`, `reverify` and `waive`; refused with `--apply`, where it would write a revision row with a false date, and by commands that compare no dates",
           "format": "date",
           "conflicts_with": [
             "--apply"
@@ -260,6 +276,13 @@
           ]
         },
         {
+          "name": "--actors-expected",
+          "kind": "flag",
+          "required": false,
+          "repeatable": false,
+          "means": "Marks a --base run that should have an actors file (a pull-request run): under `require_evidence: expected` a gated change with no --actors file is then reported at the rule's level, not as info"
+        },
+        {
           "name": "paths",
           "kind": "positional",
           "type": "path",
@@ -284,7 +307,7 @@
           "type": "string",
           "required": false,
           "repeatable": false,
-          "means": "Evaluate every date comparison (waiver expiry, claim age, status expiry) as of this UTC date, `YYYY-MM-DD`, instead of today. Echoed in the report's `as_of`. Accepted by the read-only modes of `check`, `fix`, `reverify` and `waive` (and `audit`); refused with `--apply`, where it would write a revision row with a false date, and by commands that compare no dates",
+          "means": "Evaluate every date comparison (waiver expiry, claim age, status expiry) as of this UTC date, `YYYY-MM-DD`, instead of today. Echoed in the report's `as_of`. Accepted by the read-only modes of `check`, `fix`, `reverify` and `waive`; refused with `--apply`, where it would write a revision row with a false date, and by commands that compare no dates",
           "format": "date"
         }
       ],
@@ -451,6 +474,17 @@
       "metrics": [],
       "args": [
         {
+          "name": "--ref",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": false,
+          "means": "Read the records and the configuration from git objects at this revision instead of the working tree; with `--serve`, resolved again on every request. urzua never fetches",
+          "conflicts_with": [
+            "--prompt"
+          ]
+        },
+        {
           "name": "--out",
           "kind": "option",
           "type": "path",
@@ -470,6 +504,7 @@
           "means": "Print, in a JSON answer, the text to give a coding agent to build a custom view from `urzua export --format json`, written from this repository's configuration. Writes no file",
           "conflicts_with": [
             "--serve",
+            "--ref",
             "--out",
             "--port",
             "--allowed-host"
@@ -533,42 +568,97 @@
       "metrics": [],
       "args": [
         {
-          "name": "--config",
+          "name": "--repo",
           "kind": "option",
           "type": "path",
           "required": false,
-          "repeatable": false,
-          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
-        }
-      ],
-      "stdin": null
-    },
-    {
-      "name": "audit",
-      "profile": "gate",
-      "kind": "records",
-      "safe": true,
-      "scopes": [],
-      "metrics": [
-        "files"
-      ],
-      "args": [
-        {
-          "name": "--config",
-          "kind": "option",
-          "type": "path",
-          "required": false,
-          "repeatable": false,
-          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+          "repeatable": true,
+          "means": "Another repository to merge in, read under its own configuration; repeatable. Each is named by its directory, every record id is qualified `<name>:<id>`, and a dependency written `<name>:<id>` resolves to that repository's record (`RFC-50`). The current repository is always read",
+          "conflicts_with": [
+            "--ref"
+          ]
         },
         {
-          "name": "--as-of",
+          "name": "--ref",
           "kind": "option",
           "type": "string",
           "required": false,
           "repeatable": false,
-          "means": "Evaluate every date comparison (waiver expiry, claim age, status expiry) as of this UTC date, `YYYY-MM-DD`, instead of today. Echoed in the report's `as_of`. Accepted by the read-only modes of `check`, `fix`, `reverify` and `waive` (and `audit`); refused with `--apply`, where it would write a revision row with a false date, and by commands that compare no dates",
-          "format": "date"
+          "means": "Read the records and the configuration from git objects at this revision instead of the working tree; with `--serve`, resolved again on every request. urzua never fetches. Excludes `--repo`",
+          "conflicts_with": [
+            "--repo"
+          ]
+        },
+        {
+          "name": "--format",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": false,
+          "means": "The output format. JSON, the default, prints the roadmap; `html` writes or serves the page",
+          "values": [
+            "json",
+            "html"
+          ]
+        },
+        {
+          "name": "--out",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "With `--format html`: where to write the page. Default `.urzua/cache/roadmap.html`",
+          "conflicts_with": [
+            "--serve"
+          ],
+          "requires": [
+            "--format"
+          ]
+        },
+        {
+          "name": "--serve",
+          "kind": "flag",
+          "required": false,
+          "repeatable": false,
+          "means": "With `--format html`: serve the page at 127.0.0.1 instead of writing a file, until interrupted",
+          "conflicts_with": [
+            "--out"
+          ],
+          "requires": [
+            "--format"
+          ]
+        },
+        {
+          "name": "--port",
+          "kind": "option",
+          "type": "integer",
+          "required": false,
+          "repeatable": false,
+          "means": "With `--serve`: the port to listen on. 0, the default, takes a free one",
+          "requires": [
+            "--format",
+            "--serve"
+          ]
+        },
+        {
+          "name": "--allowed-host",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": true,
+          "means": "With `--serve`: a `Host` name to answer besides `localhost` and `127.0.0.1` (any port); a request for another name gets 403",
+          "requires": [
+            "--format",
+            "--serve"
+          ]
+        },
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
         }
       ],
       "stdin": null
@@ -783,7 +873,7 @@
           "type": "string",
           "required": false,
           "repeatable": true,
-          "means": "Record types to govern from built-in profiles: adr, rfc, spec, prd"
+          "means": "Record types to govern from built-in profiles: adr, rfc, spec, prd, milestone, skill, command"
         },
         {
           "name": "--dir",
@@ -802,10 +892,7 @@
           "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
         }
       ],
-      "stdin": {
-        "format": "text",
-        "means": "On a terminal in a repository with no record directory: which record types to govern."
-      }
+      "stdin": null
     },
     {
       "name": "harness install",
@@ -970,7 +1057,8 @@
         "format": "json",
         "means": "The hook event the agent sends, in that agent's format."
       },
-      "protocol": "harness-hook"
+      "protocol": "harness-hook",
+      "cannot_run": "report"
     },
     {
       "name": "harness record",
@@ -1018,7 +1106,8 @@
         "format": "json",
         "means": "A neutral request naming the proposed edit."
       },
-      "protocol": "harness-run"
+      "protocol": "harness-run",
+      "cannot_run": "report"
     },
     {
       "name": "harness run session-start",
@@ -1040,7 +1129,8 @@
         "format": "json",
         "means": "A neutral request naming the session."
       },
-      "protocol": "harness-run"
+      "protocol": "harness-run",
+      "cannot_run": "report"
     },
     {
       "name": "harness run post-command",
@@ -1062,7 +1152,8 @@
         "format": "json",
         "means": "A neutral request naming the shell command that ran."
       },
-      "protocol": "harness-run"
+      "protocol": "harness-run",
+      "cannot_run": "report"
     },
     {
       "name": "harness run question",
@@ -1084,7 +1175,8 @@
         "format": "json",
         "means": "A neutral request carrying the question the agent is about to ask."
       },
-      "protocol": "harness-run"
+      "protocol": "harness-run",
+      "cannot_run": "report"
     },
     {
       "name": "harness run answer",
@@ -1106,7 +1198,33 @@
         "format": "json",
         "means": "A neutral request carrying the person's answer."
       },
-      "protocol": "harness-run"
+      "protocol": "harness-run",
+      "cannot_run": "report"
+    },
+    {
+      "name": "judge",
+      "profile": "gate",
+      "kind": "records",
+      "safe": true,
+      "scopes": [],
+      "metrics": [
+        "paths",
+        "records"
+      ],
+      "args": [
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
+        }
+      ],
+      "stdin": {
+        "format": "json",
+        "means": "One judge query (RFC-7): schema, query \"judge\", base (a full commit id, or null for the work tree), person, paths [{path, content (base64)}], and urzua's own actor and ask."
+      }
     },
     {
       "name": "hooks install",
@@ -1248,7 +1366,8 @@
         }
       ],
       "stdin": null,
-      "protocol": "git-hook"
+      "protocol": "git-hook",
+      "cannot_run": "report"
     },
     {
       "name": "doctor",
@@ -1337,9 +1456,9 @@
           "repeatable": true,
           "means": "Examine and repair only these records: a record file, or a directory holding records. A path that matches no record is reported as a failure. With none, the whole corpus",
           "conflicts_with": [
-            "--pin",
+            "--stdin-path",
             "--conflicts",
-            "--stdin-path"
+            "--pin"
           ]
         },
         {
@@ -1350,14 +1469,14 @@
           "repeatable": false,
           "means": "Read proposed content for this one record path from stdin and judge it without writing; the path need not exist yet. Drift is computed for that record only. For an editor hook. Cannot be combined with PATHS or any apply flag",
           "conflicts_with": [
-            "--pin",
-            "--conflicts",
-            "--rebaseline",
             "paths",
             "--apply",
             "--ids",
             "--by",
-            "--force"
+            "--force",
+            "--rebaseline",
+            "--conflicts",
+            "--pin"
           ]
         },
         {
@@ -1366,7 +1485,7 @@
           "type": "integer",
           "required": false,
           "repeatable": false,
-          "means": "The drift tier to compute; only tier 1 (Embodiment) exists"
+          "means": "The drift tier to compute; only 1 is accepted. The one built tier-2 repair, the missing inverse of a relation, runs in every run"
         },
         {
           "name": "--apply",
@@ -1375,8 +1494,8 @@
           "repeatable": false,
           "means": "Write the computed values back. Requires --ids or --force, and an identity (--by, or resolved from gh/git config). Every write appends a structural revision-log entry (ADR-0014) -- a record with no Revision log section is refused, never silently skipped",
           "conflicts_with": [
-            "--stdin-path",
-            "--as-of"
+            "--as-of",
+            "--stdin-path"
           ],
           "requires_any": [
             "--ids",
@@ -1430,8 +1549,8 @@
           "repeatable": false,
           "means": "Apply to every detected repair, bypassing --ids. Never the default",
           "conflicts_with": [
-            "--pin",
-            "--stdin-path"
+            "--stdin-path",
+            "--pin"
           ],
           "requires": [
             "--apply"
@@ -1442,11 +1561,11 @@
           "kind": "flag",
           "required": false,
           "repeatable": false,
-          "means": "Re-pin stale `@sha256:` evidence pins instead of repairing Embodiment (`MILE-181`). Without --apply it lists each stale pin with its recorded and current hash; with --apply and --ids (or --force), --by and --reason it rewrites those records' pins and appends an attributed revision row",
+          "means": "Re-pin stale `@sha256:` evidence pins instead of the repairs above (`MILE-181`). Without --apply it lists each stale pin with its recorded and current hash; with --apply and --ids (or --force), --by and --reason it rewrites those records' pins and appends an attributed revision row",
           "conflicts_with": [
-            "--pin",
+            "--stdin-path",
             "--conflicts",
-            "--stdin-path"
+            "--pin"
           ]
         },
         {
@@ -1456,11 +1575,11 @@
           "repeatable": false,
           "means": "Resolve the records a merge or rebase left unmerged (`MILE-284`). Without --apply it lists each by kind of conflict, resolvable or refused with the reason; with --apply and --ids (or --force) and an identity it writes the resolvable ones. Kind `pin`: the sides differ only in evidence pins, the version and appended revision-log rows. It never stages: `git add` the records it resolved",
           "conflicts_with": [
-            "--pin",
             "--rebaseline",
             "--stdin-path",
             "--reason",
-            "paths"
+            "paths",
+            "--pin"
           ]
         },
         {
@@ -1479,7 +1598,7 @@
           "kind": "flag",
           "required": false,
           "repeatable": false,
-          "means": "Pin evidence with an attributed row: without --replace or --remove, give every unpinned `code:` and `test:` locator of the --ids records its first pin. Without --apply it lists what it would pin",
+          "means": "Pin evidence with an attributed row: without --replace or --remove, give every unpinned `code:` and `test:` locator of the --ids records, and one of each category `embodiment.tiers` declares, its first pin. Without --apply it lists what it would pin",
           "conflicts_with": [
             "--rebaseline",
             "--conflicts",
@@ -1519,6 +1638,14 @@
           "means": "With --rebaseline or --pin: the ref whose merge base with HEAD is read before a revision log is created, so a log deleted on the branch is restored, not replaced (default origin/HEAD)"
         },
         {
+          "name": "--from-commit",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": false,
+          "means": "Add and pin the evidence a commit's closing trailers imply: for each record a declared trailer (`claim.status-agreement`'s `trailers`) names, the files the commit changed that `embodiment.back-pointer-resolution` classes as code or test become `code:` and `test:` locators on its evidence field, pinned with the `--pin` row. Without --apply it lists them; with it, --reason is required. Never changes a `Status`"
+        },
+        {
           "name": "--config",
           "kind": "option",
           "type": "path",
@@ -1532,7 +1659,7 @@
           "type": "string",
           "required": false,
           "repeatable": false,
-          "means": "Evaluate every date comparison (waiver expiry, claim age, status expiry) as of this UTC date, `YYYY-MM-DD`, instead of today. Echoed in the report's `as_of`. Accepted by the read-only modes of `check`, `fix`, `reverify` and `waive` (and `audit`); refused with `--apply`, where it would write a revision row with a false date, and by commands that compare no dates",
+          "means": "Evaluate every date comparison (waiver expiry, claim age, status expiry) as of this UTC date, `YYYY-MM-DD`, instead of today. Echoed in the report's `as_of`. Accepted by the read-only modes of `check`, `fix`, `reverify` and `waive`; refused with `--apply`, where it would write a revision row with a false date, and by commands that compare no dates",
           "format": "date",
           "conflicts_with": [
             "--apply"
@@ -1641,7 +1768,7 @@
           "type": "string",
           "required": false,
           "repeatable": false,
-          "means": "Evaluate every date comparison (waiver expiry, claim age, status expiry) as of this UTC date, `YYYY-MM-DD`, instead of today. Echoed in the report's `as_of`. Accepted by the read-only modes of `check`, `fix`, `reverify` and `waive` (and `audit`); refused with `--apply`, where it would write a revision row with a false date, and by commands that compare no dates",
+          "means": "Evaluate every date comparison (waiver expiry, claim age, status expiry) as of this UTC date, `YYYY-MM-DD`, instead of today. Echoed in the report's `as_of`. Accepted by the read-only modes of `check`, `fix`, `reverify` and `waive`; refused with `--apply`, where it would write a revision row with a false date, and by commands that compare no dates",
           "format": "date",
           "conflicts_with": [
             "--apply"

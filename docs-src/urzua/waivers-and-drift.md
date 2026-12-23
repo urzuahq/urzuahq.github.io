@@ -132,6 +132,21 @@ rules:
 `embodiment_state` and `embodiment_locator` are the roles of the `Embodiment` and `Realized-by`
 fields; if your fields are named differently, map them under `relation_fields`.
 
+`test`, `code`, `spec` and `record` are built in. Any other `evidence` name declares a further
+category that every record type may cite, such as an eval or benchmark result:
+
+```yaml
+embodiment:
+  tiers:
+    - {state: Evaluated, evidence: result, claims_built: true}
+    - {state: Verified,  evidence: test, claims_built: true}
+    # ...
+```
+
+A record citing `result:results/eval.json` (pinned like any locator) then computes to `Evaluated`.
+urzua reads the file and never runs it; editing a pinned one is drift. A category name is a
+lowercase letter followed by lowercase letters, digits, `-` or `_`.
+
 ### Claim it
 
 ```yaml
@@ -140,7 +155,9 @@ Realized-by: "code:src/lib.rs, test:tests/db.rs"
 ```
 
 A `Realized-by` value is a comma separated list of `category:path` locators. A comma separates two
-locators only when a category and a colon follow it, so a path may contain commas. The strongest
+locators only when a category and a colon follow it, so a path may contain commas. A locator whose
+category is neither built in nor declared is reported by `embodiment.locator-exists`
+(`locator-category-unknown`) and counts as no evidence. The strongest
 category present decides the computed state: here `test:` lifts the record to `Verified`.
 `embodiment.locator-exists` reports a locator whose path is not both tracked by git and present on disk.
 `embodiment.consistency` reports a record whose stated `Embodiment` is not the computed one:
@@ -170,8 +187,9 @@ exactly when the file's content hash differs, with git history not consulted.
 Realized-by: "code:src/lib.rs@sha256:8c72b9bc...ac8, test:tests/db.rs@sha256:76e95a3b...6823"
 ```
 
-You rarely write hashes by hand. `reverify --pin-only` pins every unpinned `code:` and `test:`
-locator and records who did it and why. It needs `embodiment.claim-expired` declared (next section).
+You rarely write hashes by hand. `fix --pin --apply` gives every unpinned `code:`, `test:` or
+declared-category locator its first pin, and `reverify --pin-only` pins every unpinned `code:` and `test:`
+locator; both record who did it and why. It needs `embodiment.claim-expired` declared (next section).
 
 ```sh
 urzua reverify --pin-only --apply --ids docs/adr/ADR-0001-use-postgres.md \
@@ -229,7 +247,9 @@ git add docs/adr/ADR-0001-use-postgres.md    # it never stages; then continue th
 ```
 
 It handles a pin in `Realized-by` and a pin in a Done-means item's `evidence:` clause alike. It keeps
-both branches' rows (the branch you merge in first, your own rows last within a date), takes the higher
+both branches' rows (in a merge, the branch you merge in where it has them, then your own; in a
+cherry-pick, a rebase or a stash pop, the checked-out `HEAD`'s where it has them, then the picked or replayed
+commit's), takes the higher
 `Version`, recomputes the pin from git's automatic merge of the pinned file and adds a row saying so,
 with no reason written by a person; `check --base` lists that pin so the pull request's reviewer can
 confirm it. It recomputes a pin only when the pinned file at each branch's commit matches that branch's

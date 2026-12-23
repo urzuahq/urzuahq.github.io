@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Install · urzua v0.4.20 docs · urzuahq</title>
+<title>Install · urzua v0.5.0 docs · urzuahq</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="urzuahq">
-<meta property="og:title" content="Install · urzua v0.4.20 docs">
+<meta property="og:title" content="Install · urzua v0.5.0 docs">
 <meta property="og:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Docs for the urzuahq tools">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Install · urzua v0.4.20 docs">
+<meta name="twitter:title" content="Install · urzua v0.5.0 docs">
 <meta name="twitter:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <link rel="icon" href="../../../assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,18 +28,26 @@
 </div></header>
 <main class="wrap docs">
 <div class="docs-search"><label for="docs-search-input">Search the docs</label><input id="docs-search-input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"></div>
-<div class="kicker">docs / urzua v0.4.20</div>
-<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.4.20/docs/reference">urzua's docs at v0.4.20</a>. Edit them there, not here.</p>
+<div class="kicker">docs / urzua v0.5.0</div>
+<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.5.0/docs/reference">urzua's docs at v0.5.0</a>. Edit them there, not here.</p>
 <h1 id="install">Install</h1>
 <h2 id="install-a-release">Install a release</h2>
 <p>Releases are published at <a href="https://github.com/urzuahq/urzua/releases">https://github.com/urzuahq/urzua/releases</a> for two targets:
 <code>x86_64-unknown-linux-gnu</code> and <code>aarch64-apple-darwin</code> (Apple Silicon). The install script
-<a href="https://github.com/urzuahq/urzua/blob/v0.4.20/scripts/install.sh"><code>scripts/install.sh</code></a> picks the target, downloads the archive, verifies it
+<a href="https://github.com/urzuahq/urzua/blob/v0.5.0/scripts/install.sh"><code>scripts/install.sh</code></a> picks the target, downloads the archive, verifies it
 and installs it to <code>$HOME/.local/bin</code> (no <code>sudo</code>). It installs nothing, and runs nothing it
 downloaded, until the archive has verified.</p>
 <p>The script is fetched at the release tag you install, so the script you run is the one that release
 ships. It exists from the first release that includes it; for earlier releases (up to <code>v0.4.4</code>) use
 <a href="#install-by-hand">the manual steps</a>.</p>
+<h3 id="with-homebrew">With Homebrew</h3>
+<p>On Apple Silicon macOS or x86_64 Linux:</p>
+<pre><code class="language-sh">brew install urzuahq/tap/urzua
+</code></pre>
+<p>The formula in <code>urzuahq/homebrew-tap</code> names each archive's sha256, and the release workflow writes it
+only after the archives match the digests the release publishes and their build provenance verifies.
+It serves those two platforms only; on an Intel Mac or ARM Linux it refuses with an architecture
+requirement, so build from source there.</p>
 <h3 id="on-a-machine-with-gh">On a machine with <code>gh</code></h3>
 <p><code>gh</code> verifies the archive's build provenance, so no checksum is needed. This installs the latest
 release:</p>
@@ -53,8 +61,9 @@ non-zero (<code>22</code> from <code>curl</code>). To read the script before run
 open <code>urzua-install.sh</code>.</p>
 <p>The script verifies the archive it downloads, but nothing verifies the script itself: it is fetched
 over HTTPS from the tag, and a tag can be moved. Where that matters, pin a commit sha in the URL in
-place of the tag, or save the script, read it, and then run it. The script also needs glibc on Linux
-and refuses a musl system such as Alpine before downloading anything.</p>
+place of the tag, or save the script, read it, and then run it. On Linux the published build needs
+glibc 2.31 or newer (Ubuntu 20.04, Debian 11, RHEL 9 or later); the script refuses a musl system
+such as Alpine before downloading anything.</p>
 <h3 id="in-ci-or-anywhere-without-gh">In CI, or anywhere without <code>gh</code></h3>
 <p>Pin the version and the archive's sha256, so the install fails if the archive is anything else. Take
 the checksum from the release you pin (see <a href="#checksums">checksums</a>):</p>
@@ -116,7 +125,8 @@ curl -fsSL --proto '=https' --tlsv1.2 -o urzua-install.sh &quot;https://raw.gith
   that is not on <code>PATH</code> is noted there. Exit codes: <code>0</code> installed, <code>1</code> refused or failed, <code>2</code> bad usage.</li>
 <li><strong>Network.</strong> <code>curl</code> (or <code>wget</code>) over https only; with <code>curl</code>, redirects are held to https. The
   latest release is resolved from the <code>releases/latest</code> redirect, with no API call or token.</li>
-<li><strong>Platforms.</strong> x86_64 Linux (glibc) and Apple Silicon. Anything else fails naming the supported
+<li><strong>Platforms.</strong> x86_64 Linux with glibc 2.31 or newer (Ubuntu 20.04, Debian 11, RHEL 9 or
+  later) and Apple Silicon. Anything else fails naming the supported
   targets and pointing at <a href="#build-from-source">build from source</a>.</li>
 </ul>
 <h3 id="install-by-hand">Install by hand</h3>
@@ -203,7 +213,7 @@ urzua --version
   <code>awk</code> for the fallback that runs when it is not there (see <a href="../agent-harness/">the agent harness</a>).</li>
 </ul>
 <h2 id="telemetry">Telemetry</h2>
-<p>Urzua sends none. See the "Telemetry" section of the <a href="https://github.com/urzuahq/urzua/blob/v0.4.20/README.md">README</a>.</p>
+<p>Urzua sends none. See the "Telemetry" section of the <a href="https://github.com/urzuahq/urzua/blob/v0.5.0/README.md">README</a>.</p>
 <h2 id="next">Next</h2>
 <p><a href="../adopt/">Adopt an existing corpus</a>.</p>
 </main>

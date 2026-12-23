@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The config file · urzua v0.4.20 docs · urzuahq</title>
+<title>The config file · urzua v0.5.0 docs · urzuahq</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="urzuahq">
-<meta property="og:title" content="The config file · urzua v0.4.20 docs">
+<meta property="og:title" content="The config file · urzua v0.5.0 docs">
 <meta property="og:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Docs for the urzuahq tools">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="The config file · urzua v0.4.20 docs">
+<meta name="twitter:title" content="The config file · urzua v0.5.0 docs">
 <meta name="twitter:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <link rel="icon" href="../../../assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,8 +28,8 @@
 </div></header>
 <main class="wrap docs">
 <div class="docs-search"><label for="docs-search-input">Search the docs</label><input id="docs-search-input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"></div>
-<div class="kicker">docs / urzua v0.4.20</div>
-<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.4.20/docs/reference">urzua's docs at v0.4.20</a>. Edit them there, not here.</p>
+<div class="kicker">docs / urzua v0.5.0</div>
+<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.5.0/docs/reference">urzua's docs at v0.5.0</a>. Edit them there, not here.</p>
 <h1 id="the-config-file">The config file</h1>
 <p>Urzua reads one file, <code>.urzua/config.yaml</code>, found by walking up from the current directory. Pass
 <code>--config &lt;path&gt;</code> to any command to use another. The file is YAML.</p>
@@ -38,7 +38,7 @@ naming it. A repository's config is therefore either understood in full or refus
 ignored. A key written twice under <code>rules:</code> or <code>record_types:</code> is refused the same way, naming the key.
 A leading byte order mark is skipped. <code>urzua doctor</code> reports the same problems on demand.</p>
 <p>This page lists every top-level key and every key of a record type. For the full semantics of a key,
-the build-level specification is <a href="https://github.com/urzuahq/urzua/blob/v0.4.20/docs/specs/SPEC-3-configuration.md"><code>SPEC-3</code></a>.</p>
+the build-level specification is <a href="https://github.com/urzuahq/urzua/blob/v0.5.0/docs/specs/SPEC-3-configuration.md"><code>SPEC-3</code></a>.</p>
 <h2 id="a-minimal-config">A minimal config</h2>
 <pre><code class="language-yaml">schema_version: 2
 record_types:
@@ -85,7 +85,7 @@ rules:
 <tr>
 <td><code>embodiment</code></td>
 <td>map</td>
-<td>The vocabulary of evidence states. See <a href="../waivers-and-drift/">waivers and drift</a>.</td>
+<td>The vocabulary of evidence states: <code>drift</code>, <code>none</code>, and <code>tiers</code> highest first, each a <code>state</code> lifted by one <code>evidence</code> category. <code>test</code>, <code>code</code>, <code>spec</code> and <code>record</code> are built in; any other <code>evidence</code> name (<code>result</code>) declares a category every record type may cite in <code>Realized-by</code>, pinned like any locator. See <a href="../waivers-and-drift/#declare-the-evidence-vocabulary">waivers and drift</a>.</td>
 </tr>
 <tr>
 <td><code>locator_resolvers</code></td>
@@ -110,7 +110,17 @@ rules:
 <tr>
 <td><code>new</code></td>
 <td>map</td>
-<td>How <code>urzua new</code> numbers records. <code>check_open_prs</code> (default <code>false</code>) fetches pull request head refs to skip numbers open pull requests took; <code>pull_ref_patterns</code> (default <code>refs/pull/*/head</code>), <code>remote</code> (default <code>origin</code>), <code>fetch_timeout_seconds</code> (30), <code>lock_timeout_seconds</code> (10).</td>
+<td>How <code>urzua new</code> numbers records. <code>check_open_prs</code> (default <code>false</code>) fetches pull request head refs to skip numbers open pull requests took; <code>pull_ref_patterns</code> (default <code>refs/pull/*/head</code>), <code>remote</code> (default <code>origin</code>), <code>fetch_timeout_seconds</code> (30), <code>lock_timeout_seconds</code> (10), <code>stale_lock_seconds</code> (5).</td>
+</tr>
+<tr>
+<td><code>waive</code></td>
+<td>map</td>
+<td>What <code>urzua waive --from-report</code> writes and is bounded by: <code>title_max_chars</code> (default 100), <code>retakes</code> (5), <code>findings_heading</code> (<code>Findings</code>).</td>
+</tr>
+<tr>
+<td><code>migrate</code></td>
+<td>map</td>
+<td><code>max_scanned_bytes</code> (default 2097152): a larger file is not read for citations by <code>urzua migrate filenames</code>, which lists it, and every other tracked file it did not search, under <code>unscanned</code> with the reason.</td>
 </tr>
 <tr>
 <td><code>discovery</code></td>
@@ -125,12 +135,17 @@ rules:
 <tr>
 <td><code>harness</code></td>
 <td>map</td>
-<td>The agent harness. See <a href="../agent-harness/">the agent harness</a>. <code>report_outside_writes</code> (default <code>false</code>) brings back the notice for an allowed write outside the repository. Its <code>limits</code> map sets the hook timeout and the input caps, each of which may be raised but never lowered below its default; see <a href="../agent-harness/#limits">limits</a>.</td>
+<td>The agent harness. See <a href="../agent-harness/">the agent harness</a>. <code>report_outside_writes</code> (default <code>false</code>) brings back the notice for an allowed write outside the repository. <code>update_command</code> and <code>guardrails.session-start.output.version</code> (<code>off</code>, <code>info</code>, <code>warning</code>) shape the session-start line that says the installed bundle is newer than this binary; see <a href="../agent-harness/#the-newer-bundle-notice">the newer-bundle notice</a>. Its <code>limits</code> map sets the hook timeout and the input caps, each of which may be raised but never lowered below its default; see <a href="../agent-harness/#limits">limits</a>. <code>guardrails.protected-paths.refuse_at_edit</code> names the protected paths an agent's edit is refused at; every other protected path is reported after the edit (see <a href="../agent-harness/#refused-at-edit-time-or-reported-after-it">refused at edit time, or reported after it</a>). <code>guardrails.protected-paths.judge</code> (<code>command</code>, <code>timeout_s</code>, <code>on_error</code>) puts an edit the guardrail would refuse to a command first; see <a href="../agent-harness/#a-judge-for-protected-path-edits">a judge for protected-path edits</a>.</td>
 </tr>
 <tr>
 <td><code>authority</code></td>
 <td>map</td>
 <td>Who may accept a record or change a protected path. Read by the harness guardrails and by the <code>diff.decider-required</code> rule. See <code>SPEC-3</code>, "Who may accept a record".</td>
+</tr>
+<tr>
+<td><code>hooks</code></td>
+<td>map</td>
+<td>What the git hooks <code>urzua hooks install</code> wires run: <code>pre-commit</code> and <code>pre-push</code>, each a list of <code>check</code> arguments, <code>off</code> (the repository does not wire that hook: <code>doctor</code> does not warn for it, <code>install</code> writes nothing for it and <code>hooks run</code> says it is off) or <code>{command, managed}</code> with <code>managed</code> <code>block</code>, <code>declared</code> or <code>off</code>; plus <code>path</code>, <code>print_success</code> and <code>verify_timeout_seconds</code>. See <code>SPEC-3</code>, "Git hooks".</td>
 </tr>
 <tr>
 <td><code>override_log</code></td>
@@ -184,10 +199,11 @@ children and a reference against its target whatever their type. Omitted, the ru
 name that is not a declared type is a load error naming the rule and the type, and so is an empty list. A
 rule that judges the configuration, files that are not records, a diff's changed paths, the run itself or
 a type's directory does not take the key (<code>rule '&lt;id&gt;' does not take the option 'types'</code>, with the
-reason). A listed type the rule can never judge (a <code>header_shape: none</code> type for a rule that reads a
-header, a type no <code>part_of: true</code> field targets for <code>status.children-agreement</code>, a type without the
-<code>sections</code> key a section rule reads) loads, and <code>check</code> names every such entry in one
-<code>rule-types-never-judged</code> warning notice. <code>types</code> holds the same way on <code>check --base</code>, the editor hook's
+reason). A listed type the rule never judges, by the rule's own answer to which types it judges (what
+<code>urzua explain --type &lt;name&gt;</code> lists), loads, and <code>check</code> names every such entry in one
+<code>rule-types-never-judged</code> warning notice, as <code>&lt;rule&gt; lists '&lt;type&gt;', but none of the declarations it reads
+is on that type, so none of its records is judged</code>. The reason is the same for every entry, whether the type
+has no header, is no <code>part_of: true</code> target or lacks the <code>sections</code> key the rule reads. <code>types</code> holds the same way on <code>check --base</code>, the editor hook's
 <code>check --stdin-path</code> and <code>fix</code>, composes with <code>scope: changed</code> and the rule's other options, and
 <code>urzua explain --rule &lt;id&gt;</code> shows the declared list.</p>
 <p><code>citation.issue-exists</code> takes the structured option <code>issue_refs</code> (<code>snapshot</code>, <code>repository</code>, <code>forms</code>, and
@@ -203,6 +219,18 @@ not changes. <code>decision_types</code> (type to decided statuses) and <code>ap
   section.decided-body-changed:
     level: error
     decision_types: {adr: [Accepted, Rejected, Superseded, Retired]}
+    appendable_sections: ['^Amendment \(\d{4}-\d{2}-\d{2}[,)]']
+</code></pre>
+<h3 id="dated-amendments">Dated amendments</h3>
+<p>The opt-in rule <code>section.amendment-dated</code> reports a decided record whose <code>##</code> heading matches an
+<code>amendment_marker</code> pattern but no <code>appendable_sections</code> pattern, so an undated amendment is found in a
+whole-corpus run with no <code>--base</code>. <code>decision_types</code>, <code>amendment_marker</code> and <code>appendable_sections</code> are
+required. See <code>SPEC-3</code>, "Amendments are dated".</p>
+<pre><code class="language-yaml">rules:
+  section.amendment-dated:
+    level: error
+    decision_types: {adr: [Accepted, Rejected, Superseded, Retired]}
+    amendment_marker: ['^Amendment\b']
     appendable_sections: ['^Amendment \(\d{4}-\d{2}-\d{2}[,)]']
 </code></pre>
 <h3 id="rule-vocabulary">Rule vocabulary</h3>
@@ -251,6 +279,12 @@ and a marker without its colon are load errors naming the key.</p>
 <td>replaces</td>
 </tr>
 <tr>
+<td><code>trailers</code></td>
+<td><code>claim.status-agreement</code></td>
+<td>none (no commit message is read)</td>
+<td>declares the trailer keys read as a claim</td>
+</tr>
+<tr>
 <td><code>rejected_values</code></td>
 <td><code>override.unreviewed</code></td>
 <td>none</td>
@@ -258,6 +292,18 @@ and a marker without its colon are load errors naming the key.</p>
 </tr>
 </tbody>
 </table>
+<p><code>trailers</code> makes a commit-message trailer a claim, beside a changeset's <code>closes:</code>. It is read only
+under <code>urzua check --base &lt;ref&gt;</code>: each commit on <code>&lt;merge base&gt;..HEAD</code> whose declared trailer names a
+record that is not at a closing status is a finding, worded as a closing-verb claim and filed under
+<code>commit &lt;hash&gt;</code>. The engine names no key; with the option undeclared no commit message is read, and
+declared without <code>--base</code> a notice says none was. The rule's level is set as for any rule.</p>
+<pre><code class="language-yaml">rules:
+  claim.status-agreement:
+    level: error
+    claim_paths: [.changeset]
+    closed_statuses: [Done, Fixed]
+    trailers: [Closes, Implements]
+</code></pre>
 <p>The four back-pointer options are read by every rule and command that reads a back-pointer, so they
 are declared once, on <code>embodiment.back-pointer-resolution</code>:</p>
 <pre><code class="language-yaml">rules:
@@ -303,8 +349,16 @@ urzua explain --rule embodiment.consistency
 <td>The id prefix, for example <code>ADR</code>. Used in file names, ids and <code>new</code>.</td>
 </tr>
 <tr>
+<td><code>layout</code></td>
+<td><code>file</code> (default): each record is one markdown file. <code>folder</code>: each record is a folder, read from its <code>entry</code> file, and every other file in the folder is an attachment of the record (<code>ADR-111</code>). A folder in <code>dir</code> (or, with <code>recursive</code>, beneath it) holding the entry file is one record; its id is read from the folder name, numbered (<code>SK-7-pdf/</code>) or, with <code>identity: {from: name}</code>, the name itself (<code>pdf/</code>). A folder holding a file but not the entry file is a <code>folder.entry-missing</code> finding naming it, and so is a path directly in <code>dir</code>, outside every record folder (a stray entry file, or a symlinked folder, which is never entered), unless <code>exclude_files</code> names it; under <code>recursive</code>, a folder holding only folders groups records and a folder inside a record folder belongs to that record. A markdown link (inline, or a reference definition <code>[r]: scripts/run.py</code>, percent-decoded) in the entry file or a markdown attachment resolves relative to the file holding it: one naming a file in the folder that is not there is <code>folder.attachment-missing</code>, and an attachment that no link, and no path written in prose or code (<code>scripts/run.py</code>), names is <code>folder.attachment-unreferenced</code> (a warning). The three rules are on by default once a type declares <code>layout: folder</code>. <code>check</code> reports <code>examined.attachments</code>. The editor hook (<code>check --stdin-path</code>) judges the entry file and reports <code>not-run</code> for an attachment, so a broken link added in an attachment is found only by a full <code>check</code>. <code>new</code> writes <code>&lt;dir&gt;/&lt;name&gt;/&lt;entry&gt;</code>. A <code>layout: folder</code> directory that contains another declared directory is a load error.</td>
+</tr>
+<tr>
+<td><code>entry</code></td>
+<td>The file name a folder record is read from, such as <code>SKILL.md</code> or <code>README.md</code>: a bare markdown file name. Required by <code>layout: folder</code> and refused without it.</td>
+</tr>
+<tr>
 <td><code>identity</code></td>
-<td><code>{from: filename, pattern: &lt;regex&gt;}</code>. Overrides the default <code>TYPE-NNNN-slug.md</code> file name convention. The pattern must capture <code>prefix</code> and <code>number</code> as named groups (<code>(?P&lt;prefix&gt;...)</code>, <code>(?P&lt;number&gt;...)</code>).</td>
+<td><code>{from: filename, pattern: &lt;regex&gt;}</code>. Overrides the default <code>TYPE-NNNN-slug.md</code> file name convention. The pattern must capture <code>prefix</code> and <code>number</code> as named groups (<code>(?P&lt;prefix&gt;...)</code>, <code>(?P&lt;number&gt;...)</code>). Or <code>{from: name}</code>: the id is the file name without <code>.md</code>, with no number (<code>ADR-112</code>). A name holds lowercase letters, digits and hyphens and is not all digits; another file name has no id and <code>filename.identity-pattern</code> reports it. A pointer or citation names the record as the prefix joined to the name (<code>CMD-done</code>), read as a reference only for a type that declares name ids. One name in two of the type's directories is an <code>identity.collision</code>. <code>field: &lt;name&gt;</code> names a header field that must equal the name, reported by <code>filename.title-consistency</code>. <code>new &lt;type&gt; &lt;title&gt; --name &lt;name&gt;</code> writes <code>&lt;name&gt;.md</code> (without <code>--name</code>, the name is derived from the title and the report says so); a name the type already holds is refused. <code>check</code> reports <code>examined.name_ids</code>, the records whose id was read from a name.</td>
 </tr>
 <tr>
 <td><code>exclude_files</code></td>
@@ -332,7 +386,11 @@ urzua explain --rule embodiment.consistency
 </tr>
 <tr>
 <td><code>field_formats</code></td>
-<td><code>{Field: {pattern: &lt;regex&gt;, forbid_pattern: &lt;regex&gt;, max_length: &lt;n&gt;}}</code>, at least one of the three: the shape an open-valued declared field must have. <code>pattern</code> must match and <code>forbid_pattern</code> must not; both are unanchored, so write <code>^</code> and <code>$</code> to match a whole value. <code>max_length</code> counts characters. Each element of a comma-separated or list value is judged. A blank, placeholder or pending value is left to <code>field.quality</code> and <code>field.pending</code>. Read by <code>field.value-format</code>, on by default at <code>error</code> once any type declares this key. An invalid pattern, or a field that is undeclared, the status field, or a pointer or narrative field, is refused at load.</td>
+<td><code>{Field: {pattern: &lt;regex&gt;, forbid_pattern: &lt;regex&gt;, max_length: &lt;n&gt;, whole_value: &lt;bool&gt;}}</code>, at least one of the three: the shape an open-valued declared field must have. <code>pattern</code> must match and <code>forbid_pattern</code> must not; both are unanchored, so write <code>^</code> and <code>$</code> to match a whole value. <code>max_length</code> counts characters. Each element of a comma-separated or list value is judged, unless the field also declares <code>whole_value: true</code>, which judges the whole value as one string (use it for prose, where a comma is not a separator; alone it declares nothing). A blank, placeholder or pending value is left to <code>field.quality</code> and <code>field.pending</code>. Read by <code>field.value-format</code>, on by default at <code>error</code> once any type declares this key. An invalid pattern, or a field that is undeclared, the status field, or a pointer or narrative field, is refused at load.</td>
+</tr>
+<tr>
+<td><code>schedule</code></td>
+<td><code>{target: &lt;field&gt;, estimate: &lt;field&gt;, priority: &lt;field&gt;, priority_order: [&lt;value&gt;, ...], require_priority: [&lt;status&gt;, ...], max_in: {&lt;value&gt;: &lt;n&gt;, ...}}</code>, every key optional: the declared fields that hold a record's target date (<code>YYYY-MM-DD</code>), estimate and priority. <code>priority_order</code> runs from most to least urgent; a value it omits sorts after those it lists, and with none a numeric priority sorts ascending. <code>urzua roadmap</code> orders each wave and the ready set by priority, then target, then id. <code>schedule.past-target</code> reports a target before today (or <code>--as-of</code>) on a record whose status is not a <code>success</code> or <code>failure</code> status of its type; on by default at <code>info</code> once any type declares <code>target</code>. A field that is undeclared, the status field, or a pointer or narrative field, and a <code>target</code> or <code>max_in</code> on a type with no finishing status, are refused at load. <code>require_priority</code> lists the statuses at which a record must state its priority, and <code>schedule.priority-missing</code> reports one that does not; <code>max_in</code> caps how many records of the type that are not done may hold a priority value, and <code>schedule.priority-cap</code> reports a value held by more. Both are opt-in, on at <code>warn</code> only where declared, and refuse a status not in <code>statuses.values</code>, a value not in <code>priority_order</code>, a cap below 1, or either key without <code>priority</code>.</td>
 </tr>
 <tr>
 <td><code>narrative_fields</code></td>
@@ -473,6 +531,10 @@ parent type that declares no <code>statuses.progress</code>, <code>check</code> 
 <tr>
 <td><code>blocked</code>, <code>progress</code></td>
 <td>Statuses read by the derived <code>blocked</code> value and <code>sequence.status-agreement</code>.</td>
+</tr>
+<tr>
+<td><code>paused</code></td>
+<td>Non-terminal statuses a person writes to park work on purpose. A record in one exports <code>state: paused</code>, is not <code>ready</code>, is left off <code>urzua roadmap</code>'s ready list and the board's Ready column, and as a parent does not disagree with finished or started children. Disjoint from <code>success</code>, <code>failure</code>, <code>progress</code> and <code>blocked</code>; the export's <code>state</code> and <code>ready</code> do not read <code>blocked</code>.</td>
 </tr>
 <tr>
 <td><code>delivery</code></td>

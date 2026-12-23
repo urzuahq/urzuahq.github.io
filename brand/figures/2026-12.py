@@ -41,6 +41,7 @@ RELEASES = [
     (15, "urzua", "v0.4.28", False),
     (16, "urzua", "v0.4.29", False),
     (18, "urzua", "v0.4.30", False),
+    (23, "urzua", "v0.5.0", True),
     (16, "garita", "v0.6.2", False),
     (16, "garita", "v0.6.3", False),
     (16, "decision-agent-kit", "v0.2.0", False),
@@ -65,16 +66,16 @@ ONE_LABEL = {"platform", "agent-cli-kit"}
 # Rows whose labels all sit over the line, so sparse tools take less height.
 ABOVE_ONLY = {"decision-agent-kit", "agent-cli-kit", "ui-kit", "platform"}
 # Phone rows of one tool that share a row: same colour, consecutive days.
-PHONE_SPANS = {"urzua": [(1, 2), (14, 18)]}
+PHONE_SPANS = {"urzua": [(1, 2), (14, 18)], "garita": [(16, 22)]}
 # Tags of a ONE_LABEL tool share one wide label unless more than a week separates them.
 # Releases that share the previous cluster's label on the wide timeline, where their own would run off the canvas.
 JOIN_LABEL = {("urzua", 14), ("urzua", 15), ("urzua", 16), ("urzua", 18)}
 TOOLS = ["urzua", "garita", "decision-agent-kit", "agent-cli-kit", "ui-kit", "platform", "podio"]
 VERSIONS = sum(GROUPS.get(r[2], 1) for r in RELEASES)
-assert VERSIONS == 50, VERSIONS
+assert VERSIONS == 51, VERSIONS
 TIMELINE = {
-    "title": "50 versions",
-    "accent": "in 22 days",
+    "title": "51 versions",
+    "accent": "in 23 days",
     "legend": [
         ("green", "No breaking change"),
         ("orange", "Breaking change"),
@@ -85,6 +86,8 @@ TIMELINE = {
     "podio": "In development. No release yet",
     "r2": (23, "R2"),
 }
+# v0.5.0 and the planned R2 are both on day 23: their markers sit side by side, this far apart.
+R2_SPACING = 36
 
 
 def dot(c, x, y, r, name, ring=False, pill=0):
@@ -111,12 +114,14 @@ def clusters(tool, xd, spacing=26):
     for r in RELEASES:
         if r[1] == tool:
             per_day[r[0]] = per_day.get(r[0], 0) + 1
+    if tool == "urzua":
+        per_day[TIMELINE["r2"][0]] += 1
     last_day = None
     for day, t, ver, brk in sorted((r for r in RELEASES if r[1] == tool), key=lambda r: r[0]):
         i = placed.get(day, 0)
         placed[day] = i + 1
         # Same-day dots centre on their date; a dot that would touch the previous one moves right.
-        x = xd(day) + (i - (per_day[day] - 1) / 2) * spacing
+        x = xd(day) + (i - (per_day[day] - 1) / 2) * (R2_SPACING if tool == "urzua" and day == TIMELINE["r2"][0] else spacing)
         joins = out and ((tool in ONE_LABEL and day - last_day <= 7) or day == last_day or (tool, day) in JOIN_LABEL)
         gap = spacing if joins else spacing + 12
         if out and x < out[-1][0][-1] + gap:
@@ -132,7 +137,9 @@ def clusters(tool, xd, spacing=26):
 
 
 def cluster_label(versions):
-    return versions[0] if len(versions) == 1 else f"{versions[0]} to {versions[-1]}"
+    if len(versions) == 1:
+        return versions[0]
+    return f"{versions[0].split(' to ')[0]} to {versions[-1].split(' to ')[-1]}"
 
 
 def timeline():
@@ -183,7 +190,7 @@ def timeline():
             c.text(left, cy + 18 if below else cy - 68, cluster_label(groups[k][1]), role="mono", px=33, fill=rgb("ink"))
         if tool == "urzua":
             day, name = TIMELINE["r2"]
-            x = xd(day)
+            x = xd(day) + R2_SPACING / 2
             dot(c, x, cy, 15, None, ring=True)
             w = c.d.textlength(name, font=f33) / 2
             c.text(x - w / 2, cy - 68, name, role="mono", px=33, fill=rgb("muted"))
