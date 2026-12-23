@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / ".claude" / "skills" / "blog-figures" / "scripts")
 from figure import C, fruit, rgb  # noqa: E402
 
 OUT = ROOT / "blog" / "2026-12"
-SOURCE = "Source: release notes and tags, read 21 Dec 2026"
+SOURCE = "Source: release notes and tags, read 23 Dec 2026"
 
 # (day, tool, version, breaking). Breaking is True where the release notes carry a Breaking Changes section;
 # None where there are no release notes to read (platform tags).
@@ -44,6 +44,9 @@ RELEASES = [
     (16, "garita", "v0.6.2", False),
     (16, "garita", "v0.6.3", False),
     (16, "decision-agent-kit", "v0.2.0", False),
+    (22, "garita", "v0.6.4", False),
+    (22, "decision-agent-kit", "v0.3.0", False),
+    (22, "platform", "v0.11.3", None),
     (10, "garita", "v0.5.0", True),
     (10, "garita", "v0.5.1", False),
     (10, "garita", "v0.6.0", True),
@@ -52,12 +55,13 @@ RELEASES = [
     (12, "platform", "v0.11.2", None),
 ]
 ONE_LABEL = {"platform"}
+# Tags of a ONE_LABEL tool share one wide label unless more than a week separates them.
 # Releases that share the previous cluster's label on the wide timeline, where their own would run off the canvas.
 JOIN_LABEL = {("urzua", 14), ("urzua", 15), ("urzua", 16), ("urzua", 18)}
 TOOLS = ["urzua", "garita", "decision-agent-kit", "platform", "podio"]
 TIMELINE = {
-    "title": "Twenty-nine versions",
-    "accent": "in eighteen days",
+    "title": "Thirty-two versions",
+    "accent": "in twenty-two days",
     "legend": [
         ("green", "No breaking change"),
         ("orange", "Breaking change"),
@@ -96,7 +100,7 @@ def clusters(tool, xd, spacing=26):
         placed[day] = i + 1
         # Same-day dots centre on their date; a dot that would touch the previous one moves right.
         x = xd(day) + (i - (per_day[day] - 1) / 2) * spacing
-        joins = out and (tool in ONE_LABEL or day == last_day or (tool, day) in JOIN_LABEL)
+        joins = out and ((tool in ONE_LABEL and day - last_day <= 7) or day == last_day or (tool, day) in JOIN_LABEL)
         gap = spacing if joins else spacing + 12
         if out and x < out[-1][0][-1] + gap:
             x = out[-1][0][-1] + gap
@@ -177,7 +181,7 @@ def timeline_mobile():
     import figure
 
     c = C("phone")
-    top = c.title(TIMELINE["title"], accent=TIMELINE["accent"], px=72)
+    top = c.title(TIMELINE["title"], accent=TIMELINE["accent"], px=72, y=44)
     rows = []
     for tool in TOOLS[:-1]:
         by_day = {}
@@ -196,7 +200,7 @@ def timeline_mobile():
     rows.sort(key=lambda r: (r[0], TOOLS.index(r[1])))
     rows.append((None, "podio", TIMELINE["podio"], "none", None))
     # Rows tighten as releases are added so the legend and source stay on the phone canvas.
-    y, h = top + 20, (50 if len(rows) <= 14 else max(43, 50 - 4 * (len(rows) - 14)))
+    y, h = top + 6, (50 if len(rows) <= 14 else max(43, 50 - 4 * (len(rows) - 14)))
     for day, tool, ver, col, span in rows:
         cy = y + h / 2
         if col == "none":
@@ -211,7 +215,7 @@ def timeline_mobile():
             vw = c.d.textlength(ver, font=figure.font("mono", 33)) / 2
             c.text(1020 - vw, cy - 20, ver, role="mono", px=33, fill=rgb("ink") if col else rgb("muted"))
         y += h
-    ly = y + 20
+    ly = y + 4
     for i, (name, text) in enumerate(TIMELINE["legend"]):
         lx = 80 + (i % 2) * 480
         dot(c, lx, ly + 18, 13, name, ring=name is None)
