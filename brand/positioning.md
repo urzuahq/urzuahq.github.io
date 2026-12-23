@@ -68,7 +68,7 @@ Tested on five reader agents (a CTO and four platform engineers): all five descr
 | | GitHub description | README or page lead |
 |---|---|---|
 | **Org** (site, profile) | Agent changes, held to decisions your team wrote down. | Agents open more pull requests than people can read. urzuahq decides how much review each change needs, so routine changes merge on green checks and risky ones go to people, and holds every change to the decisions your team wrote down. |
-| **garita** | Risk-based policy control layer for agent-authored change. (chosen) | garita decides how much review each change needs, from the paths it touches. Every change runs its checks; routine changes merge on green checks, risky ones need a person's approval. garita's own policy and your CI config always fall in the highest class you declare. Next, being tested: a risk score that lets routine agent changes through, with its misses published. (After the test: what works today first, the score last.) |
+| **garita** | Risk-based policy control layer for agent-authored change. (chosen) | garita decides how much review each change needs, from the paths it touches. Every change runs its checks; routine changes merge on green checks, risky ones need a person's approval. garita's own policy always falls in the highest class you declare, and so do your CI workflows unless you opt them out. Next, being tested: a risk score that lets routine agent changes through, with its misses published. (After the test: what works today first, the score last.) |
 | **urzua** | Decision records plus a policy gate, for any record type. Agent PRs fail CI when the decision or evidence they need is missing. | urzua is an ADR tool and a policy gate in one, but general-purpose. You define your record types (decisions, specs, incidents, a backlog) as files in your repo. urzua validates them, and fails a pull request when a decision or evidence your rules require is missing. It runs as a CLI, a git hook and a CI check, and returns JSON an agent can act on. (After the test: "fails a pull request when it doesn't link to an accepted decision" narrowed to what the rules require, which is what urzua does.) |
 | **podio** | Run a team of agents and decide their work from one page, with a receipt for every check. | Keep the current lead: "Agents do the work. A person decides, on one page, with a receipt for every check." |
 
@@ -80,7 +80,7 @@ Site headline (chosen): "Routine agent changes pass; risky ones get people." The
 - **Evidence:** the test, file or link a record names to show the work is done. urzua checks it exists and is linked, not that it is right.
 - **Risk class:** a level of risk you declare for parts of the repository, with how much review a change there needs.
 - **Routine:** the lowest risk class: a change there merges on green checks, with no person.
-- **Protected path:** a file or folder that always falls in the highest risk class, such as garita's own policy and your CI config, because a change there can change the checks themselves.
+- **Protected path:** a file or folder that falls in the highest risk class, such as garita's own policy and, by default, your CI workflows, because a change there can change the checks themselves.
 - **Policy:** the risk classes and paths in garita's configuration, and who must approve each.
 - **Control layer:** where garita sits, between a pull request and the merge. It decides the review; GitHub enforces it.
 

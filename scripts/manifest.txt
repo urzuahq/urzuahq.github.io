@@ -55,8 +55,8 @@ f5672024908bb2b2dc6f8896c56603d604d005aab34fe16cd90b87fc7497f767  assets/vendor/
 4d59f1b6fc1acdee8ae1fd0b7fb96ad0a13fe68a1f2ce32435d67cad49923393  blog/2026-12/garita-base.mobile.jpg
 3029b53ed8d4cea37c8fd3bdc3014bbd008d2798ee70608dc71888ee0d46a3b7  blog/2026-12/garita-fold.jpg
 449252a76560320364bccbc5e7153bca68cabfd14d3172751e886d6e794ea933  blog/2026-12/garita-fold.mobile.jpg
-2bb0cb4d792427dc0a22422e02e9b5f6094eb06c75a31bb3dee1bf43ef122919  blog/2026-12/timeline.jpg
-99c026e1440f2603b41ad5ef81b1fc0b3b7eec9c6dff8f6d70b0d72c0f85d83e  blog/2026-12/timeline.mobile.jpg
+0b3c164af9f99b8df2f43f47bd7bbc72674f9ff54a044dba94f638508c720534  blog/2026-12/timeline.jpg
+2e67f904eb279864da68be7728972a46b4c4e45887f0ed37a910396af8b84786  blog/2026-12/timeline.mobile.jpg
 3a3102f1b81d319062fe1a4d4f2223fde5f378bbedf93fd525df564aa0f60937  blog/2026-12/urzua-format.jpg
 aa76b6c98c9fcab7ea4b938a4c5b0322e984fea8f84f885b9afa697508e9ae84  blog/2026-12/urzua-format.mobile.jpg
 1d47a15d5cb9cd5890f9903a31f1a06d8a66a32b2d03e63391a1bc5a9f69c982  blog/compaction-trial/replay.jpg
@@ -174,5 +174,5 @@ b57e8b8667ea34056c76fb4b3972234754cc687fcafe4440efc7cfa439b5f135  blog/why-prote
 0d69139f220cfc9d029a3a1763c46987a6b0a260933cb288ab8976c37c99ab94  blog/why-protected-paths-dont-scale/gate-changes-itself.mobile.jpg
 0b62a9857a4249b4970c327197561f1eb9fecb660b22ba39c9958f03d392d4a9  blog/why-protected-paths-dont-scale/one-policy-every-repository.jpg
 884bbf8431f25be2707d8c6b28a57094517c1cb8a454d83547313b8e388ab06e  blog/why-protected-paths-dont-scale/one-policy-every-repository.mobile.jpg
-5245ad644723a571d0fb300c2e91aab319ac010f43dd553b3cb5e7e3c7bd53d4  docs/search-index.js
+e177fa9dac0d465f3cdfcbfbe1045a923f280ca1a97671e98935ac791a7fb329  docs/search-index.js
 a4fc39137351e12cdad7d28f8ec43f1ede0b8cdcde44aa338e117734bca8f268  start/start.md
