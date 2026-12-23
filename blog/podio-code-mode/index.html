@@ -90,7 +90,7 @@ text(seen.filter((s) =&gt; s.status === "fulfilled" &amp;&amp; s.value.files).ma
 <p>We have not yet measured whether agents now use it more. <code>podio cell --report</code> counts it, so we will be able to say.</p>
 
 <h2 id="first-test">The first test went against us</h2>
-<p>We gave fresh agents the same two jobs, some using only the shell and some only code mode. The answers matched. The times did not: on the job that reads many files, code mode took about 74 seconds and the shell about 10. On the network job the results were mixed.</p>
+<p>We gave fresh agents the same two jobs, some using only the shell and some only code mode. The answers matched, apart from one line count. The times did not: on the job that reads many files, code mode took about 74 seconds and the shell about 10. On the network job the results were mixed.</p>
 <p>The cause was not the idea. Before every command, bash was running the whole <code>~/.bashrc</code>, the file that sets up a person&rsquo;s terminal, because of the way podio started it. Each command paid 120 to 270 milliseconds for that.</p>
 <p>podio now runs that file once, and reads local files without a shell. Sixty file reads went from over 7 seconds to 4 milliseconds.</p>
 
@@ -134,7 +134,7 @@ text(seen.filter((s) =&gt; s.status === "fulfilled" &amp;&amp; s.value.files).ma
 <h2 id="limits">Limits</h2>
 <ul>
   <li><b class="k">The test is small.</b> Two runs of each job each way, one model, one machine. It compares code mode with shell scripts, not with an agent calling tools one at a time.</li>
-  <li><b class="k">It is not a sandbox.</b> A cell can do whatever the agent&rsquo;s own shell can. podio&rsquo;s tool guard checks its source against the same patterns as a shell command.</li>
+  <li><b class="k">It is not a sandbox.</b> A cell can do whatever the agent&rsquo;s own shell can. podio&rsquo;s tool guard checks its source against the patterns it refuses in a shell command, except the rule on one-off scripts, which is for the shell only.</li>
   <li><b class="k">It writes to disk.</b> Each program and its calls are kept for 30 days, and what the calls returned for one day, readable only by your user. A cell must not hold or print a secret.</li>
 </ul>
 </main>
