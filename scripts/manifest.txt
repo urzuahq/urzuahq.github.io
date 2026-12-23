@@ -174,5 +174,5 @@ b57e8b8667ea34056c76fb4b3972234754cc687fcafe4440efc7cfa439b5f135  blog/why-prote
 0d69139f220cfc9d029a3a1763c46987a6b0a260933cb288ab8976c37c99ab94  blog/why-protected-paths-dont-scale/gate-changes-itself.mobile.jpg
 0b62a9857a4249b4970c327197561f1eb9fecb660b22ba39c9958f03d392d4a9  blog/why-protected-paths-dont-scale/one-policy-every-repository.jpg
 884bbf8431f25be2707d8c6b28a57094517c1cb8a454d83547313b8e388ab06e  blog/why-protected-paths-dont-scale/one-policy-every-repository.mobile.jpg
-5245ad644723a571d0fb300c2e91aab319ac010f43dd553b3cb5e7e3c7bd53d4  docs/search-index.js
+e177fa9dac0d465f3cdfcbfbe1045a923f280ca1a97671e98935ac791a7fb329  docs/search-index.js
 a4fc39137351e12cdad7d28f8ec43f1ede0b8cdcde44aa338e117734bca8f268  start/start.md
