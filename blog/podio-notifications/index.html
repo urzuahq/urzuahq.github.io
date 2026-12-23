@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>podio now tells you when it needs you, your way · urzuahq</title>
+<meta name="description" content="podio now notifies you of every new item, reports its own silence, and sends through a tool or skill you choose. For our own setup it had never announced one: in three days, 28 things had each waited two hours or more, and podio had sent nothing.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="urzuahq">
+<meta property="og:title" content="podio now tells you when it needs you, your way">
+<meta property="og:description" content="podio now notifies you of every new item, reports its own silence, and sends through a tool or skill you choose. For our own setup it had never announced one: in three days, 28 things had each waited two hours or more, and podio had sent nothing.">
+<meta property="og:url" content="https://urzuahq.github.io/blog/podio-notifications/">
+<meta property="og:image" content="https://urzuahq.github.io/assets/og/podio-notifications.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="podio now tells you when it needs you, your way">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="podio now tells you when it needs you, your way">
+<meta name="twitter:description" content="podio now notifies you of every new item, reports its own silence, and sends through a tool or skill you choose. For our own setup it had never announced one: in three days, 28 things had each waited two hours or more, and podio had sent nothing.">
+<meta name="twitter:image" content="https://urzuahq.github.io/assets/og/podio-notifications.jpg">
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<header class="site-header"><div class="bar">
+<a class="brand" href="../../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/lockup-dark.svg"><img src="../../assets/lockup-light.svg" alt="urzua" width="142" height="28"></picture></a>
+<nav aria-label="Main"><a href="../../blog/">blog/</a><a href="../../start/">start/</a><a href="../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="wrap">
+<div class="kicker">urzuahq · podio</div>
+<h1>podio now tells you when it needs you, your way</h1>
+<p class="lead">Bring your own tool or skill. podio decides when and what to send.</p>
+<p class="byline">From podio&rsquo;s <a href="https://github.com/urzuahq/podio/blob/0871ca43d087ce86a738f36c446ac732eae468df/docs/notifications.md">notifications guide</a> and <a href="https://github.com/urzuahq/podio/blob/0871ca43d087ce86a738f36c446ac732eae468df/spec/config.md">config spec</a> at <code>0871ca4</code>, and pull requests <a href="https://github.com/urzuahq/podio/pull/255">#255</a> and <a href="https://github.com/urzuahq/podio/pull/256">#256</a>. Read on 23 December 2026.</p>
+
+<div class="tldr">
+  <b>In short</b>
+  <ul>
+    <li><b class="k">What went wrong:</b> in three days, 28 things had each waited two hours or more for urzuahq&rsquo;s maintainer, and podio had sent nothing.</li>
+    <li><b class="k">What changed:</b> every new item notifies you unless you ask for less, and podio reports silence.</li>
+    <li><b class="k">Who sends:</b> your own tool or your own skill. A tool needs no agent, and you know when it will arrive.</li>
+    <li><b class="k">What stays yours:</b> only you can turn a tool on, with your passkey.</li>
+  </ul>
+</div>
+
+<p><b class="k">In this post</b></p>
+<ul>
+  <li><a href="#changed">What changed</a></li>
+  <li><a href="#why">Why we added tools</a></li>
+  <li><a href="#own">Bring your own</a></li>
+  <li><a href="#rules">Two rules</a></li>
+  <li><a href="#limits">Limits</a></li>
+</ul>
+
+<p>podio puts the decisions that are yours on one page. That only works if you know to look. For urzuahq, the setup we use to build podio, it had never announced a single item. In three days, 28 things had each waited two hours or more for its maintainer, and podio had sent nothing.</p>
+<p>The cause was dull. podio only notified for urgent items, and almost nothing was marked urgent. Worse, nothing noticed the silence.</p>
+
+<h2 id="changed">What changed</h2>
+<ul>
+  <li>Every new item notifies you unless you ask for less.</li>
+  <li>podio reports silence. If items keep arriving and nothing goes out, the page says so and suggests why.</li>
+  <li>You choose who sends.</li>
+</ul>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="paths.mobile.jpg" width="1080" height="1350">
+<img src="paths.jpg" width="1600" height="1400" alt="Title: A tool needs no agent. A new item at the top, with an arrow down each of two paths. Tool: podio&rsquo;s page runs your program, marked no agent, and then it reaches you about two minutes after the item. Skill: the orchestrator next checks, follows your skill, and then it reaches you when the orchestrator next checks." loading="lazy" decoding="async">
+</picture>
+<figcaption>The same new item by tool and by skill: a tool runs without an agent, a skill waits for the orchestrator.</figcaption>
+</figure>
+<div class="tbl"><table>
+  <tr><th></th><th>Tool</th><th>Skill</th></tr>
+  <tr><td>What it is</td><td data-label="Tool">A program</td><td data-label="Skill">Instructions for an agent</td></tr>
+  <tr><td>Who runs it</td><td data-label="Tool">The page</td><td data-label="Skill">The orchestrator</td></tr>
+  <tr><td>Uses an agent</td><td data-label="Tool">No</td><td data-label="Skill">Yes</td></tr>
+  <tr><td>When it arrives</td><td data-label="Tool">About two minutes after the item</td><td data-label="Skill">When the orchestrator next checks</td></tr>
+</table></div>
+
+<h2 id="why">Why we added tools</h2>
+<p>A skill needs an agent to wake up, read it and act on it. In another of our orchestrators, which checks hourly, the nine notifications we could time took 8 to 52 minutes to go out. A program needs no agent and no context, and you know when it will arrive.</p>
+
+<h2 id="own">Bring your own</h2>
+<p>podio doesn&rsquo;t know about Slack, email or push services. It hands your program a little JSON, and your program does the rest:</p>
+<pre><code class="language-bash">#!/bin/sh
+jq '{text: "\(.title): \(.message)"}' |
+  curl -fsS --max-time 15 -H 'Content-Type: application/json' -d @- "$(cat ~/.config/my-webhook)"</code></pre>
+
+<h2 id="rules">Two rules</h2>
+<ul>
+  <li><b class="k">One sender.</b> With a tool on, the orchestrator stops announcing items, so you don&rsquo;t hear everything twice.</li>
+  <li><b class="k">Only you can turn a tool on, with your passkey.</b> If the file changes, podio stops running it and asks you again.</li>
+</ul>
+
+<h2 id="limits">Limits</h2>
+<ul>
+  <li>It&rsquo;s new. We turned it on for ourselves on 23 December 2026.</li>
+  <li>podio knows your tool reported success, not that the message reached you.</li>
+  <li>Your approval covers that one file, not the programs it calls.</li>
+</ul>
+</main>
+<footer class="site-footer">
+<span class="mode" aria-hidden="true">NORMAL</span>
+<span class="path">blog/podio-notifications/</span>
+<span class="end"><span>urzuahq</span><nav aria-label="Footer"><a href="../../blog/">Blog</a><a href="../../start/">Start</a><a href="../../docs/">Docs</a><a href="https://github.com/urzuahq">GitHub</a></nav></span>
+</footer>
+<script defer src="../../assets/vendor/prism/prism-core.min.js"></script>
+<script defer src="../../assets/code.js"></script>
+</body>
+</html>
