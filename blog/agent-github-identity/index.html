@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why your agents need their own GitHub identity · urzuahq</title>
+<meta name="description" content="When an agent uses your GitHub login, GitHub records its work as yours and you cannot approve it. Our fix is a GitHub App for the agents and a passkey for you.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="urzuahq">
+<meta property="og:title" content="Why your agents need their own GitHub identity">
+<meta property="og:description" content="When an agent uses your GitHub login, GitHub records its work as yours and you cannot approve it. Our fix is a GitHub App for the agents and a passkey for you.">
+<meta property="og:url" content="https://urzuahq.github.io/blog/agent-github-identity/">
+<meta property="og:image" content="https://urzuahq.github.io/assets/og/agent-github-identity.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Why your agents need their own GitHub identity">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Why your agents need their own GitHub identity">
+<meta name="twitter:description" content="When an agent uses your GitHub login, GitHub records its work as yours and you cannot approve it. Our fix is a GitHub App for the agents and a passkey for you.">
+<meta name="twitter:image" content="https://urzuahq.github.io/assets/og/agent-github-identity.jpg">
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<header class="site-header"><div class="bar">
+<a class="brand" href="../../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/lockup-dark.svg"><img src="../../assets/lockup-light.svg" alt="urzua" width="142" height="28"></picture></a>
+<nav aria-label="Main"><a href="../../blog/">blog/</a><a href="../../start/">start/</a><a href="../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="wrap">
+<div class="kicker">urzuahq · agents</div>
+<h1>Why your agents need their own GitHub identity</h1>
+<p class="lead">And why you should approve their work with a passkey.</p>
+<p class="byline">From podio&rsquo;s <a href="https://github.com/urzuahq/podio/blob/1e0d017e931addb0a2594591c8427dc7687c00e4/docs/github-sign-in.md">GitHub sign-in guide</a> and <a href="https://github.com/urzuahq/podio/blob/1e0d017e931addb0a2594591c8427dc7687c00e4/spec/page.md">page spec</a>, and platform&rsquo;s <a href="https://github.com/urzuahq/platform/blob/7a5d735f70fad301ac64c4c94b806a598daa722f/agents/identity/README.md">agent identity README</a>. Read on 23 December 2026.</p>
+
+<div class="tldr">
+  <b>In short</b>
+  <ul>
+    <li><b class="k">The problem:</b> when an agent uses your GitHub login, GitHub records its work as yours. You can&rsquo;t tell which was you, and you can&rsquo;t approve it.</li>
+    <li><b class="k">Agents get a name of their own:</b> ours is a GitHub App with tokens that last an hour.</li>
+    <li><b class="k">You prove it&rsquo;s you:</b> your passkey unlocks a GitHub token that is yours, and podio merges the exact commit you were shown.</li>
+    <li><b class="k">What it doesn&rsquo;t fix:</b> if your own login is still on the machine, an agent there can use it.</li>
+  </ul>
+</div>
+
+<p><b class="k">In this post</b></p>
+<ul>
+  <li><a href="#halves">Two halves</a></li>
+  <li><a href="#unfinished">We hadn&rsquo;t finished ourselves</a></li>
+  <li><a href="#limits">What a passkey doesn&rsquo;t fix</a></li>
+  <li><a href="#setup">How to set it up</a></li>
+</ul>
+
+<p>When an agent opens a pull request with your GitHub login, GitHub records that you wrote it. When it merges one, GitHub records that you merged it. Look back a month later and you can&rsquo;t tell which of those was you.</p>
+<p>It breaks review too. GitHub doesn&rsquo;t let an author approve their own pull request. If your agents write as you, you can&rsquo;t approve their work, and a rule that asks for your approval can never be met by you.</p>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="identity.mobile.jpg" width="1080" height="1350">
+<img src="identity.jpg" width="1600" height="1400" alt="Title: Two names: the App and you. An agent: its own App, then a one-hour token, then it opens the pull request, recorded as the App. You: your passkey, then your own GitHub token, then you merge the exact commit shown, recorded as you." loading="lazy" decoding="async">
+</picture>
+<figcaption>An agent and a person, each with their own name on GitHub: the App&rsquo;s one-hour token opens a pull request, and your passkey unlocks your own token to merge the exact commit you were shown.</figcaption>
+</figure>
+
+<h2 id="halves">Two halves</h2>
+<p><b class="k">Agents get a name of their own.</b> Ours is a GitHub App called urzuahq-agents. It can push branches, open pull requests, and merge where a repository&rsquo;s rules allow it. It can&rsquo;t change branch rules, read secrets or administer anything. Its tokens last an hour.</p>
+<p><b class="k">You prove it&rsquo;s you.</b> You can sign podio&rsquo;s page in to GitHub. Tap Merge, and your phone or computer asks for your fingerprint, face or PIN. Your passkey then unlocks a GitHub token that is yours, and podio merges the exact commit you were shown. GitHub records it as you.</p>
+<p>The token is stored encrypted. The key comes from your passkey each time and isn&rsquo;t saved on the machine. A copied file is no use without your device.</p>
+<div class="tbl"><table>
+  <tr><th></th><th>An agent</th><th>You</th></tr>
+  <tr><td>Acts on GitHub as</td><td data-label="An agent">Its own App</td><td data-label="You">Yourself</td></tr>
+  <tr><td>Proves it with</td><td data-label="An agent">A one-hour token</td><td data-label="You">Your passkey</td></tr>
+  <tr><td>Can approve its own work</td><td data-label="An agent">No</td><td data-label="You">Not applicable: you didn&rsquo;t write it</td></tr>
+</table></div>
+
+<h2 id="unfinished">We hadn&rsquo;t finished ourselves</h2>
+<p>On 23 December 2026 we checked the last 25 pull requests in three of our repositories. The agents&rsquo; App opened all 25 in platform, 19 in urzua and 16 in garita. In podio, the project that makes the case for this, it had opened none of them: every one carried the maintainer&rsquo;s name. It had opened 30 earlier ones, and then we slipped back without noticing. We moved podio and ui-kit over the same day. The old pull requests still say what they say.</p>
+
+<h2 id="limits">What a passkey doesn&rsquo;t fix</h2>
+<ul>
+  <li><b class="k">If your own login is still on the machine, an agent there can use it.</b> Ours still is. The passkey protects what goes through podio&rsquo;s page, not what an agent runs beside it. To close that gap, take your login off the machines your agents use, or run the page as a separate user.</li>
+  <li><b class="k">While an action runs, the token is in memory.</b> Another process of the same user could read it.</li>
+  <li><b class="k">If your token can&rsquo;t be used, podio falls back</b> to the machine&rsquo;s login, and the page says so.</li>
+</ul>
+
+<h2 id="setup">How to set it up</h2>
+<ol>
+  <li>Create a GitHub App for your agents, install it on their repositories, and have them push and open pull requests with its tokens.</li>
+  <li>Protect your main branch, and require an approval where you want a person.</li>
+  <li>In podio, open More and press Set up GitHub sign-in. It walks you through creating your own App and signing in.</li>
+</ol>
+</main>
+<footer class="site-footer">
+<span class="mode" aria-hidden="true">NORMAL</span>
+<span class="path">blog/agent-github-identity/</span>
+<span class="end"><span>urzuahq</span><nav aria-label="Footer"><a href="../../blog/">Blog</a><a href="../../start/">Start</a><a href="../../docs/">Docs</a><a href="https://github.com/urzuahq">GitHub</a></nav></span>
+</footer>
+<script defer src="../../assets/vendor/prism/prism-core.min.js"></script>
+<script defer src="../../assets/code.js"></script>
+</body>
+</html>
