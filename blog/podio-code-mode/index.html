@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code mode: one small program instead of forty calls · urzuahq</title>
+<meta name="description" content="podio&#x27;s agents can write one small program that makes forty calls, and only the answer comes back. Our agents hardly used it, it lost our first test, and then the repeat test showed what it is good for.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="urzuahq">
+<meta property="og:title" content="Code mode: one small program instead of forty calls">
+<meta property="og:description" content="podio&#x27;s agents can write one small program that makes forty calls, and only the answer comes back. Our agents hardly used it, it lost our first test, and then the repeat test showed what it is good for.">
+<meta property="og:url" content="https://urzuahq.github.io/blog/podio-code-mode/">
+<meta property="og:image" content="https://urzuahq.github.io/assets/og/podio-code-mode.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Code mode: one small program instead of forty calls">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Code mode: one small program instead of forty calls">
+<meta name="twitter:description" content="podio&#x27;s agents can write one small program that makes forty calls, and only the answer comes back. Our agents hardly used it, it lost our first test, and then the repeat test showed what it is good for.">
+<meta name="twitter:image" content="https://urzuahq.github.io/assets/og/podio-code-mode.jpg">
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<header class="site-header"><div class="bar">
+<a class="brand" href="../../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/lockup-dark.svg"><img src="../../assets/lockup-light.svg" alt="urzua" width="142" height="28"></picture></a>
+<nav aria-label="Main"><a href="../../blog/">blog/</a><a href="../../start/">start/</a><a href="../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="wrap">
+<div class="kicker">urzuahq · podio</div>
+<h1>Code mode: one small program instead of forty calls</h1>
+<p class="lead">Most agents call one tool, read the result, and call the next. podio&rsquo;s agents can write a small program instead: it makes all the calls, and only the answer comes back. We built it, found that our agents hardly used it, and then lost our own first test. This post covers what it is, what we fixed, and what the second test showed.</p>
+<p class="byline">From podio&rsquo;s <a href="https://github.com/urzuahq/podio/blob/30c31c0e8a912a388db8d841fe64b2e2bd52de93/docs/code-mode.md">code mode guide</a>, <a href="https://github.com/urzuahq/podio/blob/30c31c0e8a912a388db8d841fe64b2e2bd52de93/docs/research/code-mode-trial.md">trial write-up</a> and <a href="https://github.com/urzuahq/podio/blob/30c31c0e8a912a388db8d841fe64b2e2bd52de93/spec/exec-tool.md">exec tool contract</a> at <code>30c31c0</code>, and pull requests <a href="https://github.com/urzuahq/podio/pull/241">#241</a>, <a href="https://github.com/urzuahq/podio/pull/245">#245</a> and <a href="https://github.com/urzuahq/podio/pull/246">#246</a>. Read on 23 December 2026.</p>
+
+<div class="tldr">
+  <b>In short</b>
+  <ul>
+    <li><b class="k">What it is:</b> an agent writes a short JavaScript program, called a cell. The cell can make dozens of calls and compare the results. Only what it chooses to return goes back to the agent.</li>
+    <li><b class="k">What went wrong:</b> in seven days, on two machines, our agents ran 5,501 one-off scripts and barely touched code mode. Then code mode lost its first test, at about 74 seconds against 10.</li>
+    <li><b class="k">What the second test showed:</b> on a job with many network calls, code mode took 16 to 20 seconds against 42 to 62 in the shell. On local files there was no clear winner. It was a small test: two runs each way.</li>
+    <li><b class="k">When a call fails:</b> the agent asks for a retry, and podio repeats only the calls that failed.</li>
+  </ul>
+</div>
+
+<p><b class="k">In this post</b></p>
+<ul>
+  <li><a href="#what">What code mode is</a></li>
+  <li><a href="#unused">We built it, and our agents ignored it</a></li>
+  <li><a href="#first-test">The first test went against us</a></li>
+  <li><a href="#second-test">What the second test showed</a></li>
+  <li><a href="#retry">When one call fails, only that call runs again</a></li>
+  <li><a href="#get">How to turn it on</a></li>
+  <li><a href="#limits">Limits</a></li>
+</ul>
+
+<h2 id="what">What code mode is</h2>
+<p>An agent that calls tools one at a time takes a turn for each. Every result, whole logs and API replies included, stays in its context, which is the working memory it reads again on every turn.</p>
+<p>In code mode the agent writes one program. The program can ask forty pull requests for their state, compare them, and return the three that need attention. The agent reads three lines, not forty replies.</p>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="forty.mobile.jpg" width="1080" height="1350">
+<img src="forty.jpg" width="1600" height="1400" alt="Title: Forty replies, or three lines. One call at a time: 40 blue tiles for the 40 replies, which all stay in the agent's context. One program: 40 blue tiles for the 40 calls it makes and compares. An arrow leads to Back to the agent: three green tiles, three lines of what needs attention." loading="lazy" decoding="async">
+</picture>
+<figcaption>Two ways to check forty pull requests: one tool call at a time, with forty replies into the agent&rsquo;s context, or one program that makes forty calls and sends three lines back.</figcaption>
+</figure>
+<p>This cell finds the repositories with uncommitted work:</p>
+<pre><code class="language-js">const { stdout } = await tools.sh("ls -d ~/code/*/.git");
+const repos = stdout.trim().split("\n").map((p) =&gt; p.replace(/\/\.git$/, ""));
+const seen = await Promise.allSettled(repos.map(async (cwd) =&gt; {
+  const r = await tools.sh({ command: "git status --porcelain", cwd });
+  return { repo: cwd.split("/").pop(), files: r.stdout.split("\n").filter(Boolean).length };
+}));
+text(seen.filter((s) =&gt; s.status === "fulfilled" &amp;&amp; s.value.files).map((s) =&gt; s.value));</code></pre>
+<p><code>text(...)</code> on the last line is the only way anything gets back to the agent.</p>
+<p>Inside a cell, an agent can run shell commands, call GitHub, read and edit files, start a subagent, and run a command on another of your machines. For one small call, the ordinary tool is still the right choice.</p>
+
+<h2 id="unused">We built it, and our agents ignored it</h2>
+<p>podio counted what agents did on two machines over seven days: 5,501 one-off scripts, with code mode barely used until the last day.</p>
+<p>We think we know why. Claude Code normally shows an agent only the name of an added tool until the agent searches for it. Ours saw a name, and kept to the shell.</p>
+<p>So we changed three things:</p>
+<ul>
+  <li><b class="k">It loads from the start.</b> The tools ask Claude Code to show them in full when a session begins, with instructions on when to use them.</li>
+  <li><b class="k">The rule is explicit.</b> podio&rsquo;s instructions make a cell the default for any step of more than one command.</li>
+  <li><b class="k">A cell can edit files.</b> Editing several files was the main reason to leave it.</li>
+</ul>
+<p>We have not yet measured whether agents now use it more. <code>podio cell --report</code> counts it, so we will be able to say.</p>
+
+<h2 id="first-test">The first test went against us</h2>
+<p>We gave fresh agents the same two jobs, some using only the shell and some only code mode. The answers matched, apart from one line count. The times did not: on the job that reads many files, code mode took about 74 seconds and the shell about 10. On the network job the results were mixed.</p>
+<p>The cause was not the idea. Before every command, bash was running the whole <code>~/.bashrc</code>, the file that sets up a person&rsquo;s terminal, because of the way podio started it. Each command paid 120 to 270 milliseconds for that.</p>
+<p>podio now runs that file once, and reads local files without a shell. Sixty file reads went from over 7 seconds to 4 milliseconds.</p>
+
+<h2 id="second-test">What the second test showed</h2>
+<p>We ran the test again the same day, on the fixed version, with fresh agents on one model.</p>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="runs.mobile.jpg" width="1080" height="1350">
+<img src="runs.jpg" width="1600" height="1400" alt="Bar chart titled Eight runs: faster over the network, in seconds, on one scale. Local files: code mode 11.7 and 11.0; shell 9.0 and 80.3. Network, 33 GitHub calls: code mode 20.5 and 16.3; shell 61.8 and 41.8. Source: the code mode trial of 23 December 2026, two runs each way, one model, one machine." loading="lazy" decoding="async">
+</picture>
+<figcaption>All eight runs of the repeat trial, in seconds, each one shown. Two runs each way, one model, one machine.</figcaption>
+</figure>
+<div class="tbl"><table>
+  <tr><th>Job</th><th>Code mode</th><th>Shell</th></tr>
+  <tr><td>Local files (count, check links, find the longest files)</td><td data-label="Code mode">11.7 s, 11.0 s</td><td data-label="Shell">9.0 s, 80.3 s</td></tr>
+  <tr><td>Network (33 calls to GitHub across five repositories)</td><td data-label="Code mode">20.5 s, 16.3 s</td><td data-label="Shell">61.8 s, 41.8 s</td></tr>
+</table></div>
+<ul>
+  <li><b class="k">Over the network, code mode was faster.</b> Its programs asked GitHub for everything at once. They also sent about 1,000 characters back to the agent, against about 24,000 from the shell.</li>
+  <li><b class="k">On local files there was no clear winner.</b> The faster shell run beat both cells by two to three seconds. The slower one took over a minute.</li>
+  <li><b class="k">What the agent writes matters more than where it runs.</b> A shell script can also make its calls at the same time. So this shows what these agents did, not what the best script could do.</li>
+</ul>
+<p>The answers matched, apart from one line count: code mode counted a last line with no line break, which the shell&rsquo;s <code>wc</code> does not.</p>
+
+<h2 id="retry">When one call fails, only that call runs again</h2>
+<p>If nine calls of ten work, an agent used to write the program again and repeat all ten. Now it asks for a retry. podio runs the same program, answers the nine from its record of the first run, and makes only the one that failed.</p>
+<figure class="shot">
+<picture>
+<source media="(max-width: 640px)" srcset="retry.mobile.jpg" width="1080" height="1350">
+<img src="retry.jpg" width="1600" height="1000" alt="Title: Retry makes one call, not ten. First run: ten numbered tiles, nine green for the calls that worked and tile 7 red for the call that failed. Retry, the same program runs again: ten tiles, nine green answered from the record and tile 7 blue, the one call made again." loading="lazy" decoding="async">
+</picture>
+<figcaption>Ten calls, one failed: a retry answers nine from the record and makes one.</figcaption>
+</figure>
+<p>A call that timed out is different, because it may have taken effect. podio reports it as unknown and does not make it again unless the agent has checked and says so.</p>
+
+<h2 id="get">How to turn it on</h2>
+<p>Code mode is inside the podio binary. <code>podio install</code> puts it on a machine, and <code>podio wire</code> turns it on in every Claude account there. <code>podio doctor</code> checks that it answers. You need Node.js. It does not set up Codex.</p>
+<p>podio is <a href="https://github.com/urzuahq/podio">public</a> and MIT licensed. It is in development and has no release yet.</p>
+<p>If you want to see another take on code mode, <a href="https://github.com/nanocodexyz/nanocode">nanocode</a> is a good reference.</p>
+
+<h2 id="limits">Limits</h2>
+<ul>
+  <li><b class="k">The test is small.</b> Two runs of each job each way, one model, one machine. It compares code mode with shell scripts, not with an agent calling tools one at a time.</li>
+  <li><b class="k">It is not a sandbox.</b> A cell can do whatever the agent&rsquo;s own shell can. podio&rsquo;s tool guard checks its source against the patterns it refuses in a shell command, except the rule on one-off scripts, which is for the shell only.</li>
+  <li><b class="k">It writes to disk.</b> Each program and its calls are kept for 30 days, and what the calls returned for one day, readable only by your user. A cell must not hold or print a secret.</li>
+</ul>
+</main>
+<footer class="site-footer">
+<span class="mode" aria-hidden="true">NORMAL</span>
+<span class="path">blog/podio-code-mode/</span>
+<span class="end"><span>urzuahq</span><nav aria-label="Footer"><a href="../../blog/">Blog</a><a href="../../start/">Start</a><a href="../../docs/">Docs</a><a href="https://github.com/urzuahq">GitHub</a></nav></span>
+</footer>
+<script defer src="../../assets/vendor/prism/prism-core.min.js"></script>
+<script defer src="../../assets/code.js"></script>
+</body>
+</html>
