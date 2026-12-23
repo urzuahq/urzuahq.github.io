@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Command reference · urzua v0.4.20 docs · urzuahq</title>
+<title>Command reference · urzua v0.5.0 docs · urzuahq</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="urzuahq">
-<meta property="og:title" content="Command reference · urzua v0.4.20 docs">
+<meta property="og:title" content="Command reference · urzua v0.5.0 docs">
 <meta property="og:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Docs for the urzuahq tools">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Command reference · urzua v0.4.20 docs">
+<meta name="twitter:title" content="Command reference · urzua v0.5.0 docs">
 <meta name="twitter:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <link rel="icon" href="../../../assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,8 +28,8 @@
 </div></header>
 <main class="wrap docs">
 <div class="docs-search"><label for="docs-search-input">Search the docs</label><input id="docs-search-input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"></div>
-<div class="kicker">docs / urzua v0.4.20</div>
-<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.4.20/docs/reference">urzua's docs at v0.4.20</a>. Edit them there, not here.</p>
+<div class="kicker">docs / urzua v0.5.0</div>
+<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.5.0/docs/reference">urzua's docs at v0.5.0</a>. Edit them there, not here.</p>
 <h1 id="command-reference">Command reference</h1>
 <pre><code class="language-text">urzua [--config &lt;path&gt;] [--as-of &lt;YYYY-MM-DD&gt;] &lt;command&gt; ...
 </code></pre>
@@ -39,7 +39,7 @@
   the current directory.</li>
 <li><code>--as-of &lt;YYYY-MM-DD&gt;</code> evaluates every date comparison (waiver expiry, claim age, status expiry) as
   of that UTC date instead of today, and echoes it in the report's <code>as_of</code>. It is accepted by the
-  read-only modes of <code>check</code>, <code>audit</code>, <code>fix</code>, <code>reverify</code> and <code>waive</code>; it is refused with <code>--apply</code>, where it
+  read-only modes of <code>check</code>, <code>fix</code>, <code>reverify</code> and <code>waive</code>; it is refused with <code>--apply</code>, where it
   would write a revision row with a false date, and by commands that compare no dates.</li>
 </ul>
 <p>Every command prints one JSON object to stdout. Where a command has a <code>status</code>, it is one of the
@@ -51,7 +51,7 @@ invalid), <code>environment</code> (something outside the tool is missing: a rep
 <code>internal</code> (the tool failed; a panic reports this way, under <code>error</code>). <code>urzua --help</code> lists the commands and <code>urzua &lt;command&gt; --help</code> lists the flags; the pages
 below were written from that output.</p>
 <p>Every report also carries <code>next_action</code>, <code>next_action_argv</code>, <code>next_action_reason</code> and <code>next_action_inputs</code>, on every command and on a <code>not-run</code>
-report. <code>next_action</code> is one command to run next, as a string quoted for a POSIX shell such as
+report, except the verdict of <code>urzua harness run</code>, which prints none of the four (nor do <code>urzua describe</code> and <code>urzua harness hook</code>). <code>next_action</code> is one command to run next, as a string quoted for a POSIX shell such as
 <code>urzua fix --apply --ids &lt;record&gt; --actor agent</code>, or <code>null</code> when nothing is better than reading the
 findings; <code>next_action_argv</code> is the same command as an array of words with no quoting, <code>null</code> exactly
 when <code>next_action</code> is; <code>next_action_reason</code> says why, from counts, and is <code>null</code> exactly when <code>next_action</code> is;
@@ -63,6 +63,9 @@ a <code>--base</code> ref of a configured remote that is not here, <code>git fet
 <code>null</code> when the remedy is an edit or a choice only you can make (an unknown configuration key, a
 path outside the repository, a directory that is not a git repository).
 <a href="../check/"><code>check</code></a> describes how it is chosen.</p>
+<p>Every report also carries <code>schema_version</code>, the integer <code>1</code>. It is raised only when one of a
+report's existing keys changes meaning, never for a key added, so a reader that knows version <code>1</code>
+reads every key it knows the same way. <code>describe</code> is not a report and has none.</p>
 <h3 id="what-uses-the-network">What uses the network</h3>
 <p>Almost nothing. <code>check</code>, <code>fix</code> and <code>reverify</code> without <code>--apply</code>, <code>explain</code>, <code>graph</code>, <code>roadmap</code>,
 <code>rules</code>, <code>describe</code>, <code>doctor</code>, <code>export</code>, <code>board</code>, <code>index</code>, <code>migrate</code>, <code>mcp</code>, <code>init</code> and <code>harness</code> make no network call.
@@ -183,11 +186,6 @@ Four commands do:</p>
 <td>settings, hooks, lock</td>
 </tr>
 <tr>
-<td><a href="#audit"><code>audit</code></a></td>
-<td>Deprecated alias of <code>check</code></td>
-<td>no</td>
-</tr>
-<tr>
 <td><a href="#import"><code>import</code></a></td>
 <td>Not implemented</td>
 <td>no</td>
@@ -200,12 +198,11 @@ Four commands do:</p>
 <p>Two modes. <strong>Adopt</strong> (the default) proposes one record type per directory of numbered records and
 writes <code>.urzua/config.yaml</code>. It never moves or rewrites a record. <strong>Greenfield</strong>, for a repository with
 no records yet, is selected by <code>--types</code>: a comma-separated list of built-in profiles (<code>adr</code>, <code>rfc</code>,
-<code>spec</code>, <code>prd</code>), each written out into the config as an ordinary, editable <code>record_types</code> entry with
+<code>spec</code>, <code>prd</code>, <code>milestone</code>, <code>skill</code>, <code>command</code>), each written out into the config as an ordinary, editable <code>record_types</code> entry with
 its statuses and required fields, plus a starter template at <code>.urzua/templates/&lt;type&gt;.md</code> that <code>new</code>
 fills in. <code>--dir</code> is the layout root for <code>--types</code> (default <code>docs</code>): each type lives in
-<code>&lt;dir&gt;/&lt;type&gt;</code>. It must be a relative path inside the repository. On a terminal, in a repository with
-no record directory, plain <code>init</code> asks which types to govern; with no terminal it refuses rather than
-block on a prompt. An unknown or repeated type name, or <code>--dir</code> without <code>--types</code> when adopt would run,
+<code>&lt;dir&gt;/&lt;type&gt;</code>. It must be a relative path inside the repository. In a repository with no record directory,
+plain <code>init</code> refuses and names <code>init --types</code> as its next action; it never reads a terminal. An unknown or repeated type name, or <code>--dir</code> without <code>--types</code> when adopt would run,
 exits 2 and writes nothing. Greenfield does not create the type directories: <code>urzua new</code> creates one
 when it writes the first record.</p>
 <p>Both modes never overwrite an existing config (they report what exists and exit 2), except that a
@@ -221,12 +218,12 @@ no such key. The starter config sets <code>authority: {decider_table: base, waiv
 ids</code></a>. See <a href="../adopt/">Adopt an existing corpus</a>.</p>
 <h2 id="check">check</h2>
 <pre><code class="language-text">urzua check [PATHS]... [--base &lt;ref&gt;] [--fail-on error|warning] [--rules &lt;id&gt;,...]
-            [--stdin-path &lt;path&gt; [--at &lt;rev&gt;]] [--actors &lt;file&gt;]
+            [--stdin-path &lt;path&gt; [--at &lt;rev&gt;]] [--actors &lt;file&gt;] [--actors-expected]
 </code></pre>
 <p>Validates the records. Exits 1 when a finding blocks. Every flag and every output field is described
 in <a href="../check/"><code>check</code> and its JSON output</a>.</p>
 <h2 id="new">new</h2>
-<pre><code class="language-text">urzua new &lt;record-type&gt; [&lt;title&gt;] [--by &lt;name&gt;] [--in &lt;folder&gt;]
+<pre><code class="language-text">urzua new &lt;record-type&gt; [&lt;title&gt;] [--by &lt;name&gt;] [--in &lt;folder&gt;] [--name &lt;name&gt;]
 </code></pre>
 <p>Creates a record of a type declared in the config, with a stable id assigned. It never asks you to
 choose a number: it takes one past the highest in the type's directories, skipping numbers used on
@@ -237,6 +234,10 @@ fetches pull request head refs so numbers taken by open pull requests are skippe
 <p>The record is written into the type's <code>dir</code>, or into <code>--in &lt;folder&gt;</code>: one of the type's directories,
 or, for a type declared <code>recursive</code>, a folder beneath one (created if missing). Any other folder is
 refused with exit 2 before anything is written. Numbering reads every folder of a recursive type.</p>
+<p>For a type that declares <code>identity: {from: name}</code>, no number is assigned: the record is written as
+<code>&lt;name&gt;.md</code>, the name taken from <code>--name</code> or derived from the title, and the JSON's <code>name</code> says which
+(<code>source: given</code> or <code>derived</code>). A name the type already holds is refused, never suffixed; pass
+another with <code>--name</code>. Agents should always pass <code>--name</code>.</p>
 <p>The header is built from the type's <code>required_fields</code>, with the <code>Stable-Id</code>, the date, the author
 (from <code>--by</code>, <code>gh</code>, or <code>git config user.name</code>) and the type's declared initial status (or its first status when it declares none) filled in; every other
 field is left for you. A field left for you is written empty (<code>Kind:</code>), required or optional, never
@@ -246,14 +247,14 @@ the template's text, or <code>null</code>; <code>next_action_reason</code> names
 field as empty and an empty optional field not at all. If <code>.urzua/templates/&lt;type&gt;.md</code> exists, its body (title and sections) is
 appended. A type with <code>header_shape: none</code> is refused, since it has nowhere to store a stable id.</p>
 <p>Output: <code>status</code>, <code>path</code>, <code>display_number</code>, <code>stable_id</code>, <code>pull_refs</code> (whether the open pull request
-fetch ran, and which numbers it skipped and who held them), <code>skipped</code>, <code>to_fill</code>, <code>status_from</code> (where the starting status came from: <code>statuses.initial[0]</code> or <code>statuses.values[0]</code>, with the other declared initial states) and <code>notices</code> (when present: the identity used in place of <code>--by</code>, a failed fetch, a type directory that does not exist yet; whatever <code>new</code> prints to stderr is also a notice). <code>skipped</code> is always present and empty
+fetch ran, and which numbers it skipped and who held them), <code>skipped</code>, <code>to_fill</code>, <code>status_from</code> (where the starting status came from: <code>statuses.initial[0]</code> or <code>statuses.values[0]</code>, with the other declared initial states) and <code>notices</code> (when present: the identity used in place of <code>--by</code>, a failed fetch, a type directory that does not exist yet; <code>new</code> writes nothing to stderr). <code>skipped</code> is always present and empty
 when nothing was skipped: one <code>{number, reason}</code> per number, with <code>reason</code> <code>local</code>, <code>worktree &lt;path&gt;</code>
 or <code>open-pr &lt;ref&gt;</code>. When the type's directory does not exist yet, <code>new</code> numbers from 1 and creates it,
-saying so on stderr and in a <code>notices</code> entry. It resolves an identity with <code>gh api user</code> first (see <a href="#what-uses-the-network">What uses the
+saying so in a <code>notices</code> entry. It resolves an identity with <code>gh api user</code> first (see <a href="#what-uses-the-network">What uses the
 network</a>).</p>
 <h2 id="fix">fix</h2>
 <pre><code class="language-text">urzua fix [PATHS]... [--apply --ids &lt;path&gt;,... | --force] [--by &lt;name&gt;] [--actor agent|human]
-          [--tier 1] [--rebaseline --reason &lt;text&gt;] [--base &lt;ref&gt;] [--conflicts] [--stdin-path &lt;path&gt;]
+          [--tier 1] [--rebaseline --reason &lt;text&gt;] [--from-commit &lt;rev&gt;] [--base &lt;ref&gt;] [--conflicts] [--stdin-path &lt;path&gt;]
 </code></pre>
 <p>Finds fields whose stated value disagrees with what urzua computes. Read-only by default. Tier 1
 recomputes <code>Embodiment</code> and <code>Status</code>; <code>--tier</code> accepts only 1, and any other value exits 2 (the one Tier 2 repair, below, runs without it).</p>
@@ -293,11 +294,21 @@ findings print this command, <code>urzua fix --apply --ids &lt;B&gt;</code>.</p>
   (<code>next_action</code> is the <code>git show</code> of that copy, to restore it). With no base ref resolving the
   record's recent history is searched instead and a <code>fix.revision-log-base</code> warning says so. <code>fix
   --pin</code> takes <code>--base</code> and plans the log the same way.</li>
+<li><code>--from-commit &lt;rev&gt;</code> writes the evidence a closing trailer implies. For each record named by a trailer
+  of the commit <code>&lt;rev&gt;</code> whose key <code>claim.status-agreement</code> declares under <code>trailers</code>, the files the commit
+  changed are added to the record's evidence field as <code>code:</code> and <code>test:</code> locators, a file under
+  <code>embodiment.back-pointer-resolution</code>'s <code>back_pointer_paths</code> being a test when it is also under
+  <code>test_paths</code> and code otherwise (a test locator is the whole file). Without <code>--apply</code> it lists <code>added</code>
+  and <code>pins</code> per record; with <code>--apply</code> it needs <code>--reason</code> and an identity, takes no <code>--ids</code>, and pins
+  through the same <code>Pinned</code> row <code>--pin</code> writes. It never changes a <code>Status</code>: run <code>urzua fix --apply
+  --ids &lt;record&gt;</code> afterwards. A trailer naming no record is a <code>failed</code> entry naming the reference; with
+  no trailer declared <code>status</code> is <code>no-trailers-declared</code>.</li>
 <li><code>--conflicts</code> looks at the records a merge or rebase left unmerged and lists each by <code>kind</code>. Kind
   <code>pin</code> is a record whose two sides differ only in pin hashes (in the evidence field or in a Done-means
   item's evidence clause), the version field and rows added to the revision log. With <code>--apply</code> (and
-  <code>--ids</code> or <code>--force</code>, and an identity) it keeps both sides' rows (by date, and within a date the
-  merged-in side's first and this branch's last, in a merge and a rebase alike), takes the higher
+  <code>--ids</code> or <code>--force</code>, and an identity) it keeps both sides' rows (the rows of the side the commit
+  hook judges against where that side has them, then the other side's: <code>MERGE_HEAD</code>'s first in a
+  merge, <code>HEAD</code>'s first in a cherry-pick, a rebase or a stash pop), takes the higher
   version, recomputes each pin both sides moved from the merged file and appends a row saying the pin
   was recomputed on merge. Any other conflict is <code>refused</code> with its reason and left untouched; a record
   whose pinned file is itself still unmerged lists that file under <code>waits_on</code>, and <code>next_action</code> says to
@@ -358,7 +369,7 @@ more finding per draft saying it is not in effect, until they do. The command re
 <code>effective_requires</code> too.</p>
 <p>Output: <code>status</code> (<code>ok</code>, <code>partial-failure</code> or <code>not-run</code>), <code>mode</code>, <code>pending_value</code>, <code>pending_source</code>,
 <code>drafts</code> (each with <code>path</code>, <code>stable_id</code>, <code>rule</code>, <code>scope</code>, <code>findings</code> and <code>written</code>; <code>stable_id</code> is
-<code>null</code> in a preview), <code>skipped</code>, <code>unmatched_filters</code> and <code>notices</code> (when present: the identity used in place of <code>--by</code>, and what numbering reported; the same text is on stderr, but the JSON is the contract). A <code>skipped</code> entry is <code>{rule, file, reason}</code>
+<code>null</code> in a preview), <code>skipped</code>, <code>unmatched_filters</code> and <code>notices</code> (when present: the identity used in place of <code>--by</code>, and what numbering reported; nothing is written to stderr). A <code>skipped</code> entry is <code>{rule, file, reason}</code>
 (plus <code>waiver</code> when one exists) for a finding that gets no draft; <code>reason</code> is one of
 <code>already-waived</code> (a waiver for the same rule and file exists and has not expired, but is not yet
 filled in), <code>expired</code>, <code>unwaivable</code>, <code>no-file</code>, <code>matches-nothing</code>, <code>waiver-record</code>,
@@ -396,6 +407,12 @@ neither in the repository nor cited by a record exits 2.</p>
 <p>With <code>--rule</code>: what the rule is. Its <code>rule</code> object has <code>id</code>, <code>description</code>, <code>scope</code>, <code>judges</code>,
 <code>population_unit</code>, <code>spec</code>, the <code>level</code> your config sets, <code>waivable</code>, its <code>options</code> with their current
 values and its <code>actions</code>.</p>
+<p>With <code>--type &lt;name&gt;</code>: the type's declarations in full (see <code>--types --full</code>) and <code>rules_judging</code>, the enabled rules
+that judge records of the type. Each entry has the rule's <code>id</code>, its <code>level</code>, <code>level_source</code> (<code>set</code> by the
+configuration, with its line in <code>level_at</code>, or <code>default</code> for a rule that is on without an entry), <code>declared_by</code>
+(each key path that brings the type in, with its line in <code>at</code>) and <code>only_under_base</code>, true for a rule that reads
+the type's records only on <code>urzua check --base</code>. The answer comes from each rule's own code, so a rule that reads a
+type is never missing from it and none is listed that does not.</p>
 <p>With <code>--types</code>: a summary, one compact entry per declared record type in name order (<code>name</code>, <code>at</code>,
 <code>prefix</code>, <code>dirs</code>, <code>cannot_create</code> when <code>urzua new</code> refuses the type, <code>required</code> and <code>optional</code> field
 names, <code>states</code>, <code>references</code> with <code>"any"</code> for an unconstrained field and <code>none</code> when no type
@@ -424,7 +441,9 @@ scalars on one line; <code>--full</code>, <code>--type</code> and every other co
 (<code>key.path:line</code>): <code>create_command</code> (shell-quoted) or <code>cannot_create</code>, <code>prefix</code>, <code>dirs</code>, <code>template</code>
 (the conventional path <code>.urzua/templates/&lt;type&gt;.md</code>, a default, with <code>readable_when_run</code>: whether
 <code>urzua new</code>'s own read of that file, the one it uses to scaffold, returned text when the command ran;
-a file that is absent or cannot be read as UTF-8 is not used by <code>urzua new</code>), <code>header_fields</code> (a <code>pointer</code> gives its own <code>targets</code>, each pair's <code>target_types</code> with the pair's name,
+a file that is absent or cannot be read as UTF-8 is not used by <code>urzua new</code>; and <code>option_defaults</code>, the
+<code>{field, value}</code> pairs <code>urzua new</code> starts at the first option of the template's line for the field,
+present only when there are some), <code>header_fields</code> (a <code>pointer</code> gives its own <code>targets</code>, each pair's <code>target_types</code> with the pair's name,
 and <code>effective_targets</code>; a field a relation pair declares lists that pair as declared), <code>states</code>
 (with <code>new_writes</code>, the status <code>urzua new</code> writes, and <code>expiry</code>, the claim periods with the rule
 setting's level as written), <code>conditions</code> (keys, a <code>declared: ...</code> sentence, <code>counts_as_missing</code> for a
@@ -458,16 +477,56 @@ edges come from the fields the config declares as <code>pointer_fields</code> an
 forward and inverse fields of every declared <code>relation_pairs</code> entry (tagged <code>pointer</code>), plus
 <code>Supersedes</code> and <code>Superseded-by</code>.</p>
 <h2 id="roadmap">roadmap</h2>
-<pre><code class="language-text">urzua roadmap
+<pre><code class="language-text">urzua roadmap [--repo &lt;path&gt;]... [--ref &lt;rev&gt;]
+urzua roadmap [--repo &lt;path&gt;]... [--ref &lt;rev&gt;] --format html [--out &lt;path&gt;]
+urzua roadmap [--repo &lt;path&gt;]... [--ref &lt;rev&gt;] --format html --serve [--port &lt;n&gt;] [--allowed-host &lt;name&gt;]...
 </code></pre>
 <p>The order of work, computed from the records: waves, the ready set, the critical path, what each
 record blocks and a grouping. It reads the sequencing pairs declared under <code>roadmap.pairs</code> in the
 config and stores nothing. A repository that declares none gets a note (<code>no-sequencing-pair</code>), not an
 empty roadmap. Output: <code>status</code> and <code>roadmap</code> with <code>schema</code>, <code>pairs</code>, <code>waves</code>, <code>ready</code>,
-<code>critical_path</code>, <code>records</code>, <code>groups</code>, <code>needs_replan</code>, <code>cycles</code> and <code>notes</code>.</p>
+<code>critical_path</code>, <code>records</code>, <code>groups</code>, <code>needs_replan</code>, <code>cycles</code> and <code>notes</code>.
+A type that declares <code>schedule</code> (see <a href="../config/">config</a>) has its records ordered within each wave and the
+ready set by priority, then target date, then id, and each record carries the <code>target</code>, <code>estimate</code> and
+<code>priority</code> the type names.</p>
+<p><code>--format html</code> (JSON is the default) draws the roadmap as one self-contained page: each wave in order
+with each record's id, title, status, priority, target and estimate, the ready set by <code>roadmap.group_by</code>,
+the critical path and the blocked records with what they wait on. A record whose declared target is
+before today while its status is not one its type declares <code>success</code> or <code>failure</code> is marked <code>past
+target</code>, by the same test as <code>schedule.past-target</code>. A repository with no pair gets a page that says so.
+Without <code>--serve</code> it writes <code>--out</code> (default <code>.urzua/cache/roadmap.html</code>) and prints <code>status</code>, <code>file</code>,
+<code>bytes</code>, <code>record_count</code> and <code>wave_count</code>. With <code>--serve</code> it listens on 127.0.0.1 as <a href="#board"><code>board --serve</code></a>
+does (same <code>--port</code>, <code>--allowed-host</code>, <code>Host</code> check and re-read on every request, and <code>GET /stamp</code>) and
+answers <code>GET /</code> with the page; <code>/check</code> and <code>/record/&lt;id&gt;</code> are 404. <code>--out</code> and <code>--serve</code> without
+<code>--format html</code> are usage errors.</p>
+<p><code>--repo &lt;path&gt;</code> (repeatable) merges other repositories' roadmaps into the current one's, and works
+with JSON, <code>--format html</code> and <code>--serve</code> alike (a served page re-reads every repository on each
+request). Each repository is read under its own <code>.urzua/config.yaml</code> (<code>-c</code> applies to the current one
+only): its own types, status vocabulary, pairs and schedule fields. A merged roadmap names each
+repository by its directory and qualifies every id as <code>&lt;name&gt;:&lt;id&gt;</code>, so two repositories' <code>MILE-1</code>
+never collide; each record carries <code>repository</code>. A dependency written <code>&lt;name&gt;:&lt;id&gt;</code> in a
+sequencing field (<code>Depends-on: beta:TASK-1</code>, or <code>Blocks:</code> on the cited side) resolves to that record
+in a repository that is read, and orders waves, the ready set, the critical path and <code>blocks</code> across
+them; whether it is finished is judged by the cited record's own repository. A citation of a
+repository that is not read, of a record it lacks, or of a type the pair does not carry orders
+nothing and is an <code>unresolved-claim</code> note, as an unresolvable reference is without <code>--repo</code>. The
+roadmap gains <code>repositories</code>: for each repository read, <code>records_examined</code> and the <code>open_work</code> it
+contributes, so one that contributed nothing shows. Priority ranks compare as each repository's
+<code>priority_order</code> ranks them. Two repositories with one directory name, or one named twice, are a
+usage error.</p>
+<p><code>--ref &lt;rev&gt;</code> reads the records and the configuration from git objects at that revision instead of the
+working tree (the same checkout <code>check --at</code> uses): a record changed only in the working tree does not
+appear. The output gains <code>read_at</code> with the <code>rev</code> as given and the full <code>commit</code> it resolved to. A
+<code>&lt;rev&gt;</code> that does not name a commit is a usage error naming it, never an empty roadmap. With <code>--serve</code>
+the revision is resolved again on every request, so the page follows a ref that moves. <code>--ref</code>
+excludes <code>--repo</code> and <code>--config</code>, because the configuration is the revision's. urzua never fetches: to follow
+a remote, run <code>git fetch</code> outside it, on a schedule, and serve a remote-tracking ref:</p>
+<pre><code class="language-text">*/5 * * * * git -C /srv/repo fetch --quiet origin
+urzua roadmap --format html --serve --ref origin/main
+</code></pre>
 <h2 id="board">board</h2>
-<pre><code class="language-text">urzua board [--out &lt;path&gt;]
-urzua board --serve [--port &lt;n&gt;] [--allowed-host &lt;name&gt;]...
+<pre><code class="language-text">urzua board [--ref &lt;rev&gt;] [--out &lt;path&gt;]
+urzua board [--ref &lt;rev&gt;] --serve [--port &lt;n&gt;] [--allowed-host &lt;name&gt;]...
 urzua board --prompt
 </code></pre>
 <p>One HTML page of every record, laid out only from the configuration; see <a href="../board/">the board</a>. Without
@@ -475,7 +534,12 @@ urzua board --prompt
 <code>record_count</code>, <code>read</code> and any <code>notices</code>. With <code>--serve</code> it listens on 127.0.0.1 (a free port unless <code>--port</code> names one),
 prints one JSON line with <code>listening</code>, <code>address</code> and <code>port</code>, and answers <code>GET</code> until interrupted (the page refreshes itself from <code>GET /stamp</code>; see <a href="../board/">the board</a>). <code>--port</code>
 and <code>--allowed-host</code> (a <code>Host</code> name to answer besides <code>localhost</code> and <code>127.0.0.1</code>; others get 403) need <code>--serve</code>, and <code>--out</code> excludes it. The page is a file or a response, never stdout.
-<code>--prompt</code> writes no page: it prints <code>status</code> and <code>prompt</code>, the text to give a coding agent to build a custom view from <code>urzua export --format json</code>, written from this repository's configuration (its record types with their fields and statuses, and the keys the export carries); it excludes <code>--serve</code>, <code>--out</code>, <code>--port</code> and <code>--allowed-host</code>.</p>
+<code>--prompt</code> writes no page: it prints <code>status</code> and <code>prompt</code>, the text to give a coding agent to build a custom view from <code>urzua export --format json</code>, written from this repository's configuration (its record types with their fields and statuses, and the keys the export carries); it excludes <code>--serve</code>, <code>--out</code>, <code>--port</code>, <code>--allowed-host</code> and <code>--ref</code>.</p>
+<p><code>--ref &lt;rev&gt;</code> reads the records and the configuration at that revision, as <code>roadmap --ref</code> does (see
+<a href="#roadmap">roadmap</a> for the scheduled <code>git fetch</code> that pairs with <code>--ref origin/main</code>): the file's
+answer gains <code>read_at</code> (<code>rev</code> and the <code>commit</code> it resolved to), a revision that does not resolve is a usage
+error naming it, and <code>--serve</code> resolves it again on every request. <code>GET /check</code> runs <code>check</code> over the
+revision's records.</p>
 <h2 id="mcp">mcp</h2>
 <pre><code class="language-text">urzua mcp [--root &lt;dir&gt;]
 </code></pre>
@@ -510,7 +574,7 @@ enabled. Use <a href="#explain"><code>explain --rule</code></a> for one rule's o
 <p>Every command that runs, with its arguments (<code>name</code>, <code>kind</code>, <code>type</code>, <code>required</code>, <code>repeatable</code>,
 <code>means</code> and the relations between them), its profile, whether it is safe to run, and what it reads on
 standard input; also the environment variables urzua reads and its
-configuration file. It is not a report: it has no <code>status</code> and exits 0. It reads no configuration.
+configuration file. It is not a report: it has no <code>status</code> and no <code>schema_version</code>, and exits 0. It reads no configuration.
 <a href="../describe/"><code>describe</code></a> has every key.</p>
 <h2 id="migrate">migrate</h2>
 <pre><code class="language-text">urzua migrate ids [--apply]
@@ -530,7 +594,7 @@ urzua migrate schema --report --field &lt;name&gt;
   <code>unrewritten</code> (a citation in a tracked file that is not markdown, which it reports and does not edit),
   <code>stale_pins</code> (evidence pins whose file the rewrite changed; <code>fix --rebaseline</code> re-pins them),
   <code>skipped</code> (a file it leaves alone, with a <code>reason</code> such as <code>no-number</code>, <code>pattern-rejects</code>,
-  <code>target-exists</code> or <code>number-collision</code>) and <code>notices</code>. Run <code>migrate ids --apply</code> first: without a
+  <code>target-exists</code>, <code>number-collision</code> or <code>folder-record</code>) and <code>notices</code>. Run <code>migrate ids --apply</code> first: without a
   <code>Stable-Id</code> a diff cannot pair a rename with the old file, and the command says so in a
   <code>stable-id-missing</code> notice. It uses the filesystem, not <code>git mv</code>, so nothing is staged; a second
   applied run finds nothing to rename.</li>
@@ -560,13 +624,13 @@ which is most of an export's size (this repository's 22 MB export is about 3.6 M
 <code>--no-raw-text</code> alone). <code>--no-checklist-items</code> skips judging every declared checklist item's evidence against the tree, which is
 about 1.3 of the export's 1.7 seconds here (release build), and leaves <code>items</code> out of the sections. Defaults are unchanged; the board reads
 <code>raw_text</code> and the items, and not the sections' <code>content</code>.</p>
-<p><code>state</code> is one of <code>finished</code>, <code>dropped</code>, <code>under-way</code>, <code>not-started</code>, <code>open</code> or <code>none</code>, read from the type's
-<code>statuses.success</code>, <code>failure</code> and <code>progress</code> lists, and <code>state_decided_by</code> names the declaration that
+<p><code>state</code> is one of <code>finished</code>, <code>dropped</code>, <code>under-way</code>, <code>not-started</code>, <code>paused</code>, <code>open</code> or <code>none</code>, read from the type's
+<code>statuses.success</code>, <code>failure</code>, <code>paused</code> and <code>progress</code> lists, and <code>state_decided_by</code> names the declaration that
 decided it. A type that declares no <code>statuses.progress</code> cannot say work has begun, so its records that are neither
 finished nor dropped are <code>open</code>; <code>not-started</code> needs a declared progress set the status is not in. <code>waiting_on</code> is separate from it: a record can be under way and waiting. A record whose header cannot be read has
 state <code>none</code> (<code>state_decided_by</code> <code>header-unreadable</code>), is never ready and has no tree.
 <code>ready</code> means work someone can pick up: a record of a work type that has not begun (<code>not-started</code> or <code>open</code>), whose type
-declares statuses, and that waits on nothing. It is not <code>roadmap.ready</code>, which lists the open work records the declared pairs
+declares statuses, and that waits on nothing. A <code>paused</code> record is a status a person wrote to park the work (<code>statuses.paused</code>): it is never ready, and <code>children_by_state</code> counts it under <code>paused</code>, a key present only when some record type declares <code>statuses.paused</code>. <code>statuses.blocked</code> is not read here: <code>state</code> and <code>ready</code> come from the lists above and <code>roadmap.pairs</code>. It is not <code>roadmap.ready</code>, which lists the open work records the declared pairs
 reach that sit in the first wave with every dependency finished: that includes records already under way and leaves out
 records no pair reaches; the export's <code>ready</code> leaves out the former and includes the latter. Neither counts a free-text
 wait (a narrative field naming a record), only the declared pairs. The board lists the ready records that have no children.
@@ -588,6 +652,15 @@ declared index it reports <code>not-run</code>.</p>
 rewrites the snapshot file that <code>citation.issue-exists</code> checks citations against. It is the only
 command whose job is to reach the network (<code>check</code> never does; <a href="#what-uses-the-network">which commands do</a>).
 It reads <code>GITHUB_TOKEN</code> or <code>GH_TOKEN</code> when set and needs <code>curl</code>. When GitHub's first answer names the last page, the other pages are requested <code>issue_refs.workers</code> at a time (default 4, 1 to 16); the output is the same either way. A failed fetch writes nothing and exits 2. Commit the snapshot afterwards.</p>
+<h2 id="judge">judge</h2>
+<pre><code class="language-text">urzua judge &lt; query.json
+</code></pre>
+<p>Judges a proposed write: one judge query on stdin (the agent CLI contract's RFC-7: <code>schema</code>, <code>query:
+"judge"</code>, <code>base</code> as a full commit id or null for the work tree, <code>person</code>, and <code>paths</code> with each file's
+proposed content in base64), one judge report on stdout with <code>findings</code>, <code>examined</code> and a <code>verdict</code> of
+<code>allow</code>, <code>ask</code> or <code>refuse</code>, which is the editor hook's own verdict for the same edit (nested as
+<code>harness_verdict</code>). Exit 0 for <code>allow</code>, 1 for <code>ask</code> or <code>refuse</code>, 2 for <code>not-run</code>. It writes nothing,
+and a query that asks for an override is refused. <a href="https://github.com/urzuahq/urzua/blob/v0.5.0/docs/reference/judge.md"><code>judge</code></a> has every key.</p>
 <h2 id="harness">harness</h2>
 <pre><code class="language-text">urzua harness install [--adapter &lt;name&gt;] [--dry-run]
 urzua harness status
@@ -599,7 +672,7 @@ urzua harness run &lt;edit | session-start | post-command&gt;
 urzua harness hook &lt;adapter&gt; &lt;edit | post-command | session-start&gt;
 urzua harness record &lt;new | finish | amend-finish | repin | reverify | done&gt; ...
 </code></pre>
-<p>Installs and runs the agent harness. <code>hook</code> is what the agent's hook command calls: it reads the agent's hook event on stdin and prints the agent's hook output. <code>record</code> holds the steps the generated drafting and lifecycle commands run. See <a href="../agent-harness/">the agent harness</a> for what each does.</p>
+<p>Installs and runs the agent harness. <code>hook</code> is what the agent's hook command calls: it reads the agent's hook event on stdin and prints the agent's hook output. <code>record</code> holds the steps the generated drafting and lifecycle commands run; each step prints one JSON report and nothing on stderr: <code>status</code> (<code>not-run</code>, exit 2, when it refuses), the reports of the commands it ran in <code>reports</code>, and the lines for the pull request body in <code>pull_request_lines</code> (<code>SPEC-2</code>). See <a href="../agent-harness/">the agent harness</a> for what each does.</p>
 <h2 id="hooks">hooks</h2>
 <pre><code class="language-text">urzua hooks install [--dry-run] [--write-config]
 urzua hooks status
@@ -615,7 +688,7 @@ missing hook is created; an existing shell hook gets a block between <code># &gt
 first and the rest of the hook is unchanged; a hook declared under <code>hooks.&lt;hook&gt;.managed: declared</code> is not
 written. When <code>hooks.path</code> names the directory the hooks are committed in, <code>install</code> first sets this clone's
 <code>core.hooksPath</code> to it, refusing (and naming the value's scope and origin) when <code>core.hooksPath</code> already names
-another directory or the directory resolves outside the repository; <code>uninstall</code> leaves the committed files and
+another directory, with the line to add at the top of each hook there to keep that value, or the directory resolves outside the repository; <code>uninstall</code> leaves the committed files and
 unsets the local value when it is that directory; <code>status</code> reports <code>not-pointed</code> until then. It
 refuses, writing nothing and printing the line to add, a Node or Python hook, a hook without the execute bit,
 a symlinked or hard-linked hook file, and a hooks directory that resolves outside the repository and its git directory or
@@ -623,16 +696,15 @@ cannot be written. With the pre-commit
 framework it writes no hook file: the report's <code>stanza</code> is the <code>repo: local</code> entry to add, and
 <code>--write-config</code> appends it to <code>.pre-commit-config.yaml</code>.</p>
 <p><code>run</code> is what the hooks call: it runs the arguments <code>hooks.pre-commit</code> or <code>hooks.pre-push</code> names in the
-config (default <code>check --base HEAD</code> and <code>check</code>; only <code>check</code> or <code>audit</code> may be named) and prints, on
+config (default <code>check --base HEAD</code> and <code>check</code>; only <code>check</code> may be named) and prints, on
 stderr, the blocking findings' rule, file and message and the command for the full report. A clean run
 prints nothing (<code>hooks.print_success: true</code> prints <code>no blocking findings</code>). A blocking
 finding always stops the commit or push. When urzua is missing, is a release without <code>hooks run</code>, or
-cannot run, the hook prints one line saying the records were NOT checked, how to install or upgrade urzua
-and that CI will check them, and lets the commit through (<code>hooks.on_not_run: block</code> stops it instead). See
+cannot run, the hook prints the <code>not-run</code> report, one JSON object saying the records were NOT checked, how to
+install or upgrade urzua and that CI will check them, and lets the commit through. See
 <a href="../ci/#local-hooks">CI</a>.</p>
 <p>Output: <code>status</code> (<code>ok</code>, <code>drift</code> from <code>status</code> when a hook is <code>missing</code>, <code>not-wired</code>, <code>not-executable</code>,
-<code>unmanaged-call</code> (urzua is mentioned outside the managed block, which text cannot prove runs), <code>stale-policy</code>,
-<code>stale-block</code>, <code>duplicated</code>, <code>declared-missing</code>, <code>declared-not-executable</code> or <code>declared-no-call</code>; a declared hook
+<code>unmanaged-call</code> (urzua is mentioned outside the managed block, which text cannot prove runs), <code>stale-block</code>, <code>duplicated</code>, <code>declared-missing</code>, <code>declared-not-executable</code> or <code>declared-no-call</code>; a declared hook
 that is plausible is <code>declared</code>, which counts as wired), <code>not-run</code> when <code>install</code> or <code>uninstall</code> refused),
 <code>action</code>, <code>dry_run</code>, <code>layout</code>, <code>items</code> (<code>{hook, path, state}</code>), <code>stanza</code>, <code>problems</code>. <code>uninstall</code> removes
 only the blocks, restoring the file byte for byte, deletes only a hook file it created, and refuses where
@@ -646,12 +718,6 @@ empty stdin; a hook running longer than <code>hooks.verify_timeout_seconds</code
 <code>core.hooksPath</code> outside the repository needs <code>--allow-outside</code>. Output: <code>status</code> (<code>explained</code>, <code>ok</code>,
 <code>unreached</code>, <code>not-run</code>), <code>run</code>, <code>hooks</code> (<code>{hook, path, managed, reached, exit_code, timed_out, invocation,
 urzua_output, note}</code>). Exit 1 when a hook is not reached or timed out.</p>
-<h2 id="audit">audit</h2>
-<pre><code class="language-text">urzua audit
-</code></pre>
-<p>A deprecated alias of <code>check</code> over the configured rules: it prints <code>check</code>'s report plus a
-deprecation notice that never changes the exit code. It is removed in the next release. Use <code>check</code>,
-or <code>check --rules &lt;id&gt;,...</code> for a narrower run.</p>
 <h2 id="import">import</h2>
 <pre><code class="language-text">urzua import --format &lt;json|agdr&gt; [PATHS]...
 </code></pre>

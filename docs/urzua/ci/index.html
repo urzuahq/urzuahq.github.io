@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CI · urzua v0.4.20 docs · urzuahq</title>
+<title>CI · urzua v0.5.0 docs · urzuahq</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="urzuahq">
-<meta property="og:title" content="CI · urzua v0.4.20 docs">
+<meta property="og:title" content="CI · urzua v0.5.0 docs">
 <meta property="og:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Docs for the urzuahq tools">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="CI · urzua v0.4.20 docs">
+<meta name="twitter:title" content="CI · urzua v0.5.0 docs">
 <meta name="twitter:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <link rel="icon" href="../../../assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,8 +28,8 @@
 </div></header>
 <main class="wrap docs">
 <div class="docs-search"><label for="docs-search-input">Search the docs</label><input id="docs-search-input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"></div>
-<div class="kicker">docs / urzua v0.4.20</div>
-<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.4.20/docs/reference">urzua's docs at v0.4.20</a>. Edit them there, not here.</p>
+<div class="kicker">docs / urzua v0.5.0</div>
+<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.5.0/docs/reference">urzua's docs at v0.5.0</a>. Edit them there, not here.</p>
 <h1 id="ci">CI</h1>
 <p>Run urzua in CI so no change merges with a blocking finding. The repository ships a composite GitHub
 Action for this, and one extra step is worth adding if your records pin evidence.</p>
@@ -51,7 +51,7 @@ jobs:
           fetch-depth: 0   # drift reads history; a shallow checkout fails with that reason
       - uses: urzuahq/urzua/.github/actions/urzua-gate@&lt;sha&gt;
         with:
-          version: v0.4.17                     # an exact release tag
+          version: v0.4.23                     # an exact release tag
           base-ref: ${{ github.base_ref }}     # empty in a merge queue: the action reads the base from the merge_group event
 </code></pre>
 <p>Pin the action itself to a commit sha, as you would any third-party action. Grant permissions on the
@@ -62,6 +62,45 @@ keeps the checkout's token out of the repository's git config, where any later s
 itself, so the same <code>base-ref</code> line works on both events. That needs the action at <code>v0.4.16</code> or later;
 pinned at an earlier commit, it runs no <code>--base</code> check in a queue. A queue run has no pull request number, so it posts no
 comment and writes no actors file.</p>
+<p><strong>Failing closed when the actors file is missing.</strong> With <code>actors: "true"</code>, a GitHub API failure while
+writing the actors file leaves a pull-request run without one. Under <code>diff.decider-required</code>'s
+<code>require_evidence</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Pull-request run, no actors file</th>
+<th>Merge-queue run</th>
+<th>Local <code>check --base</code>, pre-commit hook</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>false</code> (default)</td>
+<td><code>info</code></td>
+<td><code>info</code></td>
+<td><code>info</code></td>
+</tr>
+<tr>
+<td><code>expected</code></td>
+<td>error, when <code>check</code> is given <code>--actors-expected</code></td>
+<td><code>info</code></td>
+<td><code>info</code></td>
+</tr>
+<tr>
+<td><code>true</code></td>
+<td>error</td>
+<td>error</td>
+<td>error</td>
+</tr>
+</tbody>
+</table>
+<p><code>expected</code> needs the caller to say which run expected an actors file: pass <code>--actors-expected</code> to <code>check
+--base</code> on a run that has a pull request number. The gate action passes it on every pull-request run
+that has <code>base-ref</code> and a pull request number, with <code>actors</code> on or off, from <code>v0.4.23</code>; with <code>actors</code>
+off, <code>expected</code> therefore fails a gated change until <code>actors</code> is turned on. An older <code>version</code> exits 2
+on the unknown flag and the gate reports NOT RUN. A workflow that runs <code>check --base</code> itself can pass
+the flag.</p>
 <p><strong>Which version.</strong> <code>version</code> must name a release that ships every rule and config key your config
 uses. A config written from these pages can be ahead of the latest release (see <a href="../install/">Install</a>);
 the run then reports <code>not-run</code> naming the rule or key the release does not know. Until a release has
@@ -108,7 +147,7 @@ posted on every run.</p>
 <tr>
 <td><code>version</code></td>
 <td>none</td>
-<td>The exact release tag to install, such as <code>v0.4.7</code>. Not a branch and not <code>latest</code>. Ignored when <code>binary</code> is set.</td>
+<td>The exact release tag to install, such as <code>v0.4.23</code>. Not a branch and not <code>latest</code>. Ignored when <code>binary</code> is set.</td>
 </tr>
 <tr>
 <td><code>sha256</code></td>
@@ -138,7 +177,12 @@ posted on every run.</p>
 <tr>
 <td><code>actors</code></td>
 <td><code>false</code></td>
-<td><code>true</code> writes the pull request's author and current approvers from the GitHub API and passes them to <code>check --base --actors</code>, for the <code>diff.decider-required</code> rule. Only for a repository that declares <code>authority</code>. Needs <code>pr-number</code>.</td>
+<td><code>true</code> writes the pull request's author and current approvers from the GitHub API and passes them to <code>check --base --actors</code>, for the <code>diff.decider-required</code> rule. Only for a repository that declares <code>authority</code>. Needs <code>pr-number</code>: a gate triggered from <code>issue_comment</code> or <code>workflow_run</code> must pass <code>pr-number</code> explicitly or the run is unmarked.</td>
+</tr>
+<tr>
+<td><code>skip-rules</code></td>
+<td>none</td>
+<td>Comma-separated rule ids the <code>check --base</code> run leaves out, for a rule another required check judges. The run is narrowed with <code>--rules</code> to every rule the whole-tree run enabled except these, so the report's <code>rules_selected</code> names what ran; an id that is no rule of the run fails the gate as not run. urzua's own CI skips <code>diff.decider-required</code>, which its <code>decider gate</code> check judges with the base branch's build.</td>
 </tr>
 <tr>
 <td><code>annotate</code></td>
@@ -209,6 +253,44 @@ from the next change on and adds a warning notice to every <code>check</code>.</
 <code>"status": "ok"</code>: any other status, a missing key, empty or unparseable output fails it. <code>urzua</code> must
 be on <code>PATH</code> (with the gate's <code>binary</code> input, call it by its path), and <code>jq</code> is preinstalled on
 GitHub-hosted runners. This is the step this repository's own CI runs.</p>
+<h2 id="a-scheduled-status-drift-report">A scheduled status-drift report</h2>
+<p><code>status.delivery-agreement</code> and <code>claim.status-agreement</code> find records whose stated status disagrees
+with their evidence or with a claim. Work that lands without anyone writing the evidence is caught
+only when something runs them, so a repository can run just those two rules on its default branch on
+a schedule. Each finding that compares a stated status with a computed or claimed one carries the
+record, its stated status, its computed (or claimed) status and, where a repair exists, the repair
+command as separate <code>detail</code> fields (a malformed or unresolved claim carries none), and <code>rules_executed[].population.examined</code> says how
+many records were judged, so a run with no finding still shows what it examined. The engine ships no
+schedule; this is an example to copy into your own <code>.github/workflows/</code>:</p>
+<pre><code class="language-yaml">name: status drift
+on:
+  schedule:
+    - cron: &quot;0 6 * * *&quot;
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  status-drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - name: install urzua
+        run: |
+          tag=v0.4.20
+          curl -fsSL --proto '=https' --tlsv1.2 -o urzua-install.sh &quot;https://raw.githubusercontent.com/urzuahq/urzua/$tag/scripts/install.sh&quot;
+          sh urzua-install.sh --version &quot;$tag&quot;
+      - name: report status drift
+        shell: bash -eo pipefail {0}
+        run: |
+          urzua check --rules status.delivery-agreement,claim.status-agreement &gt; drift.json || true
+          jq '{status, examined: [.rules_executed[] | {rule, examined: .population.examined}],
+               drifted: [.findings[] | {rule, record: .detail.record, stated: .detail.stated_status,
+                 computed: (.detail.computed_status // .detail.claimed_status), repair: .detail.repair_command}]}' drift.json
+          jq -e '.status == &quot;ok&quot;' drift.json &gt; /dev/null
+</code></pre>
+<p>The job fails when any record drifted, and its log is the report. Set <code>tag</code> to the release you use: finding <code>detail</code> first ships in the release after <code>v0.4.20</code>, so with <code>v0.4.20</code> or older the <code>record</code>, <code>stated</code>, <code>computed</code> and <code>repair</code> columns print <code>null</code>; <a href="../install/">install.md</a> describes the installer.</p>
 <h2 id="other-things-worth-a-step">Other things worth a step</h2>
 <ul>
 <li><code>urzua doctor</code> fails (exit 1) on a configuration error, including an unrecognized key. It also
@@ -218,6 +300,10 @@ GitHub-hosted runners. This is the step this repository's own CI runs.</p>
 <li><code>urzua refs refresh</code> is for a maintainer to run and commit the result; it uses the network, so it
   does not belong in the gate. (<code>check</code> and <code>check --base</code> make no network call.)</li>
 </ul>
+<h2 id="conformance-to-the-agent-cli-contract">Conformance to the agent CLI contract</h2>
+<p>urzua's own CI runs the published agent CLI contract's conformance runner over the binary it just built, in
+the <code>build</code> job of <code>checks.yml</code>, against the contract version urzua vendors. A failure turns the required <code>ci</code>
+check red. <code>make conform</code> runs the same runner locally, and <code>make ci</code> includes it.</p>
 <h2 id="local-hooks">Local hooks</h2>
 <p>A pre-commit hook that runs <code>urzua check</code> catches findings before they reach CI. One command wires
 both hooks:</p>
@@ -236,7 +322,8 @@ maintain yourself is declared under <code>hooks:</code> (<code>pre-commit: {mana
 <code>urzua hooks verify --run</code>, which runs it once, for real (urzua's check included), and reports whether it
 reached urzua. A repository that commits its hooks in a directory names it under <code>hooks:</code> (<code>path: .git-hooks</code>):
 <code>core.hooksPath</code> is set per clone, so each clone runs <code>urzua hooks install</code> once to point at it, and <code>urzua
-doctor</code> says so until it has. A clean hook run prints nothing; <code>print_success: true</code> prints a line.</p>
+doctor</code> says so until it has. A <code>core.hooksPath</code> urzua did not set is never changed: <code>install</code> refuses, naming the
+<code>git config</code> command a person may run and the line to add at the top of each hook in that directory instead. A clean hook run prints nothing; <code>print_success: true</code> prints a line.</p>
 <p>With the <a href="https://pre-commit.com">pre-commit framework</a>, add this under <code>repos:</code> in
 <code>.pre-commit-config.yaml</code> (or run <code>urzua hooks install --write-config</code>), then
 <code>pre-commit install --hook-type pre-commit --hook-type pre-push</code>:</p>
@@ -244,28 +331,31 @@ doctor</code> says so until it has. A clean hook run prints nothing; <code>print
     hooks:
       - id: urzua-pre-commit
         name: urzua (pre-commit)
-        entry: 'sh -c ''b=&quot;${URZUA_BIN:-urzua}&quot;; if command -v &quot;$b&quot; &gt;/dev/null 2&gt;&amp;1; then exec &quot;$b&quot; hooks run pre-commit; fi; echo &quot;pre-commit: urzua did not run (not installed), so the records were NOT checked; install it: https://github.com/urzuahq/urzua/blob/main/docs/reference/install.md -- CI will check them&quot; &gt;&amp;2; exit 0'''
+        entry: 'sh -c ''b=&quot;${URZUA_BIN:-urzua}&quot;; if command -v &quot;$b&quot; &gt;/dev/null 2&gt;&amp;1; then c=0; &quot;$b&quot; hooks run pre-commit || c=$?; case &quot;$c&quot; in 0) exit 0 ;; 1) exit 1 ;; esac; printf &quot;%s\n&quot; &quot;{\&quot;error\&quot;:\&quot;pre-commit: urzua exited $c without a verdict (it died, or is older than 0.4.6 and has no hooks run), so the records were NOT checked and the action goes ahead; CI will check them\&quot;,\&quot;error_kinds\&quot;:[\&quot;environment\&quot;],\&quot;next_action\&quot;:null,\&quot;next_action_argv\&quot;:null,\&quot;next_action_inputs\&quot;:[],\&quot;next_action_reason\&quot;:null,\&quot;schema_version\&quot;:1,\&quot;status\&quot;:\&quot;not-run\&quot;}&quot; &gt;&amp;2; exit 0; fi; printf &quot;%s\n&quot; &quot;{\&quot;error\&quot;:\&quot;pre-commit: urzua did not run (not installed, or not executable: URZUA_BIN, then PATH), so the records were NOT checked and the action goes ahead; CI will check them. Install it: https://github.com/urzuahq/urzua/blob/main/docs/reference/install.md\&quot;,\&quot;error_kinds\&quot;:[\&quot;environment\&quot;],\&quot;next_action\&quot;:null,\&quot;next_action_argv\&quot;:null,\&quot;next_action_inputs\&quot;:[],\&quot;next_action_reason\&quot;:null,\&quot;schema_version\&quot;:1,\&quot;status\&quot;:\&quot;not-run\&quot;}&quot; &gt;&amp;2; exit 0'''
         language: system
         pass_filenames: false
         always_run: true
         stages: [pre-commit]
       - id: urzua-pre-push
         name: urzua (pre-push)
-        entry: 'sh -c ''b=&quot;${URZUA_BIN:-urzua}&quot;; if command -v &quot;$b&quot; &gt;/dev/null 2&gt;&amp;1; then exec &quot;$b&quot; hooks run pre-push; fi; echo &quot;pre-push: urzua did not run (not installed), so the records were NOT checked; install it: https://github.com/urzuahq/urzua/blob/main/docs/reference/install.md -- CI will check them&quot; &gt;&amp;2; exit 0'''
+        entry: 'sh -c ''b=&quot;${URZUA_BIN:-urzua}&quot;; if command -v &quot;$b&quot; &gt;/dev/null 2&gt;&amp;1; then c=0; &quot;$b&quot; hooks run pre-push || c=$?; case &quot;$c&quot; in 0) exit 0 ;; 1) exit 1 ;; esac; printf &quot;%s\n&quot; &quot;{\&quot;error\&quot;:\&quot;pre-push: urzua exited $c without a verdict (it died, or is older than 0.4.6 and has no hooks run), so the records were NOT checked and the action goes ahead; CI will check them\&quot;,\&quot;error_kinds\&quot;:[\&quot;environment\&quot;],\&quot;next_action\&quot;:null,\&quot;next_action_argv\&quot;:null,\&quot;next_action_inputs\&quot;:[],\&quot;next_action_reason\&quot;:null,\&quot;schema_version\&quot;:1,\&quot;status\&quot;:\&quot;not-run\&quot;}&quot; &gt;&amp;2; exit 0; fi; printf &quot;%s\n&quot; &quot;{\&quot;error\&quot;:\&quot;pre-push: urzua did not run (not installed, or not executable: URZUA_BIN, then PATH), so the records were NOT checked and the action goes ahead; CI will check them. Install it: https://github.com/urzuahq/urzua/blob/main/docs/reference/install.md\&quot;,\&quot;error_kinds\&quot;:[\&quot;environment\&quot;],\&quot;next_action\&quot;:null,\&quot;next_action_argv\&quot;:null,\&quot;next_action_inputs\&quot;:[],\&quot;next_action_reason\&quot;:null,\&quot;schema_version\&quot;:1,\&quot;status\&quot;:\&quot;not-run\&quot;}&quot; &gt;&amp;2; exit 0'''
         language: system
         pass_filenames: false
         always_run: true
         stages: [pre-push]
 </code></pre>
 <p>The entry finds urzua as the other hooks do (<code>URZUA_BIN</code>, then <code>PATH</code>) and prints urzua's own message
-when it is missing, not the framework's "executable not found".</p>
+when it is missing, not the framework's "executable not found". A test runs this exact block under the
+framework whenever <code>pre-commit</code> is installed, and checks it is the stanza <code>install</code> writes.</p>
 <p>A hook that finds blocking findings prints their count and each one's rule, file and message, and the
-command for the full report, and stops the commit. When urzua is not installed (neither <code>URZUA_BIN</code> nor
-<code>PATH</code> finds it), is a release without <code>hooks run</code>, or the check cannot run, the hook prints one line saying
-urzua did not run, the records were NOT checked, how to install or upgrade it and that CI will check them,
-and lets the commit through: one person's install can be committed with the hooks, and a contributor who
-never installed urzua must still be able to commit. Set <code>hooks.on_not_run: block</code> to stop the commit
-instead (the message then names <code>git commit --no-verify</code>).</p>
+command for the full report, and stops the commit. That is the only thing a git hook refuses. A hook that
+cannot get a verdict from urzua (neither <code>URZUA_BIN</code> nor <code>PATH</code> finds it, it cannot start, it is a release
+without <code>hooks run</code>, it dies without a report, or the check answers <code>not-run</code>) prints the agent CLI
+contract's <code>not-run</code> report, one JSON object on stderr saying the records were NOT checked and CI will check
+them, and lets the commit or push through (<code>ADR-114</code> item 1): one person's install can be committed with the
+hooks, and a contributor who never installed urzua must still be able to commit. CI's merge gate still fails
+closed, so nothing reaches the default branch unjudged. No key, flag or environment variable turns that
+report into a block (<code>ADR-107</code> item 2).</p>
 <p><code>urzua doctor</code>, <code>urzua hooks status</code> and the harness session-start check report each hook in any of these
 layouts, and name the command that wires one that is missing. CI remains the guarantee: a hook can be
 skipped.</p>

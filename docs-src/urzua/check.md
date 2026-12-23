@@ -62,7 +62,9 @@ change that did not touch it.
   hide the dangling reference it leaves behind.
 - **References still resolve against the whole tracked corpus**, not just the changed files.
 - **A change to the config examines every record.** `scope.whole_corpus_reason` says so.
-- **An empty diff is `ok`**, with an info notice (subject `scope`) saying nothing was examined, not `not-run`.
+- **An empty diff is `ok`**, with an info notice (subject `scope`) saying no record was examined, not `not-run`.
+  When a diff rule judged a changed path that is not a record (a protected path under an `authority` gate, say),
+  the notice says how many, and `files_examined` counts them: the run examined those files.
   So is a repository with no record yet whose declared record directories all exist (the state `urzua init`
   leaves): `ok`, `files_examined: 0`, and an `empty-corpus` info notice.
 - **Diff rules only judge here.** Rules that compare a change with its base, such as
@@ -71,6 +73,10 @@ change that did not touch it.
 - `--actors <file>` hands `diff.decider-required` the pull request's author and approvers as JSON
   (`{"schema": 1, "pr_author": LOGIN, "approvers": [LOGIN, ...]}`). The CI gate writes this file;
   urzua never fetches it. It cannot be combined with `--stdin-path`.
+- `--actors-expected` marks a `--base` run that should have an actors file, a pull-request run. Under
+  `require_evidence: expected` a gated change with no `--actors` file is then an error; without the
+  flag (a merge-queue run, a local run, the pre-commit hook) it is `info`, and its message says the rule is
+  `expected` and the run was not marked. It needs `--base`.
 
 ## Other ways to scope a run
 
@@ -135,15 +141,16 @@ change that did not touch it.
 | `status` | `ok` (no findings), `findings-present`, or `not-run` (could not run; see `error`, or the warning notice when there is no `error`). Branch on this, and on `blocking`. |
 | `error` | Present when `status` is `not-run` because the run could not start: why. A run that started and established nothing has no `error`; its reason is a warning notice (subject `scope` for a path argument that matched no record, `not-run` for the rest). |
 | `as_of` | The date comparisons were made against: `date`, and `source` (`clock`, or the `--as-of` flag). |
-| `files_examined` | How many record files the run loaded. |
+| `files_examined` | How many distinct files the run examined: the record files it loaded, plus the changed paths a diff rule (one whose population unit is `changed-path`, such as `diff.decider-required`) judged on a `--base` run, each file counted once (`ADR-106`, amendment of 2026-12-11). On a run without `--base` it is the record files loaded. |
 | `examined` | What the run examined as one count per unit, added beside `files_examined`, which stays (`ADR-106`). `check` counts `files`, and `examined.files` always equals `files_examined`. A `not-run` report that could not start (it carries `error`) has neither key; one that started and selected nothing has both at `0`. |
-| `records_read_by_any_rule` | How many distinct records at least one rule examined. |
+| `records_read_by_any_rule` | How many distinct records at least one rule examined. Records only: a changed path that is not a record is never counted here, so on a `--base` run it can be lower than `files_examined` without any record going unjudged. |
 | `rules_executed` | One entry per rule this build ships (a rule that judges a second population, such as `citation.resolution` with `non_reference_field`, has a second entry, so the list can be longer than the rule count), each with its `status`, so a check that found nothing is distinguishable from a check that ran on nothing. |
 | `rules_executed[].status` | `ran`; `not-enabled` (the rule is off or not declared); `not-applicable` (enabled but the run cannot supply what it judges, for example a diff rule without `--base`). |
 | `rules_executed[].population` | For a rule that ran: its `unit` (`record`, `field`, `section`, `record-type`, ...), how many things were `eligible`, how many `examined`, how many were `out_of_scope` and how many `unreadable`. `eligible` greater than `examined` means the rule could not look at some, and the difference is not a pass. `deferred_by_scope`, present only when non-zero, counts candidates left unjudged on purpose by a path-scoped run or a `scope: changed` rule; it is part of the difference, with a notice saying why. |
 | `rules_selected` | The ids from `--rules`, or `null`. |
 | `scope` | What was selected. `source` is `tracked-sweep` (including a tracked record named directly), `argv` (a named file outside the tracked set that git does not list), `git-diff` (`--base`) or `stdin`. `base` is the ref for `git-diff`, else `null`. `record_types`, `include_untracked` and `untracked_included` are always present. A `git-diff` run adds `changed_paths`, `dependents` and `whole_corpus_reason`. A `stdin` run given `--at` adds `at`, the full id of the commit it was judged against. |
 | `blocking` | `true` exactly when the run exits 1: an unwaived error, or under `fail_on: warning` (or `--fail-on warning`) an unwaived warning. A client with no exit code, such as the MCP server's, reads this. |
+| `schema_version` | `1`, an integer. Raised only when one of the report's existing keys changes meaning, never for a key added. On every urzua report, not only `check`'s ([command reference](commands.md)). |
 | `next_action` | One command to run next, as a string quoted for a POSIX shell, or `null` when nothing is better than reading the findings. On every urzua command's JSON, not only `check`'s ([command reference](commands.md)). `check` picks, in order: `git add -- :/<paths>` when records under a declared directory are untracked and so were not examined; `git fetch --unshallow` when the clone is shallow; then, from the unwaived error and warning findings that offer a `run-command`, `urzua fix --apply --ids <records> --actor agent`, the re-pin listing `urzua fix --rebaseline --ids <records>`, the renewal listing `urzua reverify --ids <records>`, `urzua index --apply`, `urzua migrate config`. A command whose `next_action_inputs` is empty runs as printed (it resolves who is applying from `gh` or `git config user.name`; where neither is set it exits 2 asking for `--by`, so append `--by <name>`; a person running it passes `--actor human`). A write that needs a reason is never offered directly: the listing is, and the listing's own `next_action` is the apply form with its placeholder. |
 | `next_action_argv` | The same command as an array of words with no shell quoting (`["urzua", "fix", "--apply", ...]`); `null` exactly when `next_action` is. The string is these words joined and quoted for a POSIX shell, so splitting it as a shell does gives the array. |
 | `next_action_reason` | Why, from counts: `repairs 3 of 5 findings`. `null` exactly when `next_action` is. |
@@ -161,7 +168,66 @@ change that did not touch it.
 | `line` | The line, or `null`. |
 | `message` | What is wrong, in a sentence. |
 | `waived` | Present only on a finding a [waiver](waivers-and-drift.md) covers: the waiver record's path. A waived finding stays in the report and does not block. |
+| `detail` | Present on a finding whose rule computed values worth reading apart from `message`. `status.delivery-agreement` and `claim.status-agreement` carry `record`, `stated_status`, `computed_status` (or `claimed_status`) and, where the finding offers one, `repair_command`. |
 | `suggested_action` | Present when the fix is mechanical enough to name: a `kind` (`edit-field`, `edit-config`, `edit-section`, `run-command`, ...), an `op` (`set`, `add`, ...) and a `target` saying which file, field, section or config key. A program can act on it without reading `message`. |
+
+### A gated status move: `status.decider-group-needed`
+
+`status.decider-group-needed` (`ADR-109`, `MILE-391`) reports every status move an `authority`
+status gate names, and who must decide it. It never judges who approved: that is the reader of the
+host's approvals. Its severity is `info`, so it never sets `blocking`; `diff.decider-required` is
+unchanged beside it. It runs on a `--base` run and a `--stdin-path` run, and is `not-applicable`
+on a plain sweep, which has no committed copy to move from.
+
+The group's logins are read from a committed `authority` table, never from the change being
+judged: under `--base` from the base revision, under `--stdin-path` from the commit `--at` names,
+and under `--stdin-path` with no `--at` from `HEAD`'s committed configuration, even when the work
+tree's configuration differs. A gate the head declares and that revision does not is not reported;
+where that revision declares no `authority` or could not be read, the rule is `not-applicable`.
+
+The same revision decides what a record is: its type (by the directories that revision's
+configuration gives each type) and its status field come from that configuration too, so a change
+that renames a type or its status field cannot move a record out of a gate. Where that
+configuration does not load, the head's types and status field are used and a warning notice says
+so. The rule's own level comes from the change's configuration, and the type, field and gates do
+not: a configuration that sets `status.decider-group-needed: off` silences the rule. The rule is
+listed in a report only where the configuration declares `authority`: under `decider_table: head`,
+deleting `authority` in the change hides this rule, as it does `diff.decider-required`; under
+`decider_table: base`, the committed table still applies.
+
+```json
+{
+  "rule": "status.decider-group-needed",
+  "severity": "info",
+  "file": "docs/adr/ADR-0007-use-queue.md",
+  "line": null,
+  "message": "docs/adr/ADR-0007-use-queue.md: Status moved from 'Proposed' to 'Accepted' (gate: type adr to Accepted, Rejected); it needs a login in the decider group 'maintainers' (alice, bob)",
+  "detail": {
+    "record": "ADR-7",
+    "field": "Status",
+    "from": "Proposed",
+    "to": "Accepted",
+    "gate": "type adr to Accepted, Rejected",
+    "group": "maintainers",
+    "logins": ["alice", "bob"],
+    "authority_rev": "3f1c0d2e9b7a4c5d6e8f0a1b2c3d4e5f60718293"
+  }
+}
+```
+
+| `detail` key | Meaning |
+|---|---|
+| `record` | The record's id, or its path when it has no id (`file` is its path). |
+| `field` | The status field the type declares. |
+| `from` | Its committed value; omitted for a record that is new (or whose committed copy could not be read). |
+| `to` | Its value in the change. |
+| `gate` | The gate, as `diff.decider-required` names it. |
+| `group` | The gate's `by`: the decider group's id. |
+| `logins` | That group's logins, in the order the table lists them. |
+| `authority_rev` | The full commit id the table was read from. |
+
+One gated move a record makes under two gates is two findings. A consumer reads `detail` and
+never parses `message`.
 
 ## Reading a report in a script
 

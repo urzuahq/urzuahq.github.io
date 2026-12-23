@@ -35,16 +35,19 @@ rules:
 | `record_types` | map | Required. Record types by name. See below. |
 | `rules` | map | Which rules run, and at what level. See below. Absent or empty means no rule runs. |
 | `fail_on` | `error` or `warning` | The lowest finding severity that makes `check` exit 1. Default `error`. The `--fail-on` flag overrides it for one run. |
-| `embodiment` | map | The vocabulary of evidence states. See [waivers and drift](waivers-and-drift.md). |
+| `embodiment` | map | The vocabulary of evidence states: `drift`, `none`, and `tiers` highest first, each a `state` lifted by one `evidence` category. `test`, `code`, `spec` and `record` are built in; any other `evidence` name (`result`) declares a category every record type may cite in `Realized-by`, pinned like any locator. See [waivers and drift](waivers-and-drift.md#declare-the-evidence-vocabulary). |
 | `locator_resolvers` | list | How a `path#Symbol` evidence pin finds the item it pins, per file type. A line-range pin (`#L10-L40`) needs none. |
 | `relation_pairs` | list | Pairs of fields declared as inverses of each other, optionally a sequencing relation. |
 | `roadmap` | map | `pairs` (the sequencing pairs `urzua roadmap` orders by), `group_by` (fields to group by) and `work_types` (types the roadmap orders). |
 | `export` | map | `link_prefix` (optional): text put before a record's repository-relative path to make the `link` each exported record carries. Must start with `https://`, `http://` or `/`. Absent, no record carries a `link`, and the board has no link to a record's file. |
-| `new` | map | How `urzua new` numbers records. `check_open_prs` (default `false`) fetches pull request head refs to skip numbers open pull requests took; `pull_ref_patterns` (default `refs/pull/*/head`), `remote` (default `origin`), `fetch_timeout_seconds` (30), `lock_timeout_seconds` (10). |
+| `new` | map | How `urzua new` numbers records. `check_open_prs` (default `false`) fetches pull request head refs to skip numbers open pull requests took; `pull_ref_patterns` (default `refs/pull/*/head`), `remote` (default `origin`), `fetch_timeout_seconds` (30), `lock_timeout_seconds` (10), `stale_lock_seconds` (5). |
+| `waive` | map | What `urzua waive --from-report` writes and is bounded by: `title_max_chars` (default 100), `retakes` (5), `findings_heading` (`Findings`). |
+| `migrate` | map | `max_scanned_bytes` (default 2097152): a larger file is not read for citations by `urzua migrate filenames`, which lists it, and every other tracked file it did not search, under `unscanned` with the reason. |
 | `discovery` | map | `include_untracked` (default `false`): also read untracked, non-ignored files directly under a record directory, so `check` sees a draft before `git add`. |
 | `attestation` | map | Who a tool-written revision row names. `identity` is `gh-verified` (default) or `asserted`; `require_verified` (default `false`) refuses a run with no verified identity. `reason` sets the least a `--reason` must hold for `fix --rebaseline --apply` and `reverify --apply`: `min_words` (default `3`, runs holding a letter or digit) and `min_chars` (default `12`). |
-| `harness` | map | The agent harness. See [the agent harness](agent-harness.md). `report_outside_writes` (default `false`) brings back the notice for an allowed write outside the repository. Its `limits` map sets the hook timeout and the input caps, each of which may be raised but never lowered below its default; see [limits](agent-harness.md#limits). |
+| `harness` | map | The agent harness. See [the agent harness](agent-harness.md). `report_outside_writes` (default `false`) brings back the notice for an allowed write outside the repository. `update_command` and `guardrails.session-start.output.version` (`off`, `info`, `warning`) shape the session-start line that says the installed bundle is newer than this binary; see [the newer-bundle notice](agent-harness.md#the-newer-bundle-notice). Its `limits` map sets the hook timeout and the input caps, each of which may be raised but never lowered below its default; see [limits](agent-harness.md#limits). `guardrails.protected-paths.refuse_at_edit` names the protected paths an agent's edit is refused at; every other protected path is reported after the edit (see [refused at edit time, or reported after it](agent-harness.md#refused-at-edit-time-or-reported-after-it)). `guardrails.protected-paths.judge` (`command`, `timeout_s`, `on_error`) puts an edit the guardrail would refuse to a command first; see [a judge for protected-path edits](agent-harness.md#a-judge-for-protected-path-edits). |
 | `authority` | map | Who may accept a record or change a protected path. Read by the harness guardrails and by the `diff.decider-required` rule. See `SPEC-3`, "Who may accept a record". |
+| `hooks` | map | What the git hooks `urzua hooks install` wires run: `pre-commit` and `pre-push`, each a list of `check` arguments, `off` (the repository does not wire that hook: `doctor` does not warn for it, `install` writes nothing for it and `hooks run` says it is off) or `{command, managed}` with `managed` `block`, `declared` or `off`; plus `path`, `print_success` and `verify_timeout_seconds`. See `SPEC-3`, "Git hooks". |
 | `override_log` | path | A committed log of editor-hook overrides, read by `override.unreviewed`. |
 | `block_on` | `introduced` or `all` | Which errors the editor hook blocks on. Default `introduced`. |
 
@@ -97,10 +100,11 @@ children and a reference against its target whatever their type. Omitted, the ru
 name that is not a declared type is a load error naming the rule and the type, and so is an empty list. A
 rule that judges the configuration, files that are not records, a diff's changed paths, the run itself or
 a type's directory does not take the key (`rule '<id>' does not take the option 'types'`, with the
-reason). A listed type the rule can never judge (a `header_shape: none` type for a rule that reads a
-header, a type no `part_of: true` field targets for `status.children-agreement`, a type without the
-`sections` key a section rule reads) loads, and `check` names every such entry in one
-`rule-types-never-judged` warning notice. `types` holds the same way on `check --base`, the editor hook's
+reason). A listed type the rule never judges, by the rule's own answer to which types it judges (what
+`urzua explain --type <name>` lists), loads, and `check` names every such entry in one
+`rule-types-never-judged` warning notice, as `<rule> lists '<type>', but none of the declarations it reads
+is on that type, so none of its records is judged`. The reason is the same for every entry, whether the type
+has no header, is no `part_of: true` target or lacks the `sections` key the rule reads. `types` holds the same way on `check --base`, the editor hook's
 `check --stdin-path` and `fix`, composes with `scope: changed` and the rule's other options, and
 `urzua explain --rule <id>` shows the declared list.
 
@@ -124,6 +128,22 @@ rules:
     appendable_sections: ['^Amendment \(\d{4}-\d{2}-\d{2}[,)]']
 ```
 
+### Dated amendments
+
+The opt-in rule `section.amendment-dated` reports a decided record whose `##` heading matches an
+`amendment_marker` pattern but no `appendable_sections` pattern, so an undated amendment is found in a
+whole-corpus run with no `--base`. `decision_types`, `amendment_marker` and `appendable_sections` are
+required. See `SPEC-3`, "Amendments are dated".
+
+```yaml
+rules:
+  section.amendment-dated:
+    level: error
+    decision_types: {adr: [Accepted, Rejected, Superseded, Retired]}
+    amendment_marker: ['^Amendment\b']
+    appendable_sections: ['^Amendment \(\d{4}-\d{2}-\d{2}[,)]']
+```
+
 ### Rule vocabulary
 
 The words rules compare against are options, each defaulting to the list built in before it
@@ -138,7 +158,23 @@ and a marker without its colon are load errors naming the key.
 | `comment_leaders` | `embodiment.back-pointer-resolution` | `<!--` `///` `//!` `//` `/*` `--` `#` `;` `*` | replaces |
 | `trailing_comment_leaders` | `embodiment.back-pointer-resolution` | `<!--` `//` `/*` `--` `#` | replaces |
 | `closing_verbs` | `claim.status-agreement` | `closes` `fixes` `resolves` | replaces |
+| `trailers` | `claim.status-agreement` | none (no commit message is read) | declares the trailer keys read as a claim |
 | `rejected_values` | `override.unreviewed` | none | adds to blank, dashes, the placeholder words and `pending` |
+
+`trailers` makes a commit-message trailer a claim, beside a changeset's `closes:`. It is read only
+under `urzua check --base <ref>`: each commit on `<merge base>..HEAD` whose declared trailer names a
+record that is not at a closing status is a finding, worded as a closing-verb claim and filed under
+`commit <hash>`. The engine names no key; with the option undeclared no commit message is read, and
+declared without `--base` a notice says none was. The rule's level is set as for any rule.
+
+```yaml
+rules:
+  claim.status-agreement:
+    level: error
+    claim_paths: [.changeset]
+    closed_statuses: [Done, Fixed]
+    trailers: [Closes, Implements]
+```
 
 The four back-pointer options are read by every rule and command that reads a back-pointer, so they
 are declared once, on `embodiment.back-pointer-resolution`:
@@ -176,14 +212,17 @@ record_types:
 | `extra_dirs` | More directories holding records of the same type. They share one id namespace with `dir`, and `new` numbers past the highest id in any of them. |
 | `recursive` | `true` makes `dir` and each `extra_dirs` entry hold records in every folder beneath them too, for layouts by year or by team. One id namespace still spans them, so one number in two folders is an `identity.collision`. `new --in <folder>` writes into one of those folders. A recursive directory that contains another declared directory is a load error. Omitted means `false`. |
 | `prefix` | The id prefix, for example `ADR`. Used in file names, ids and `new`. |
-| `identity` | `{from: filename, pattern: <regex>}`. Overrides the default `TYPE-NNNN-slug.md` file name convention. The pattern must capture `prefix` and `number` as named groups (`(?P<prefix>...)`, `(?P<number>...)`). |
+| `layout` | `file` (default): each record is one markdown file. `folder`: each record is a folder, read from its `entry` file, and every other file in the folder is an attachment of the record (`ADR-111`). A folder in `dir` (or, with `recursive`, beneath it) holding the entry file is one record; its id is read from the folder name, numbered (`SK-7-pdf/`) or, with `identity: {from: name}`, the name itself (`pdf/`). A folder holding a file but not the entry file is a `folder.entry-missing` finding naming it, and so is a path directly in `dir`, outside every record folder (a stray entry file, or a symlinked folder, which is never entered), unless `exclude_files` names it; under `recursive`, a folder holding only folders groups records and a folder inside a record folder belongs to that record. A markdown link (inline, or a reference definition `[r]: scripts/run.py`, percent-decoded) in the entry file or a markdown attachment resolves relative to the file holding it: one naming a file in the folder that is not there is `folder.attachment-missing`, and an attachment that no link, and no path written in prose or code (`scripts/run.py`), names is `folder.attachment-unreferenced` (a warning). The three rules are on by default once a type declares `layout: folder`. `check` reports `examined.attachments`. The editor hook (`check --stdin-path`) judges the entry file and reports `not-run` for an attachment, so a broken link added in an attachment is found only by a full `check`. `new` writes `<dir>/<name>/<entry>`. A `layout: folder` directory that contains another declared directory is a load error. |
+| `entry` | The file name a folder record is read from, such as `SKILL.md` or `README.md`: a bare markdown file name. Required by `layout: folder` and refused without it. |
+| `identity` | `{from: filename, pattern: <regex>}`. Overrides the default `TYPE-NNNN-slug.md` file name convention. The pattern must capture `prefix` and `number` as named groups (`(?P<prefix>...)`, `(?P<number>...)`). Or `{from: name}`: the id is the file name without `.md`, with no number (`ADR-112`). A name holds lowercase letters, digits and hyphens and is not all digits; another file name has no id and `filename.identity-pattern` reports it. A pointer or citation names the record as the prefix joined to the name (`CMD-done`), read as a reference only for a type that declares name ids. One name in two of the type's directories is an `identity.collision`. `field: <name>` names a header field that must equal the name, reported by `filename.title-consistency`. `new <type> <title> --name <name>` writes `<name>.md` (without `--name`, the name is derived from the title and the report says so); a name the type already holds is refused. `check` reports `examined.name_ids`, the records whose id was read from a name. |
 | `exclude_files` | File names directly in `dir` that are not records, such as `README.md`. |
 | `header_shape` | `yaml-frontmatter` (default) or `none`. |
 | `required_fields` | Fields every record must carry with a real value. `header.required-fields` and `field.quality` read it. |
 | `known_fields` | The closed set of fields a record may carry besides `required_fields`. Declare it, even as `[]`, to make the field set a conscious choice. |
 | `pointer_fields` | Fields that name other records, resolved by `pointer.resolution`. An entry may be `{name: Parent, targets: [epic]}` to limit the record types the field may name; see below. |
 | `field_values` | `{Field: [value, ...]}`: the values a declared field may hold, compared exactly; each element of a comma-separated or list value is checked. Read by `field.value-not-declared`, on by default at `error` once any type declares this key. Not for the status field (`statuses.values`) or a pointer or narrative field. |
-| `field_formats` | `{Field: {pattern: <regex>, forbid_pattern: <regex>, max_length: <n>}}`, at least one of the three: the shape an open-valued declared field must have. `pattern` must match and `forbid_pattern` must not; both are unanchored, so write `^` and `$` to match a whole value. `max_length` counts characters. Each element of a comma-separated or list value is judged. A blank, placeholder or pending value is left to `field.quality` and `field.pending`. Read by `field.value-format`, on by default at `error` once any type declares this key. An invalid pattern, or a field that is undeclared, the status field, or a pointer or narrative field, is refused at load. |
+| `field_formats` | `{Field: {pattern: <regex>, forbid_pattern: <regex>, max_length: <n>, whole_value: <bool>}}`, at least one of the three: the shape an open-valued declared field must have. `pattern` must match and `forbid_pattern` must not; both are unanchored, so write `^` and `$` to match a whole value. `max_length` counts characters. Each element of a comma-separated or list value is judged, unless the field also declares `whole_value: true`, which judges the whole value as one string (use it for prose, where a comma is not a separator; alone it declares nothing). A blank, placeholder or pending value is left to `field.quality` and `field.pending`. Read by `field.value-format`, on by default at `error` once any type declares this key. An invalid pattern, or a field that is undeclared, the status field, or a pointer or narrative field, is refused at load. |
+| `schedule` | `{target: <field>, estimate: <field>, priority: <field>, priority_order: [<value>, ...], require_priority: [<status>, ...], max_in: {<value>: <n>, ...}}`, every key optional: the declared fields that hold a record's target date (`YYYY-MM-DD`), estimate and priority. `priority_order` runs from most to least urgent; a value it omits sorts after those it lists, and with none a numeric priority sorts ascending. `urzua roadmap` orders each wave and the ready set by priority, then target, then id. `schedule.past-target` reports a target before today (or `--as-of`) on a record whose status is not a `success` or `failure` status of its type; on by default at `info` once any type declares `target`. A field that is undeclared, the status field, or a pointer or narrative field, and a `target` or `max_in` on a type with no finishing status, are refused at load. `require_priority` lists the statuses at which a record must state its priority, and `schedule.priority-missing` reports one that does not; `max_in` caps how many records of the type that are not done may hold a priority value, and `schedule.priority-cap` reports a value held by more. Both are opt-in, on at `warn` only where declared, and refuse a status not in `statuses.values`, a value not in `priority_order`, a cap below 1, or either key without `priority`. |
 | `narrative_fields` | Fields that name other records without being a dependency. They are resolved like pointer fields and appear in `urzua graph` tagged `narrative`. |
 | `spec` | The id of the spec that documents the type (`SPEC-16`). |
 | `relation_fields` | Which field plays which role, for the tool: `status`, `embodiment_state`, `embodiment_locator`, `supersession`, `date`, `author`, `title`. `new` fills `date`, `author` and `title`. |
@@ -260,6 +299,7 @@ parent type that declares no `statuses.progress`, `check` says so in one notice.
 | `pending` | The type's placeholder vocabulary: whole values (`unknown`) and `{pattern: <regex>}` entries that count as missing. |
 | `placeholders` | Whole values (compared without case) that are unedited template text, replacing the built-in words `name`, `name(s)`, `yyyy-mm-dd`, `tbd`, `todo`, `(project lead)`, `(session author)` for this type. An empty list is a load error. |
 | `blocked`, `progress` | Statuses read by the derived `blocked` value and `sequence.status-agreement`. |
+| `paused` | Non-terminal statuses a person writes to park work on purpose. A record in one exports `state: paused`, is not `ready`, is left off `urzua roadmap`'s ready list and the board's Ready column, and as a parent does not disagree with finished or started children. Disjoint from `success`, `failure`, `progress` and `blocked`; the export's `state` and `ready` do not read `blocked`. |
 | `delivery` | How a status agrees with delivery evidence, including per-item evidence in a list-form "Done means" section (`items`). See [the checklist page](checklist.md) for a complete block and record, and `SPEC-3`, "Done-means items". |
 
 A vocabulary and a requirement keyed on another field: `Kind` must be one of three values, and a bug must carry a `Severity`.

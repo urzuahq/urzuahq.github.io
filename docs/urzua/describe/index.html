@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>urzua describe · urzua v0.4.20 docs · urzuahq</title>
+<title>urzua describe · urzua v0.5.0 docs · urzuahq</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="urzuahq">
-<meta property="og:title" content="urzua describe · urzua v0.4.20 docs">
+<meta property="og:title" content="urzua describe · urzua v0.5.0 docs">
 <meta property="og:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Docs for the urzuahq tools">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="urzua describe · urzua v0.4.20 docs">
+<meta name="twitter:title" content="urzua describe · urzua v0.5.0 docs">
 <meta name="twitter:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <link rel="icon" href="../../../assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,8 +28,8 @@
 </div></header>
 <main class="wrap docs">
 <div class="docs-search"><label for="docs-search-input">Search the docs</label><input id="docs-search-input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"></div>
-<div class="kicker">docs / urzua v0.4.20</div>
-<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.4.20/docs/reference">urzua's docs at v0.4.20</a>. Edit them there, not here.</p>
+<div class="kicker">docs / urzua v0.5.0</div>
+<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.5.0/docs/reference">urzua's docs at v0.5.0</a>. Edit them there, not here.</p>
 <h1 id="urzua-describe"><code>urzua describe</code></h1>
 <pre><code class="language-text">urzua describe
 </code></pre>
@@ -37,7 +37,7 @@
 command takes, the environment variables and the configuration file urzua reads. An agent or a
 consuming gate reads it instead of <code>--help</code>. It follows the <code>describe</code> shape of the published agent
 CLI contract (its RFC-4, section 6) and validates against that contract's <code>describe.schema.json</code>.</p>
-<p>It is not a report: it has no <code>status</code> and no <code>next_action</code> keys, and it exits 0. If it cannot
+<p>It is not a report: it has no <code>status</code>, no <code>schema_version</code> and no <code>next_action</code> keys, and it exits 0. If it cannot
 describe the command line it prints a <code>not-run</code> report and exits 2, like any other command. It reads
 no configuration and no records, so it answers in any directory.</p>
 <h2 id="top-level">Top level</h2>
@@ -67,7 +67,7 @@ no configuration and no records, so it answers in any directory.</p>
 </tr>
 <tr>
 <td><code>args</code></td>
-<td><code>[]</code>. No option is accepted and honoured by every command, so each is declared on the commands that take it: <code>--as-of</code> on <code>check</code>, <code>audit</code>, <code>fix</code>, <code>reverify</code> and <code>waive</code>, and <code>--config</code> on every command but <code>rules</code>, <code>import</code>, <code>harness adapters</code>, <code>harness hook</code> and <code>harness record</code>, which never read it.</td>
+<td><code>[]</code>. No option is accepted and honoured by every command, so each is declared on the commands that take it: <code>--as-of</code> on <code>check</code>, <code>fix</code>, <code>reverify</code> and <code>waive</code>, and <code>--config</code> on every command but <code>rules</code>, <code>import</code>, <code>harness adapters</code>, <code>harness hook</code> and <code>harness record</code>, which never read it.</td>
 </tr>
 <tr>
 <td><code>env</code></td>
@@ -102,15 +102,15 @@ no configuration and no records, so it answers in any directory.</p>
 </tr>
 <tr>
 <td><code>profile</code></td>
-<td><code>gate</code> for <code>check</code> and <code>audit</code>, whose reports carry <code>blocking</code>, <code>findings</code> and <code>examined</code>; <code>exempt</code> for a command that speaks a host's protocol; <code>base</code> for every other.</td>
+<td><code>gate</code> for <code>check</code> and <code>judge</code>, whose reports carry <code>blocking</code>, <code>findings</code> and <code>examined</code>; <code>exempt</code> for a command that speaks a host's protocol; <code>base</code> for every other.</td>
 </tr>
 <tr>
 <td><code>kind</code></td>
-<td><code>records</code>, on <code>check</code> and <code>audit</code>.</td>
+<td><code>records</code>, on <code>check</code>.</td>
 </tr>
 <tr>
 <td><code>safe</code></td>
-<td><code>true</code> only for a command that writes nothing whatever its arguments. A command whose <code>--apply</code> writes is not safe. A safe command that is slow with no arguments has a quick <code>example</code> where one exists; <code>audit</code> has none and runs every declared rule.</td>
+<td><code>true</code> only for a command that writes nothing whatever its arguments. A command whose <code>--apply</code> writes is not safe. A safe command that is slow with no arguments has a quick <code>example</code> where one exists.</td>
 </tr>
 <tr>
 <td><code>scopes</code></td>
@@ -118,7 +118,7 @@ no configuration and no records, so it answers in any directory.</p>
 </tr>
 <tr>
 <td><code>metrics</code></td>
-<td><code>files</code> for <code>check</code> and <code>audit</code>, the count in their <code>examined</code>.</td>
+<td><code>files</code> for <code>check</code>, the count in its <code>examined</code>.</td>
 </tr>
 <tr>
 <td><code>args</code></td>
@@ -126,11 +126,11 @@ no configuration and no records, so it answers in any directory.</p>
 </tr>
 <tr>
 <td><code>stdin</code></td>
-<td><code>null</code>, or <code>{format, means}</code> for a command that reads standard input: <code>check</code> and <code>fix</code> with <code>--stdin-path</code>, <code>init</code> on a terminal, and the exempt commands except <code>hooks run</code>, which reads none and has <code>stdin</code> <code>null</code>.</td>
+<td><code>null</code>, or <code>{format, means}</code> for a command that reads standard input: <code>check</code> and <code>fix</code> with <code>--stdin-path</code>, <code>judge</code> (<code>json</code>, one judge query), and the exempt commands except <code>hooks run</code>, which reads none and has <code>stdin</code> <code>null</code>.</td>
 </tr>
 <tr>
 <td><code>example</code></td>
-<td>For a safe command that needs arguments to do real work, the arguments of one quick run, where one exists: <code>migrate schema</code> is safe and needs <code>--field</code>, but has none, since any field would name a record field the engine never hardcodes (<a href="https://github.com/urzuahq/urzua/blob/v0.4.20/docs/adr/ADR-108-urzua-describe-states-each-command-s-inputs-from-the-clap-definitions-and-a-per-command-table-at-contract-version-1-0-until-every-1-1-piece-ships.md">ADR-108</a>).</td>
+<td>For a safe command that needs arguments to do real work, the arguments of one quick run, where one exists: <code>migrate schema</code> is safe and needs <code>--field</code>, but has none, since any field would name a record field the engine never hardcodes (<a href="https://github.com/urzuahq/urzua/blob/v0.5.0/docs/adr/ADR-108-urzua-describe-states-each-command-s-inputs-from-the-clap-definitions-and-a-per-command-table-at-contract-version-1-0-until-every-1-1-piece-ships.md">ADR-108</a>).</td>
 </tr>
 <tr>
 <td><code>protocol</code></td>

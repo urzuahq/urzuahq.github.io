@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>check and its JSON output · urzua v0.4.20 docs · urzuahq</title>
+<title>check and its JSON output · urzua v0.5.0 docs · urzuahq</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="urzuahq">
-<meta property="og:title" content="check and its JSON output · urzua v0.4.20 docs">
+<meta property="og:title" content="check and its JSON output · urzua v0.5.0 docs">
 <meta property="og:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Docs for the urzuahq tools">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="check and its JSON output · urzua v0.4.20 docs">
+<meta name="twitter:title" content="check and its JSON output · urzua v0.5.0 docs">
 <meta name="twitter:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <link rel="icon" href="../../../assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,8 +28,8 @@
 </div></header>
 <main class="wrap docs">
 <div class="docs-search"><label for="docs-search-input">Search the docs</label><input id="docs-search-input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"></div>
-<div class="kicker">docs / urzua v0.4.20</div>
-<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.4.20/docs/reference">urzua's docs at v0.4.20</a>. Edit them there, not here.</p>
+<div class="kicker">docs / urzua v0.5.0</div>
+<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.5.0/docs/reference">urzua's docs at v0.5.0</a>. Edit them there, not here.</p>
 <h1 id="check-and-its-json-output"><code>check</code> and its JSON output</h1>
 <p><code>urzua check</code> validates the records against the rules your config enables and reports what it found.
 It never writes.</p>
@@ -97,7 +97,9 @@ change that did not touch it.</p>
   hide the dangling reference it leaves behind.</li>
 <li><strong>References still resolve against the whole tracked corpus</strong>, not just the changed files.</li>
 <li><strong>A change to the config examines every record.</strong> <code>scope.whole_corpus_reason</code> says so.</li>
-<li><strong>An empty diff is <code>ok</code></strong>, with an info notice (subject <code>scope</code>) saying nothing was examined, not <code>not-run</code>.
+<li><strong>An empty diff is <code>ok</code></strong>, with an info notice (subject <code>scope</code>) saying no record was examined, not <code>not-run</code>.
+  When a diff rule judged a changed path that is not a record (a protected path under an <code>authority</code> gate, say),
+  the notice says how many, and <code>files_examined</code> counts them: the run examined those files.
   So is a repository with no record yet whose declared record directories all exist (the state <code>urzua init</code>
   leaves): <code>ok</code>, <code>files_examined: 0</code>, and an <code>empty-corpus</code> info notice.</li>
 <li><strong>Diff rules only judge here.</strong> Rules that compare a change with its base, such as
@@ -106,6 +108,10 @@ change that did not touch it.</p>
 <li><code>--actors &lt;file&gt;</code> hands <code>diff.decider-required</code> the pull request's author and approvers as JSON
   (<code>{"schema": 1, "pr_author": LOGIN, "approvers": [LOGIN, ...]}</code>). The CI gate writes this file;
   urzua never fetches it. It cannot be combined with <code>--stdin-path</code>.</li>
+<li><code>--actors-expected</code> marks a <code>--base</code> run that should have an actors file, a pull-request run. Under
+  <code>require_evidence: expected</code> a gated change with no <code>--actors</code> file is then an error; without the
+  flag (a merge-queue run, a local run, the pre-commit hook) it is <code>info</code>, and its message says the rule is
+  <code>expected</code> and the run was not marked. It needs <code>--base</code>.</li>
 </ul>
 <h2 id="other-ways-to-scope-a-run">Other ways to scope a run</h2>
 <ul>
@@ -184,7 +190,7 @@ change that did not touch it.</p>
 </tr>
 <tr>
 <td><code>files_examined</code></td>
-<td>How many record files the run loaded.</td>
+<td>How many distinct files the run examined: the record files it loaded, plus the changed paths a diff rule (one whose population unit is <code>changed-path</code>, such as <code>diff.decider-required</code>) judged on a <code>--base</code> run, each file counted once (<code>ADR-106</code>, amendment of 2026-12-11). On a run without <code>--base</code> it is the record files loaded.</td>
 </tr>
 <tr>
 <td><code>examined</code></td>
@@ -192,7 +198,7 @@ change that did not touch it.</p>
 </tr>
 <tr>
 <td><code>records_read_by_any_rule</code></td>
-<td>How many distinct records at least one rule examined.</td>
+<td>How many distinct records at least one rule examined. Records only: a changed path that is not a record is never counted here, so on a <code>--base</code> run it can be lower than <code>files_examined</code> without any record going unjudged.</td>
 </tr>
 <tr>
 <td><code>rules_executed</code></td>
@@ -217,6 +223,10 @@ change that did not touch it.</p>
 <tr>
 <td><code>blocking</code></td>
 <td><code>true</code> exactly when the run exits 1: an unwaived error, or under <code>fail_on: warning</code> (or <code>--fail-on warning</code>) an unwaived warning. A client with no exit code, such as the MCP server's, reads this.</td>
+</tr>
+<tr>
+<td><code>schema_version</code></td>
+<td><code>1</code>, an integer. Raised only when one of the report's existing keys changes meaning, never for a key added. On every urzua report, not only <code>check</code>'s (<a href="../commands/">command reference</a>).</td>
 </tr>
 <tr>
 <td><code>next_action</code></td>
@@ -278,11 +288,97 @@ change that did not touch it.</p>
 <td>Present only on a finding a <a href="../waivers-and-drift/">waiver</a> covers: the waiver record's path. A waived finding stays in the report and does not block.</td>
 </tr>
 <tr>
+<td><code>detail</code></td>
+<td>Present on a finding whose rule computed values worth reading apart from <code>message</code>. <code>status.delivery-agreement</code> and <code>claim.status-agreement</code> carry <code>record</code>, <code>stated_status</code>, <code>computed_status</code> (or <code>claimed_status</code>) and, where the finding offers one, <code>repair_command</code>.</td>
+</tr>
+<tr>
 <td><code>suggested_action</code></td>
 <td>Present when the fix is mechanical enough to name: a <code>kind</code> (<code>edit-field</code>, <code>edit-config</code>, <code>edit-section</code>, <code>run-command</code>, ...), an <code>op</code> (<code>set</code>, <code>add</code>, ...) and a <code>target</code> saying which file, field, section or config key. A program can act on it without reading <code>message</code>.</td>
 </tr>
 </tbody>
 </table>
+<h3 id="a-gated-status-move-statusdecider-group-needed">A gated status move: <code>status.decider-group-needed</code></h3>
+<p><code>status.decider-group-needed</code> (<code>ADR-109</code>, <code>MILE-391</code>) reports every status move an <code>authority</code>
+status gate names, and who must decide it. It never judges who approved: that is the reader of the
+host's approvals. Its severity is <code>info</code>, so it never sets <code>blocking</code>; <code>diff.decider-required</code> is
+unchanged beside it. It runs on a <code>--base</code> run and a <code>--stdin-path</code> run, and is <code>not-applicable</code>
+on a plain sweep, which has no committed copy to move from.</p>
+<p>The group's logins are read from a committed <code>authority</code> table, never from the change being
+judged: under <code>--base</code> from the base revision, under <code>--stdin-path</code> from the commit <code>--at</code> names,
+and under <code>--stdin-path</code> with no <code>--at</code> from <code>HEAD</code>'s committed configuration, even when the work
+tree's configuration differs. A gate the head declares and that revision does not is not reported;
+where that revision declares no <code>authority</code> or could not be read, the rule is <code>not-applicable</code>.</p>
+<p>The same revision decides what a record is: its type (by the directories that revision's
+configuration gives each type) and its status field come from that configuration too, so a change
+that renames a type or its status field cannot move a record out of a gate. Where that
+configuration does not load, the head's types and status field are used and a warning notice says
+so. The rule's own level comes from the change's configuration, and the type, field and gates do
+not: a configuration that sets <code>status.decider-group-needed: off</code> silences the rule. The rule is
+listed in a report only where the configuration declares <code>authority</code>: under <code>decider_table: head</code>,
+deleting <code>authority</code> in the change hides this rule, as it does <code>diff.decider-required</code>; under
+<code>decider_table: base</code>, the committed table still applies.</p>
+<pre><code class="language-json">{
+  &quot;rule&quot;: &quot;status.decider-group-needed&quot;,
+  &quot;severity&quot;: &quot;info&quot;,
+  &quot;file&quot;: &quot;docs/adr/ADR-0007-use-queue.md&quot;,
+  &quot;line&quot;: null,
+  &quot;message&quot;: &quot;docs/adr/ADR-0007-use-queue.md: Status moved from 'Proposed' to 'Accepted' (gate: type adr to Accepted, Rejected); it needs a login in the decider group 'maintainers' (alice, bob)&quot;,
+  &quot;detail&quot;: {
+    &quot;record&quot;: &quot;ADR-7&quot;,
+    &quot;field&quot;: &quot;Status&quot;,
+    &quot;from&quot;: &quot;Proposed&quot;,
+    &quot;to&quot;: &quot;Accepted&quot;,
+    &quot;gate&quot;: &quot;type adr to Accepted, Rejected&quot;,
+    &quot;group&quot;: &quot;maintainers&quot;,
+    &quot;logins&quot;: [&quot;alice&quot;, &quot;bob&quot;],
+    &quot;authority_rev&quot;: &quot;3f1c0d2e9b7a4c5d6e8f0a1b2c3d4e5f60718293&quot;
+  }
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th><code>detail</code> key</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>record</code></td>
+<td>The record's id, or its path when it has no id (<code>file</code> is its path).</td>
+</tr>
+<tr>
+<td><code>field</code></td>
+<td>The status field the type declares.</td>
+</tr>
+<tr>
+<td><code>from</code></td>
+<td>Its committed value; omitted for a record that is new (or whose committed copy could not be read).</td>
+</tr>
+<tr>
+<td><code>to</code></td>
+<td>Its value in the change.</td>
+</tr>
+<tr>
+<td><code>gate</code></td>
+<td>The gate, as <code>diff.decider-required</code> names it.</td>
+</tr>
+<tr>
+<td><code>group</code></td>
+<td>The gate's <code>by</code>: the decider group's id.</td>
+</tr>
+<tr>
+<td><code>logins</code></td>
+<td>That group's logins, in the order the table lists them.</td>
+</tr>
+<tr>
+<td><code>authority_rev</code></td>
+<td>The full commit id the table was read from.</td>
+</tr>
+</tbody>
+</table>
+<p>One gated move a record makes under two gates is two findings. A consumer reads <code>detail</code> and
+never parses <code>message</code>.</p>
 <h2 id="reading-a-report-in-a-script">Reading a report in a script</h2>
 <pre><code class="language-sh">urzua check &gt; report.json; code=$?
 case $code in

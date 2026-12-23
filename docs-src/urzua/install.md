@@ -12,6 +12,19 @@ The script is fetched at the release tag you install, so the script you run is t
 ships. It exists from the first release that includes it; for earlier releases (up to `v0.4.4`) use
 [the manual steps](#install-by-hand).
 
+### With Homebrew
+
+On Apple Silicon macOS or x86_64 Linux:
+
+```sh
+brew install urzuahq/tap/urzua
+```
+
+The formula in `urzuahq/homebrew-tap` names each archive's sha256, and the release workflow writes it
+only after the archives match the digests the release publishes and their build provenance verifies.
+It serves those two platforms only; on an Intel Mac or ARM Linux it refuses with an architecture
+requirement, so build from source there.
+
 ### On a machine with `gh`
 
 `gh` verifies the archive's build provenance, so no checksum is needed. This installs the latest
@@ -30,8 +43,9 @@ open `urzua-install.sh`.
 
 The script verifies the archive it downloads, but nothing verifies the script itself: it is fetched
 over HTTPS from the tag, and a tag can be moved. Where that matters, pin a commit sha in the URL in
-place of the tag, or save the script, read it, and then run it. The script also needs glibc on Linux
-and refuses a musl system such as Alpine before downloading anything.
+place of the tag, or save the script, read it, and then run it. On Linux the published build needs
+glibc 2.31 or newer (Ubuntu 20.04, Debian 11, RHEL 9 or later); the script refuses a musl system
+such as Alpine before downloading anything.
 
 ### In CI, or anywhere without `gh`
 
@@ -72,7 +86,8 @@ Run `sh scripts/install.sh --help` for the flags and environment variables.
   that is not on `PATH` is noted there. Exit codes: `0` installed, `1` refused or failed, `2` bad usage.
 - **Network.** `curl` (or `wget`) over https only; with `curl`, redirects are held to https. The
   latest release is resolved from the `releases/latest` redirect, with no API call or token.
-- **Platforms.** x86_64 Linux (glibc) and Apple Silicon. Anything else fails naming the supported
+- **Platforms.** x86_64 Linux with glibc 2.31 or newer (Ubuntu 20.04, Debian 11, RHEL 9 or
+  later) and Apple Silicon. Anything else fails naming the supported
   targets and pointing at [build from source](#build-from-source).
 
 ### Install by hand

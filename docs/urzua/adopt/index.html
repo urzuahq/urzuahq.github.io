@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Adopt an existing corpus · urzua v0.4.20 docs · urzuahq</title>
+<title>Adopt an existing corpus · urzua v0.5.0 docs · urzuahq</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="urzuahq">
-<meta property="og:title" content="Adopt an existing corpus · urzua v0.4.20 docs">
+<meta property="og:title" content="Adopt an existing corpus · urzua v0.5.0 docs">
 <meta property="og:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Docs for the urzuahq tools">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Adopt an existing corpus · urzua v0.4.20 docs">
+<meta name="twitter:title" content="Adopt an existing corpus · urzua v0.5.0 docs">
 <meta name="twitter:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <link rel="icon" href="../../../assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,8 +28,8 @@
 </div></header>
 <main class="wrap docs">
 <div class="docs-search"><label for="docs-search-input">Search the docs</label><input id="docs-search-input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"></div>
-<div class="kicker">docs / urzua v0.4.20</div>
-<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.4.20/docs/reference">urzua's docs at v0.4.20</a>. Edit them there, not here.</p>
+<div class="kicker">docs / urzua v0.5.0</div>
+<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.5.0/docs/reference">urzua's docs at v0.5.0</a>. Edit them there, not here.</p>
 <h1 id="adopt-an-existing-corpus">Adopt an existing corpus</h1>
 <p>This walkthrough takes a repository that already has decision records (ADRs, RFCs, specs or similar
 markdown files in a directory) and puts them under urzua without rewriting any of them.</p>
@@ -59,7 +59,7 @@ has nowhere to store a stable ID, so <code>urzua new</code> refuses it and <code
 built-in profiles instead, and <code>init</code> writes them into the config with a starter template for each:</p>
 <pre><code class="language-sh">urzua init --types adr,rfc,spec --dir docs
 </code></pre>
-<p><code>--types</code> takes any of <code>adr</code>, <code>rfc</code>, <code>spec</code> and <code>prd</code>; <code>--dir</code> is the layout root (default <code>docs</code>),
+<p><code>--types</code> takes any of <code>adr</code>, <code>rfc</code>, <code>spec</code>, <code>prd</code>, <code>milestone</code>, <code>skill</code> and <code>command</code>; <code>--dir</code> is the layout root (default <code>docs</code>),
 so each type lives in <code>docs/&lt;type&gt;</code>. <code>init</code> creates each directory with an empty <code>.gitkeep</code> so it exists
 in a fresh clone; on a repository with no record yet, <code>urzua doctor</code> and <code>urzua check</code> then pass (<code>check</code>
 is <code>ok</code> with an <code>empty-corpus</code> notice, since no record was examined).
@@ -113,7 +113,9 @@ urzua migrate filenames --apply  # renames and rewrites; nothing is staged, so `
 </code></pre>
 <p>Give every record a stable ID first (step 5), so a diff can pair each rename with the old file. A
 citation in a file that is not markdown is listed under <code>unrewritten</code> rather than edited, and an
-evidence pin the rewrite made stale is listed under <code>stale_pins</code> for <code>fix --rebaseline</code> to re-pin.
+evidence pin the rewrite made stale is listed under <code>stale_pins</code> for <code>fix --rebaseline</code> to re-pin. A tracked file
+it did not search for citations (over <code>migrate.max_scanned_bytes</code>, unreadable, not UTF-8 text, or not a regular file such as a symlink, a submodule or a directory) is
+listed under <code>unscanned</code> with its reason, since a record it renames may be cited there.
 <code>init</code> itself never renames anything; <code>check</code> never writes.</p>
 <p><code>check</code> exits 0 when nothing blocks. By default a finding blocks only at severity <code>error</code>; set
 <code>fail_on: warning</code> in the config to make warnings block too. See <a href="../check/"><code>check</code></a>.</p>
@@ -174,6 +176,8 @@ new records of a type your own sections.</p>
 <li><strong>No hook yet:</strong> <code>urzua hooks install</code> writes both hooks.</li>
 <li><strong>An existing hook you want urzua to manage:</strong> <code>urzua hooks install</code> adds a marked block at its top, so urzua runs
   first and the rest of the hook is unchanged (<code>urzua hooks uninstall</code> takes it out again).</li>
+<li><strong>A hook you do not want:</strong> declare it <code>off</code> (<code>pre-push: off</code> under <code>hooks:</code>). <code>doctor</code> stops asking for it,
+  <code>install</code> writes nothing for it and <code>urzua hooks run pre-push</code> says it is off.</li>
 <li><strong>A hook you maintain yourself</strong> that already calls urzua: declare it in <code>.urzua/config.yaml</code>, so urzua does not
   edit it, and prove it reaches urzua:</li>
 </ul>
@@ -231,11 +235,16 @@ be used together.</p>
 <p>A repository that vendors the plugin (keeps a copy of <code>plugins/claude-code</code> or a <code>.claude-plugin</code>
 marketplace file of its own) should list both paths under a protected-path gate, as it does <code>.claude</code>:
 an agent that can edit the plugin's hooks file can change what the next install registers.</p>
-<p>Install the plugin once per machine:</p>
-<pre><code class="language-sh">claude plugin marketplace add urzuahq/urzua
+<p>Install the plugin once per machine, at the release tag of the <code>urzua</code> you installed:</p>
+<pre><code class="language-sh">claude plugin marketplace add urzuahq/urzua@v0.5.0
 claude plugin install urzua@urzua            # user scope; --scope project writes enabledPlugins in .claude/settings.json
 </code></pre>
-<p>In a session, <code>/plugin marketplace add urzuahq/urzua</code> then <code>/plugin install urzua@urzua</code> does the same.</p>
+<p>In a session, <code>/plugin marketplace add urzuahq/urzua@v0.5.0</code> then <code>/plugin install urzua@urzua</code> does the same.</p>
+<p>The tag shown is the release this page documents. Replace it with the tag your binary reports
+(<code>urzua --version</code> prints <code>urzua X.Y.Z</code> for the tag <code>vX.Y.Z</code>). Without a tag the plugin comes from the default branch,
+whose hooks may call <code>urzua harness hook claude-code</code> with an event or argument your release does not have
+yet, and a hook that fails refuses edits where a guardrail sets <code>on_unjudged: deny</code>. After upgrading the
+binary, remove the marketplace (<code>claude plugin marketplace remove urzua</code>, which also uninstalls the plugin), add it again at the new tag, then install the plugin again (<code>claude plugin install urzua@urzua</code>, or <code>/plugin install urzua@urzua</code> in a session).</p>
 <p>Commit to the repository:</p>
 <pre><code class="language-sh">urzua harness install
 git add .claude .urzua/harness.lock AGENTS.md &amp;&amp; git commit -m &quot;Install the urzua harness&quot;
