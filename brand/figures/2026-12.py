@@ -19,7 +19,7 @@ OUT = ROOT / "blog" / "2026-12"
 SOURCE = "Source: release notes and tags, read 23 Dec 2026"
 
 # (day, tool, version, breaking). Breaking is True where the release notes carry a Breaking Changes section;
-# None where there are no release notes to read (platform tags).
+# None where there are no release notes to read (platform and agent-cli-kit tags).
 RELEASES = [
     (1, "urzua", "v0.4.18", False),
     (1, "garita", "v0.3.0", True),
@@ -47,6 +47,11 @@ RELEASES = [
     (22, "garita", "v0.6.4", False),
     (22, "decision-agent-kit", "v0.3.0", False),
     (22, "platform", "v0.11.3", None),
+    (7, "agent-cli-kit", "v1.1.1", None),
+    (10, "agent-cli-kit", "v1.2.0", None),
+    (22, "agent-cli-kit", "v1.3.0", None),
+    (16, "ui-kit", "v1.0.0 to v1.13.0", False),
+    (22, "ui-kit", "v1.14.0", False),
     (10, "garita", "v0.5.0", True),
     (10, "garita", "v0.5.1", False),
     (10, "garita", "v0.6.0", True),
@@ -54,32 +59,44 @@ RELEASES = [
     (11, "platform", "v0.11.1", None),
     (12, "platform", "v0.11.2", None),
 ]
-ONE_LABEL = {"platform"}
+# A release that stands for several versions released together: how many.
+GROUPS = {"v1.0.0 to v1.13.0": 14}
+ONE_LABEL = {"platform", "agent-cli-kit"}
+# Rows whose labels all sit over the line, so sparse tools take less height.
+ABOVE_ONLY = {"decision-agent-kit", "agent-cli-kit", "ui-kit", "platform"}
+# Phone rows of one tool that share a row: same colour, consecutive days.
+PHONE_SPANS = {"urzua": [(1, 2), (14, 18)]}
 # Tags of a ONE_LABEL tool share one wide label unless more than a week separates them.
 # Releases that share the previous cluster's label on the wide timeline, where their own would run off the canvas.
 JOIN_LABEL = {("urzua", 14), ("urzua", 15), ("urzua", 16), ("urzua", 18)}
-TOOLS = ["urzua", "garita", "decision-agent-kit", "platform", "podio"]
+TOOLS = ["urzua", "garita", "decision-agent-kit", "agent-cli-kit", "ui-kit", "platform", "podio"]
+VERSIONS = sum(GROUPS.get(r[2], 1) for r in RELEASES)
+assert VERSIONS == 50, VERSIONS
 TIMELINE = {
-    "title": "Thirty-two versions",
-    "accent": "in twenty-two days",
+    "title": "50 versions",
+    "accent": "in 22 days",
     "legend": [
         ("green", "No breaking change"),
         ("orange", "Breaking change"),
-        ("yellow", "Tag, no notes"),
+        ("yellow", "Tag, no release"),
         (None, "Planned"),
+        ("group", f"{max(GROUPS.values())} releases in one day"),
     ],
     "podio": "In development. No release yet",
     "r2": (23, "R2"),
 }
 
 
-def dot(c, x, y, r, name, ring=False):
+def dot(c, x, y, r, name, ring=False, pill=0):
+    """A release dot. A pill is wider by 2 * pill: a marker that stands for several versions."""
     d = c.d
-    box = [(x - r) * 2, (y - r) * 2, (x + r) * 2, (y + r) * 2]
+    box = [(x - r - pill) * 2, (y - r) * 2, (x + r + pill) * 2, (y + r) * 2]
+    shape = d.rounded_rectangle if pill else d.ellipse
+    extra = {"radius": r * 2} if pill else {}
     if ring:
-        d.ellipse(box, fill=rgb("box"), outline=rgb("ink"), width=6)
+        shape(box, fill=rgb("box"), outline=rgb("ink"), width=6, **extra)
     else:
-        d.ellipse(box, fill=fruit(name), outline=rgb("ink"), width=5)
+        shape(box, fill=fruit(name), outline=rgb("ink"), width=5, **extra)
 
 
 def colour(brk):
@@ -125,38 +142,52 @@ def timeline():
     top = c.title(TIMELINE["title"], accent=TIMELINE["accent"])
     x0, day_w = 720, 33.5
     xd = lambda day: x0 + (day - 1) * day_w
-    row_h, y0 = 166, top + 40
-    right = xd(24)
     f33 = figure.font("mono", 33)
-    for i, tool in enumerate(TOOLS):
-        cy = y0 + i * row_h + row_h / 2
-        c.box(110, cy - 50, 520, 100, stripe=None)
-        c.d.rounded_rectangle([110 * 2, (cy - 50) * 2, (110 + 14) * 2, (cy + 50) * 2], radius=14, fill=fruit("blue"))
+    # A label's text sits 68 above its line or 18 below it. Rows with labels on both sides need room for
+    # both, and the gap between one row's lower labels and the next row's upper ones must be wider than
+    # either label's gap to its own dots, so a label reads as belonging to the line it is nearest.
+    up = {t: 15 if t == "podio" else 57 for t in TOOLS}
+    down = {t: 15 if t == "podio" or t in ABOVE_ONLY else 55 for t in TOOLS}
+    cys = [top + 95]
+    for prev, tool in zip(TOOLS, TOOLS[1:]):
+        cys.append(cys[-1] + max(104, down[prev] + up[tool] + 36))
+    right = xd(24)
+    for tool, cy in zip(TOOLS, cys):
+        c.box(110, cy - 42, 520, 84, stripe=None)
+        c.d.rounded_rectangle([110 * 2, (cy - 42) * 2, (110 + 14) * 2, (cy + 42) * 2], radius=14, fill=fruit("blue"))
         c.text(150, cy - 22, tool, role="mono", px=40, fill=rgb("ink"))
         if tool == "podio":
             c.text(x0 - 40, cy - 22, TIMELINE["podio"], role="mono", px=40, fill=rgb("muted"))
         else:
             c.d.line([x0 * 2, cy * 2, right * 2, cy * 2], fill=rgb("rule"), width=6)
-    for i, tool in enumerate(TOOLS):
-        cy = y0 + i * row_h + row_h / 2
+    for tool, cy in zip(TOOLS, cys):
+        groups = clusters(tool, xd)
+        labels = []
+        for xs, vers, cols in groups:
+            for x, ver, col in zip(xs, vers, cols):
+                dot(c, x, cy, 15 if len(xs) == 1 else 12, col, pill=12 if ver in GROUPS else 0)
+            w = c.d.textlength(cluster_label(vers), font=f33) / 2
+            labels.append([(xs[0] + xs[-1]) / 2 - w / 2, w])
+        if tool in ABOVE_ONLY:
+            # A label that would touch the next one moves left of it.
+            nxt = right + 3
+            for lab in reversed(labels):
+                lab[0] = min(lab[0], nxt - 24 - lab[1])
+                nxt = lab[0]
         edge = {}
-        for k, (xs, vers, cols) in enumerate(clusters(tool, xd)):
-            for x, col in zip(xs, cols):
-                dot(c, x, cy, 15 if len(xs) == 1 else 12, col)
-            label = cluster_label(vers)
-            w = c.d.textlength(label, font=f33) / 2
-            mid = (xs[0] + xs[-1]) / 2
-            below = k % 2 == 1
-            left = max(mid - w / 2, edge.get(below, 0) + 24)
-            edge[below] = left + w
-            c.text(left, cy + 36 if below else cy - 80, label, role="mono", px=33, fill=rgb("ink"))
+        for k, (left, w) in enumerate(labels):
+            below = tool not in ABOVE_ONLY and k % 2 == 1
+            if tool not in ABOVE_ONLY:
+                left = max(left, edge.get(below, 0) + 24)
+                edge[below] = left + w
+            c.text(left, cy + 18 if below else cy - 68, cluster_label(groups[k][1]), role="mono", px=33, fill=rgb("ink"))
         if tool == "urzua":
             day, name = TIMELINE["r2"]
             x = xd(day)
             dot(c, x, cy, 15, None, ring=True)
             w = c.d.textlength(name, font=f33) / 2
-            c.text(x - w / 2, cy - 80, name, role="mono", px=33, fill=rgb("muted"))
-    ay = y0 + (len(TOOLS) - 1) * row_h + 140
+            c.text(x - w / 2, cy - 68, name, role="mono", px=33, fill=rgb("muted"))
+    ay = cys[-1] + 52
     c.d.line([x0 * 2, ay * 2, right * 2, ay * 2], fill=rgb("ink"), width=4)
     for day in (1, 8, 15, 22):
         x = xd(day)
@@ -164,14 +195,19 @@ def timeline():
         s = f"DEC {day}"
         w = c.d.textlength(s, font=f33) / 2
         c.text(x - w / 2, ay + 24, s, role="mono", px=33, fill=rgb("muted"))
-    ly = ay + 100
+    ly = ay + 90
     x = 110
     for name, text in TIMELINE["legend"]:
-        width = 50 + int(c.d.textlength(text, font=f33) / 2)
+        group = name == "group"
+        sym = 70 if group else 50
+        width = sym + int(c.d.textlength(text, font=f33) / 2)
         if x + width > 1490:
             x, ly = 110, ly + 52
-        dot(c, x + 20, ly + 20, 14, name, ring=name is None)
-        c.text(x + 50, ly + 2, text, role="mono", px=33, fill=rgb("ink"))
+        if group:
+            dot(c, x + 24, ly + 20, 14, "green", pill=10)
+        else:
+            dot(c, x + 20, ly + 20, 14, name, ring=name is None)
+        c.text(x + sym, ly + 2, text, role="mono", px=33, fill=rgb("ink"))
         x += width + 40
     c.source(SOURCE)
     c.save(OUT / "timeline.jpg")
@@ -181,21 +217,28 @@ def timeline_mobile():
     import figure
 
     c = C("phone")
-    top = c.title(TIMELINE["title"], accent=TIMELINE["accent"], px=72, y=44)
+    # The title breaks after its first part, so the accent never wraps alone onto a line of its own.
+    top = c.title(TIMELINE["title"], px=72, y=44)
+    top = c.title("", accent=TIMELINE["accent"], px=72, y=top)
     rows = []
     for tool in TOOLS[:-1]:
         by_day = {}
         for day, t, ver, brk in RELEASES:
             if t == tool:
                 by_day.setdefault(day, []).append((ver, brk))
-        if tool in ONE_LABEL:
-            by_day = {min(by_day): [item for day in sorted(by_day) for item in by_day[day]]}
-            span = f"{min(d for d, t, *_ in RELEASES if t == tool)} to {max(d for d, t, *_ in RELEASES if t == tool)}"
-        for day, items in by_day.items():
+        # Days that share a row: every day for a ONE_LABEL tool, else the listed spans.
+        spans = [(min(by_day), max(by_day))] if tool in ONE_LABEL else PHONE_SPANS.get(tool, [])
+        buckets = {}
+        for day in sorted(by_day):
+            lo, hi = next(((a, b) for a, b in spans if a <= day <= b), (day, day))
+            buckets.setdefault((lo, hi), []).extend(by_day[day])
+        for (lo, hi), items in buckets.items():
+            first = min(d for d in by_day if lo <= d <= hi)
+            last = max(d for d in by_day if lo <= d <= hi)
             vers = [v for v, _ in items]
             brks = [b for _, b in items]
             col = "yellow" if brks[0] is None else "orange" if any(brks) else "green"
-            rows.append((day, tool, cluster_label(vers), col, span if tool in ONE_LABEL else None))
+            rows.append((first, tool, cluster_label(vers), col, f"{first} to {last}" if first != last else None))
     rows.append((23, "urzua", "R2", None, None))
     rows.sort(key=lambda r: (r[0], TOOLS.index(r[1])))
     rows.append((None, "podio", TIMELINE["podio"], "none", None))
@@ -209,17 +252,24 @@ def timeline_mobile():
             c.text(60, cy - 22, "podio", role="sans_bold", px=40)
             c.text(60 + 170, cy - 22, ver, px=40, fill=rgb("muted"))
         else:
-            dot(c, 80, cy, 18, col, ring=col is None)
+            if ver in GROUPS:
+                dot(c, 86, cy, 18, col, pill=8)
+            else:
+                dot(c, 80, cy, 18, col, ring=col is None)
             c.text(125, cy - 20, f"DEC {span or day}", role="mono", px=33, fill=rgb("muted"))
-            c.text(360, cy - 22, tool, role="sans_bold", px=40)
+            c.text(380, cy - 22, tool, role="sans_bold", px=40)
             vw = c.d.textlength(ver, font=figure.font("mono", 33)) / 2
             c.text(1020 - vw, cy - 20, ver, role="mono", px=33, fill=rgb("ink") if col else rgb("muted"))
         y += h
     ly = y + 4
     for i, (name, text) in enumerate(TIMELINE["legend"]):
         lx = 80 + (i % 2) * 480
-        dot(c, lx, ly + 18, 13, name, ring=name is None)
-        c.text(lx + 35, ly + 2, text, role="mono", px=33, fill=rgb("ink"))
+        if name == "group":
+            dot(c, lx + 6, ly + 18, 13, "green", pill=8)
+            c.text(lx + 45, ly + 2, text, role="mono", px=33, fill=rgb("ink"))
+        else:
+            dot(c, lx, ly + 18, 13, name, ring=name is None)
+            c.text(lx + 35, ly + 2, text, role="mono", px=33, fill=rgb("ink"))
         ly += 44 if i % 2 else 0
     c.source(SOURCE)
     c.save(OUT / "timeline.mobile.jpg")
