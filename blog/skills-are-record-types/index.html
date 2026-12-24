@@ -5,11 +5,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A skill is just a configured record type · urzuahq</title>
-<meta name="description" content="Proposed for urzua's R2 release: agent skill and command files declared as ordinary record types, checked for shape and links by configuration, with no skill-specific engine code.">
+<meta name="description" content="Shipped in urzua's R2: agent skill and command files declared as ordinary record types, checked for shape and links by configuration, with no skill-specific engine code.">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="urzuahq">
 <meta property="og:title" content="A skill is just a configured record type">
-<meta property="og:description" content="Proposed for urzua&#x27;s R2 release: agent skill and command files declared as ordinary record types, checked for shape and links by configuration, with no skill-specific engine code.">
+<meta property="og:description" content="Shipped in urzua&#x27;s R2: agent skill and command files declared as ordinary record types, checked for shape and links by configuration, with no skill-specific engine code.">
 <meta property="og:url" content="https://urzuahq.github.io/blog/skills-are-record-types/">
 <meta property="og:image" content="https://urzuahq.github.io/assets/og/skills-are-record-types.jpg">
 <meta property="og:image:width" content="1200">
@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="A skill is just a configured record type">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="A skill is just a configured record type">
-<meta name="twitter:description" content="Proposed for urzua&#x27;s R2 release: agent skill and command files declared as ordinary record types, checked for shape and links by configuration, with no skill-specific engine code.">
+<meta name="twitter:description" content="Shipped in urzua&#x27;s R2: agent skill and command files declared as ordinary record types, checked for shape and links by configuration, with no skill-specific engine code.">
 <meta name="twitter:image" content="https://urzuahq.github.io/assets/og/skills-are-record-types.jpg">
 <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,18 +31,18 @@
 <nav aria-label="Main"><a href="../../blog/">blog/</a><a href="../../start/">start/</a><a href="../../docs/">docs/</a><a href="https://github.com/urzuahq">github<span aria-hidden="true">↗</span></a></nav>
 </div></header>
 <main class="wrap">
-<div class="kicker">urzua · proposed for R2</div>
+<div class="kicker">urzua · shipped in R2</div>
 <h1>A skill is just a configured record type.</h1>
 <div class="note-box">
-<p><b>Not shipped.</b> This page describes work proposed for urzua's R2 release, targeted for 23 December 2026. It is not in any release yet. The two proposals it draws on are drafts, not decisions, and details may change before it ships.</p>
+<p><b>Shipped.</b> urzua's R2, "Skills are records", came out early, in three releases: 0.4.20, 0.4.21 and 0.4.28, between 7 and 15 December 2026. This page was first written as a proposal, and was updated on 24 December 2026 to say what shipped.</p>
 </div>
 <div class="tldr">
   <b>In short</b>
   <ul>
-    <li><b class="k">Not shipped:</b> this is work proposed for urzua's R2 release, targeted for 23 December 2026. The two proposals behind it are drafts, not decisions.</li>
+    <li><b class="k">Shipped:</b> urzua's R2 came out early, between 7 and 15 December 2026. The two proposals behind it are accepted.</li>
     <li><b class="k">The idea:</b> a skill and a command are two more record types declared in configuration, with no code in the engine that knows what a skill is.</li>
-    <li><b class="k">The gap:</b> in 0.4.20 urzua cannot declare a record that is a folder or a record named instead of numbered. RFC-52 and RFC-54 propose both.</li>
-    <li><b class="k">What it would check:</b> a name over 64 characters or different from its folder, an XML tag in a description, a folder with no <code>SKILL.md</code>, a referenced attachment that is missing.</li>
+    <li><b class="k">What it added:</b> since 0.4.21 a record can be a folder, and a record can take its id from a name instead of a number. RFC-52 and RFC-54 proposed both.</li>
+    <li><b class="k">What it checks:</b> a name over 64 characters or different from its folder, an XML tag in a description, a folder with no <code>SKILL.md</code>, a referenced attachment that is missing.</li>
     <li><b class="k">Its limit:</b> it checks that a skill file has the declared shape and that its links resolve, not that the skill is good.</li>
   </ul>
 </div>
@@ -50,12 +50,12 @@
 <ul>
   <li><a href="#what-a-skill-is">What a skill file is</a></li>
   <li><a href="#configuration">Configuration, not special code</a></li>
-  <li><a href="#profiles">The profiles, as proposed</a></li>
-  <li><a href="#what-it-checks">What it would check</a></li>
-  <li><a href="#what-it-would-not">What it would not do</a></li>
+  <li><a href="#profiles">The profiles</a></li>
+  <li><a href="#what-it-checks">What it checks</a></li>
+  <li><a href="#what-it-would-not">What it does not do</a></li>
   <li><a href="#where-this-stands">Where this stands</a></li>
 </ul>
-<p class="lead">Coding agents read instructions from files in your repository. Agents also edit those files. urzua already checks decision records against a declared configuration. Two proposals would let it check skill and command files the same way, as one more record type, with no code in the engine that knows what a skill is.</p>
+<p class="lead">Coding agents read instructions from files in your repository. Agents also edit those files. urzua already checks decision records against a declared configuration. Since 0.4.21 it can check skill and command files the same way, as one more record type, with no code in the engine that knows what a skill is.</p>
 
 <h2 id="what-a-skill-is">What a skill file is</h2>
 <p>An agent skill is a folder named after the skill. It holds a <code>SKILL.md</code> file with a short header and instructions, and sometimes scripts beside it. The public Agent Skills format sets limits on that header: <code>name</code> must equal the folder name, use lowercase letters, digits and hyphens, and run to at most 64 characters. <code>description</code> runs to at most 1024 characters and holds no XML tags.</p>
@@ -66,91 +66,108 @@
 <img src="kinds.jpg" width="1600" height="1000" alt="Two cards. A skill is a folder named after the skill, holding a SKILL.md file with a header and instructions, and sometimes scripts. A slash command is one Markdown file with a frontmatter header, in a folder such as .claude/commands/, and done.md is /done." loading="lazy" decoding="async">
 </picture>
 </figure>
-<p>Both are structured prose that agents run on, and nothing checks them unless someone writes a script. In urzua's own repository, four command files exist in two folders, identical for now, and nothing would report them drifting apart.</p>
+<p>Both are structured prose that agents run on, and without a tool like this nothing checks them unless someone writes a script.</p>
 
 <h2 id="configuration">Configuration, not special code</h2>
 <p>urzua's founding claim is one config-driven engine instead of every team writing its own linter. A record type is declared in <code>.urzua/config.yaml</code>: where its files live, which fields they carry, which statuses exist, what counts as evidence, and who may decide. That file is an <a href="../system-0/#ontology">ontology in Gruber's sense</a>, an explicit specification of what the records are.</p>
-<p>RFC-52 proposes that a skill and a command are just two more declarations. The engine gains general options that any record type may use, and <code>urzua init</code> gains <code>skill</code> and <code>command</code> profiles written out as ordinary configuration. The RFC records the maintainer's answer on this point: "A: a 'skill' profile in urzua init, no skill-specific engine code".</p>
-<p>Two shapes cannot be declared in urzua 0.4.20:</p>
+<p>In RFC-52, a skill and a command are just two more declarations. The engine gained general options that any record type may use, and <code>urzua init</code> gained <code>skill</code> and <code>command</code> profiles written out as ordinary configuration. The RFC records the maintainer's answer on this point: "A: a 'skill' profile in urzua init, no skill-specific engine code".</p>
+<p>Two shapes could not be declared in urzua 0.4.20. Both can since 0.4.21:</p>
 <ul>
-<li><b>A record that is a folder.</b> Every record is one file. RFC-52 proposes <code>layout: folder</code> with an <code>entry</code> file. The entry file holds the header; every other file in the folder is an attachment. A reference to a missing attachment is a finding, and so is an attachment nothing references.</li>
-<li><b>A record named, not numbered.</b> In 0.4.20 a declared <code>identity</code> pattern must capture a prefix and a number. RFC-54 proposes <code>identity: {from: name}</code>: the id is the file name without its extension, or the folder name for a folder record. Ids hold lowercase letters, digits and hyphens and are not all digits. A pointer names one as the prefix joined to the name, such as <code>CMD-done</code>.</li>
+<li><b>A record that is a folder.</b> Every record used to be one file. A type can now declare <code>layout: folder</code> with an <code>entry</code> file. The entry file holds the header; every other file in the folder is an attachment. A link to a missing attachment is a finding, and so is an attachment nothing references.</li>
+<li><b>A record named, not numbered.</b> A declared <code>identity</code> pattern used to have to capture a prefix and a number. A type can now declare <code>identity: {from: name}</code>: the id is the file name without its extension, or the folder name for a folder record. Ids hold lowercase letters, digits and hyphens and are not all digits. A pointer names one as the prefix joined to the name, such as <code>CMD-done</code>.</li>
 </ul>
 <figure class="shot">
 <picture>
 <source media="(max-width: 640px)" srcset="shapes.mobile.jpg" width="1080" height="1350">
-<img src="shapes.jpg" width="1600" height="1400" alt="Two shapes urzua 0.4.20 cannot declare, each shown as today and as proposed. A record that is a folder: today each record is one file; RFC-52 proposes layout: folder, with an entry file holding the header, other files as attachments, and a missing or unreferenced attachment as a finding. A record named, not numbered: today an identity pattern must capture a prefix and a number; RFC-54 proposes the id be the file or folder name, so a pointer reads CMD-done." loading="lazy" decoding="async">
+<img src="shapes.jpg" width="1600" height="1400" alt="Two shapes, each shown as it was in urzua 0.4.20 and since 0.4.21. A record that is a folder: before, each record was one file; now layout: folder, with an entry file holding the header, other files as attachments, and a missing or unreferenced attachment as a finding. A record named, not numbered: before, an identity pattern had to capture a prefix and a number; now the id is the file or folder name, so a pointer reads CMD-done." loading="lazy" decoding="async">
 </picture>
 </figure>
-<p>The third need, a field whose value is open but shaped, is already in 0.4.20 as <code>field_formats</code>, with <code>pattern</code>, <code>forbid_pattern</code> and <code>max_length</code>.</p>
+<p>The third need, a field whose value is open but shaped, arrived in 0.4.20 as <code>field_formats</code>, with <code>pattern</code>, <code>forbid_pattern</code> and <code>max_length</code>.</p>
 
-<h2 id="profiles">The profiles, as proposed</h2>
-<p>Proposed syntax, copied from RFC-52. It is not accepted by any release. The RFC calls its field-pattern key names illustrative, and the shipped key is <code>field_formats</code>, so expect this to change.</p>
+<h2 id="profiles">The profiles</h2>
+<p>Run <code>urzua init --types skill,command</code> in a repository with no records yet. It writes both profiles out as ordinary configuration, which you can edit line by line. This is what 0.5.0 writes for the two types:</p>
 <pre><code class="language-yaml">record_types:
   skill:
-    dir: .claude/skills
+    dir: docs/skill
+    prefix: SKILL
+    required_fields:
+    - name
+    - description
     layout: folder
     entry: SKILL.md
-    identity: {from: name}          # depends on RFC-54
+    exclude_files:
+    - .gitkeep
+    identity:
+      from: name
+      field: name
     header_shape: yaml-frontmatter
-    required_fields: [name, description]
-    field_shapes:
-      name: {pattern: '^[a-z0-9]+(-[a-z0-9]+)*$', max_length: 64, equals: id}
-      description: {max_length: 1024, forbid_pattern: '&lt;[^&gt;]+&gt;'}
-    revision_log: {marker: "**Revision log**", required: false}
+    known_fields:
+    - Stable-Id
+    field_formats:
+      name:
+        pattern: ^[a-z0-9]+(-[a-z0-9]+)*$
+        max_length: 64
+      description:
+        forbid_pattern: &lt;[A-Za-z/]
+        max_length: 1024
   command:
-    dir: .claude/commands
-    extra_dirs: [plugins/claude-code/commands]
-    layout: file
-    identity: {from: name}          # depends on RFC-54
+    dir: docs/command
+    prefix: COMMAND
+    required_fields:
+    - description
+    identity:
+      from: name
+      field: name
     header_shape: yaml-frontmatter
-    required_fields: [description]
-    known_fields: [argument-hint]
-    field_shapes:
-      description: {max_length: 1024, forbid_pattern: '&lt;[^&gt;]+&gt;'}</code></pre>
+    known_fields:
+    - name
+    - Stable-Id</code></pre>
+<p>To check the files your agent already reads, change <code>dir</code> to their folder, such as <code>.claude/skills</code> or <code>.claude/commands</code>.</p>
 
-<h2 id="what-it-checks">What it would check</h2>
-<p>Planned work in MILE-402 lists the findings a fixture skill corpus must produce:</p>
+<h2 id="what-it-checks">What it checks</h2>
+<p>We planted each of these faults in a throwaway repository, and urzua 0.5.0 reported every one:</p>
 <ul>
 <li>a <code>name</code> over 64 characters, or one that differs from its folder;</li>
 <li>a <code>description</code> holding an XML tag;</li>
 <li>a folder with no <code>SKILL.md</code>;</li>
-<li>a referenced attachment that is missing.</li>
+<li>a linked attachment that is missing.</li>
 </ul>
 <figure class="shot">
 <picture>
 <source media="(max-width: 640px)" srcset="findings.mobile.jpg" width="1080" height="1350">
-<img src="findings.jpg" width="1600" height="1400" alt="Three declarations, each leading to findings. The name field, with max_length 64 and equals id, gives a finding when the name is over 64 characters or not the folder name. The description field, with forbid_pattern, gives a finding when it holds an XML tag. A folder layout with entry SKILL.md gives a finding for a folder with no SKILL.md and for a referenced attachment that is missing." loading="lazy" decoding="async">
+<img src="findings.jpg" width="1600" height="1400" alt="Three declarations, each leading to findings. The name field, with max_length 64 and equal to the folder, gives a finding when the name is over 64 characters or not the folder name. The description field, with forbid_pattern, gives a finding when it holds an XML tag. A folder layout with entry SKILL.md gives a finding for a folder with no SKILL.md and for a linked attachment that is missing." loading="lazy" decoding="async">
 </picture>
 </figure>
-<p>Two files with the same name id in one type are a duplicate finding naming both paths. That is how the copied command files would surface: the repository has to say which copy is the source. A pointer to a skill or command resolves like any other, and <code>urzua graph</code> shows the edge.</p>
-<p>The rest already exists for every type, and a profile only configures it: a lifecycle with allowed status moves, a gate on who may make a move, a revision log, and evidence pinned to the files it names. A gate on a skill's <code>Active</code> status, the RFC notes, would let an agent draft a skill but not publish it.</p>
+<p>Two files with the same name id in one type are a duplicate finding naming both paths. That is how a copied command file surfaces: the repository has to say which copy is the source. A pointer to a skill or command resolves like any other, and <code>urzua graph</code> shows the edge.</p>
+<p>The rest exists for every type, and a profile only configures it: a lifecycle with allowed status moves, a gate on who may make a move, a revision log, and evidence pinned to the files it names. A gate on a skill's <code>Active</code> status, the RFC notes, lets an agent draft a skill but not publish it.</p>
 
-<h2 id="what-it-would-not">What it would not do</h2>
-<p>urzua would check that a skill file has the declared shape and that its links resolve. It would not check that the skill is good. A skill can pass every check and still give an agent bad instructions. RFC-52 lists "Judging what a record says" as a non-goal, along with running evals and calling a model.</p>
+<h2 id="what-it-would-not">What it does not do</h2>
+<p>urzua checks that a skill file has the declared shape and that its links resolve. It does not check that the skill is good. A skill can pass every check and still give an agent bad instructions. RFC-52 lists "Judging what a record says" as a non-goal, along with running evals and calling a model.</p>
 <figure class="shot">
 <picture>
 <source media="(max-width: 640px)" srcset="limit.mobile.jpg" width="1080" height="1350">
-<img src="limit.jpg" width="1600" height="1400" alt="Two cards. A skills profile would check the declared header shape and that links resolve. It would not check whether a skill is good: a skill can pass every check and still give an agent bad instructions, and RFC-52 lists judging what a record says, running evals and calling a model as non-goals." loading="lazy" decoding="async">
+<img src="limit.jpg" width="1600" height="1400" alt="Two cards. The skill profile checks the declared header shape and that links resolve. It does not check whether a skill is good: a skill can pass every check and still give an agent bad instructions, and RFC-52 lists judging what a record says, running evals and calling a model as non-goals." loading="lazy" decoding="async">
 </picture>
 </figure>
 
 <h2 id="where-this-stands">Where this stands</h2>
 <div class="state">
-  <div class="now"><b>Proposed</b>RFC-52, "Folder records and field patterns for any record type": <code>Status: Draft</code>. RFC-54, "A record type can take its ids from file or folder names": <code>Status: Draft</code>. Both record the maintainer's answers to their open questions; neither is accepted. An ADR still has to decide each.</div>
-  <div class="next"><b>Planned</b>MILE-380 (folder records and name ids), MILE-402 (the profiles, and urzua declaring its own commands) and MILE-405 (declared evidence categories): each <code>Status: Planned</code>, Phase 1.</div>
+  <div class="now"><b>Shipped</b>R2, in three releases. 0.4.20 (7 December): records can live in nested folders. 0.4.21 (10 December): folder records, ids taken from names, and the <code>skill</code> and <code>command</code> profiles. 0.4.28 (15 December): installing with Homebrew. 0.5.0 (23 December) is a separate release, not R2.</div>
+  <div class="next"><b>Planned</b>R3, planned for 8 January 2027, takes the remaining install checks and docs work.</div>
 </div>
+<p>RFC-52 and RFC-54 are both <code>Status: Accepted</code>, decided by ADR-111 and ADR-112. urzua's own repository now declares its command files as records.</p>
 <figure class="shot">
 <picture>
 <source media="(max-width: 640px)" srcset="stands.mobile.jpg" width="1080" height="1350">
-<img src="stands.jpg" width="1600" height="1400" alt="Three cards. Proposed: RFC-52 and RFC-54 are Draft, neither is accepted, and an ADR still has to decide each. Planned: MILE-380, MILE-402 and MILE-405 are Planned, Phase 1. Shipped: nothing; the work is not in any release and is targeted for the R2 release on 23 December 2026." loading="lazy" decoding="async">
+<img src="stands.jpg" width="1600" height="1400" alt="Four cards. 0.4.20, 7 December: records in nested folders. 0.4.21, 10 December: folder records, ids from names, and the skill and command profiles. 0.4.28, 15 December: install with Homebrew. Planned for R3, 8 January 2027: the remaining install checks and docs work." loading="lazy" decoding="async">
 </picture>
 </figure>
 
 <h2>Sources</h2>
 <ul class="sources">
-  <li>The proposals: <a href="https://github.com/urzuahq/urzua/pull/722">urzuahq/urzua pull request 722</a>, open when this was written: RFC-52, RFC-54, MILE-380, MILE-402 and MILE-405.</li>
-  <li>What ships today: urzua 0.4.20's configuration reference, <code>docs/reference/config.md</code>.</li>
+  <li>The proposals: RFC-52 and RFC-54, first opened as <a href="https://github.com/urzuahq/urzua/pull/722">urzuahq/urzua pull request 722</a>.</li>
+  <li>What shipped: the release notes of <a href="https://github.com/urzuahq/urzua/releases/tag/v0.4.20">0.4.20</a>, <a href="https://github.com/urzuahq/urzua/releases/tag/v0.4.21">0.4.21</a> and <a href="https://github.com/urzuahq/urzua/releases/tag/v0.4.28">0.4.28</a>.</li>
+  <li>The configuration above and the planted faults: run with the 0.5.0 binary on 24 December 2026.</li>
   <li>The Agent Skills format, as summarised in RFC-52: agentskills.io.</li>
 </ul>
 </main>

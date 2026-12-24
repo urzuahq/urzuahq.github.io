@@ -17,8 +17,8 @@ from figure import BAND, C, font  # noqa: E402
 OUT = ROOT / "blog/skills-are-record-types"
 
 
-# Colour by meaning, a card is (name, rows, heading, fruit): orange is a proposal that waits for a person's
-# decision, yellow what is declared or checked, plain ink what is today or only a finding or not yet shipped.
+# Colour by meaning, a card is (name, rows, heading, fruit): green is what shipped,
+# yellow what is declared or checked, orange what is planned or left to a person, plain ink what was before or a finding.
 def card_h(c, w, name, rows, heading=None, fruit_name=None, pad=24):
     cy = 28 + (BAND if fruit_name else 0) + (c.px["mono"] + 14 if heading else 0)
     cy += max(c.px["body"] + 8, 52 if c.shape != "phone" else 46) * 1.25
@@ -85,25 +85,25 @@ def kinds(path, shape):
     finish(c, bottom, KINDS["source"], path)
 
 
-# 2. Two shapes 0.4.20 cannot declare -------------------------------------------------------------
+# 2. Two shapes 0.4.21 added ----------------------------------------------------------------------
 SHAPES = {
-    "title": "Not declarable:",
+    "title": "Added in 0.4.21:",
     "accent": "two shapes",
     "rows": [
         {
             "label": "A record that is a folder",
-            "today": ("One file", ["Each record is one file"]),
-            "proposed": ("layout: folder", ["An entry file holds the header", "Other files are attachments", "A missing or unreferenced attachment: a finding"]),
+            "before": ("One file", ["Each record was one file"]),
+            "now": ("layout: folder", ["An entry file holds the header", "Other files are attachments", "A missing or unreferenced attachment: a finding"]),
             "ref": "RFC-52",
         },
         {
             "label": "A record named, not numbered",
-            "today": ("Prefix + number", ["An identity pattern must capture both"]),
-            "proposed": ("from: name", ["The id is the file or folder name", "A pointer reads CMD-done"]),
+            "before": ("Prefix + number", ["An identity pattern had to capture both"]),
+            "now": ("from: name", ["The id is the file or folder name", "A pointer reads CMD-done"]),
             "ref": "RFC-54",
         },
     ],
-    "source": "RFC-52 and RFC-54, both Draft. Not shipped.",
+    "source": "Source: urzua 0.4.21 release notes.",
 }
 
 
@@ -111,17 +111,17 @@ def shapes(path, shape):
     c = C(shape)
     top = c.title(SHAPES["title"], accent=SHAPES["accent"], px=76 if shape == "phone" else None) + (25 if shape != "phone" else 15)
     if shape != "phone":
-        c.label(110, top, "Today, 0.4.20")
-        c.label(770, top, "Proposed")
+        c.label(110, top, "Before, 0.4.20")
+        c.label(770, top, "Since 0.4.21")
         y = top + c.px["mono"] + 30
         for r in SHAPES["rows"]:
             c.label(110, y, r["label"] + " (" + r["ref"] + ")")
             y += c.px["mono"] + 14
-            y += pair(c, y, (*r["today"], None, None), (*r["proposed"], None, "orange"), 110, 560, 770, 60) + 14
+            y += pair(c, y, (*r["before"], None, None), (*r["now"], None, "green"), 110, 560, 770, 60) + 14
         bottom = y - 14
     else:
         cards = [
-            (r["proposed"][0], ["Today: " + r["today"][1][0].lower(), "Proposed: " + r["proposed"][1][0][0].lower() + r["proposed"][1][0][1:]] + r["proposed"][1][1:], r["label"] + " " + r["ref"], "orange")
+            (r["now"][0], ["Before: " + r["before"][1][0][0].lower() + r["before"][1][0][1:], "Now: " + r["now"][1][0][0].lower() + r["now"][1][0][1:]] + r["now"][1][1:], r["label"] + " " + r["ref"], "green")
             for r in SHAPES["rows"]
         ]
         bottom = stack(c, top, cards, 60, 960, 20, pad=12)
@@ -133,11 +133,11 @@ FINDINGS = {
     "title": "Each finding comes from",
     "accent": "a declaration",
     "rows": [
-        ("name", ["max_length: 64", "equals: id"], ["Over 64 characters, or not the folder name"]),
+        ("name", ["max_length: 64", "equals: folder"], ["Over 64 characters, or not the folder name"]),
         ("description", ["forbid_pattern"], ["Holds an XML tag"]),
-        ("layout: folder", ["entry: SKILL.md"], ["A folder with no SKILL.md", "A referenced attachment that is missing"]),
+        ("layout: folder", ["entry: SKILL.md"], ["A folder with no SKILL.md", "A linked attachment that is missing"]),
     ],
-    "source": "Proposed syntax, RFC-52; findings, MILE-402. Not shipped.",
+    "source": "Source: the skill profile, run with urzua 0.5.0.",
 }
 
 
@@ -149,21 +149,21 @@ def findings(path, shape):
         c.label(770, top, "Finding")
         y = top + c.px["mono"] + 30
         for name, declared, found in FINDINGS["rows"]:
-            y += pair(c, y, (name, declared, None, "yellow"), ("Finding", found, None, None), 110, 560, 770, 60) + 40
-        bottom = y - 40
+            y += pair(c, y, (name, declared, None, "yellow"), ("Finding", found, None, None), 110, 560, 770, 60) + 22
+        bottom = y - 22
     else:
         cards = [(name, [", ".join(declared)] + ["Finding: " + f[0].lower() + f[1:] for f in found], None, "yellow") for name, declared, found in FINDINGS["rows"]]
         bottom = stack(c, top + 20, cards, 60, 960, 16, pad=12)
     finish(c, bottom, FINDINGS["source"], path)
 
 
-# 4. What it would not do -------------------------------------------------------------------------
+# 4. What it does not do -------------------------------------------------------------------------
 LIMIT = {
     "title": "A check sees shape, not",
     "accent": "whether a skill is good",
     "cards": [
-        ("Shape and links", ["The declared header shape", "Links resolve"], "Would check", "yellow"),
-        ("Whether it is good", ["A skill can pass every check and still give an agent bad instructions", "RFC-52 non-goals: judging what a record says, running evals, calling a model"], "Would not check", "orange"),
+        ("Shape and links", ["The declared header shape", "Links resolve"], "Checked", "yellow"),
+        ("Whether it is good", ["A skill can pass every check and still give an agent bad instructions", "RFC-52 non-goals: judging what a record says, running evals, calling a model"], "Not checked", "orange"),
     ],
     "source": "Source: RFC-52, as described in the post.",
 }
@@ -181,14 +181,15 @@ def limit(path, shape):
 
 # 5. Where this stands ----------------------------------------------------------------------------
 STANDS = {
-    "title": "Nothing here has",
-    "accent": "shipped",
+    "title": "R2 shipped",
+    "accent": "early",
     "cards": [
-        ("RFC-52 and RFC-54", ["Status: Draft. Neither is accepted; an ADR still has to decide each."], "Proposed", "orange"),
-        ("MILE-380, 402, 405", ["Status: Planned, Phase 1."], "Planned", "yellow"),
-        ("Not in any release", ["Targeted for urzua's R2 release, 23 December 2026."], "Shipped", None),
+        ("0.4.20", ["Records in nested folders"], "7 December", "green"),
+        ("0.4.21", ["Folder records, name ids, two profiles"], "10 December", "green"),
+        ("0.4.28", ["Install with Homebrew"], "15 December", "green"),
+        ("R3", ["Remaining install checks, docs"], "Planned, 8 January 2027", "orange"),
     ],
-    "source": "Source: the proposals, urzuahq/urzua pull request 722.",
+    "source": "Source: urzua release notes. R3 is a plan.",
 }
 
 
@@ -196,9 +197,9 @@ def stands(path, shape):
     c = C(shape)
     top = c.title(STANDS["title"], accent=STANDS["accent"], px=76 if shape == "phone" else None) + 30
     if shape != "phone":
-        bottom = stack(c, top + 20, STANDS["cards"], 110, 1380, 40)
+        bottom = stack(c, top, STANDS["cards"], 110, 1380, 20, pad=8)
     else:
-        bottom = stack(c, top + 20, STANDS["cards"], 60, 960, 30)
+        bottom = stack(c, top, STANDS["cards"], 60, 960, 16, pad=6)
     finish(c, bottom, STANDS["source"], path)
 
 

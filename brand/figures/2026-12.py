@@ -80,14 +80,10 @@ TIMELINE = {
         ("green", "No breaking change"),
         ("orange", "Breaking change"),
         ("yellow", "Tag, no release"),
-        (None, "Planned"),
         ("group", f"{max(GROUPS.values())} releases in one day"),
     ],
     "podio": "In development. No release yet",
-    "r2": (23, "R2"),
 }
-# v0.5.0 and the planned R2 are both on day 23: their markers sit side by side, this far apart.
-R2_SPACING = 36
 
 
 def dot(c, x, y, r, name, ring=False, pill=0):
@@ -114,14 +110,12 @@ def clusters(tool, xd, spacing=26):
     for r in RELEASES:
         if r[1] == tool:
             per_day[r[0]] = per_day.get(r[0], 0) + 1
-    if tool == "urzua":
-        per_day[TIMELINE["r2"][0]] += 1
     last_day = None
     for day, t, ver, brk in sorted((r for r in RELEASES if r[1] == tool), key=lambda r: r[0]):
         i = placed.get(day, 0)
         placed[day] = i + 1
         # Same-day dots centre on their date; a dot that would touch the previous one moves right.
-        x = xd(day) + (i - (per_day[day] - 1) / 2) * (R2_SPACING if tool == "urzua" and day == TIMELINE["r2"][0] else spacing)
+        x = xd(day) + (i - (per_day[day] - 1) / 2) * spacing
         joins = out and ((tool in ONE_LABEL and day - last_day <= 7) or day == last_day or (tool, day) in JOIN_LABEL)
         gap = spacing if joins else spacing + 12
         if out and x < out[-1][0][-1] + gap:
@@ -188,12 +182,6 @@ def timeline():
                 left = max(left, edge.get(below, 0) + 24)
                 edge[below] = left + w
             c.text(left, cy + 18 if below else cy - 68, cluster_label(groups[k][1]), role="mono", px=33, fill=rgb("ink"))
-        if tool == "urzua":
-            day, name = TIMELINE["r2"]
-            x = xd(day) + R2_SPACING / 2
-            dot(c, x, cy, 15, None, ring=True)
-            w = c.d.textlength(name, font=f33) / 2
-            c.text(x - w / 2, cy - 68, name, role="mono", px=33, fill=rgb("muted"))
     ay = cys[-1] + 52
     c.d.line([x0 * 2, ay * 2, right * 2, ay * 2], fill=rgb("ink"), width=4)
     for day in (1, 8, 15, 22):
@@ -246,7 +234,6 @@ def timeline_mobile():
             brks = [b for _, b in items]
             col = "yellow" if brks[0] is None else "orange" if any(brks) else "green"
             rows.append((first, tool, cluster_label(vers), col, f"{first} to {last}" if first != last else None))
-    rows.append((23, "urzua", "R2", None, None))
     rows.sort(key=lambda r: (r[0], TOOLS.index(r[1])))
     rows.append((None, "podio", TIMELINE["podio"], "none", None))
     # Rows tighten as releases are added so the legend and source stay on the phone canvas.
