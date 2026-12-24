@@ -132,7 +132,7 @@ Make every edit to `.urzua/config.yaml` and `.urzua/templates/` before you enabl
     pointer.resolution: error
   ```
 
-  For records that already existed, `init` leaves most of these out, because each reads something the type does not declare yet: `required_fields` for the first two, `statuses` (with `transitions`) for the status rules, `pointer_fields` for the last. Declare that first, then add the rule, and raise it once its findings are fixed. A rule added without its declaration checks nothing. Records with no header can only have `section.required`.
+  For records that already existed, `init` leaves most of these out, because each reads something the type does not declare yet: `required_fields` for the first two, `sections` (as in step 4) for `section.required`, `statuses` (with `transitions`) for the status rules, `pointer_fields` for the last. Declare that first, then add the rule, and raise it once its findings are fixed. A rule added without its declaration checks nothing. Records with no header can only have `section.required`.
 
 - **Exceptions.** A waiver is a record that lets one finding through until a date. `init` writes no waiver type, and `urzua waive` needs one. If the person wants to allow exceptions, declare it now, before the config is protected, and give it its directory (`mkdir docs/waiver`, with a `.gitkeep`). Use:
 
