@@ -46,6 +46,7 @@ RELEASES = [
     (18, "urzua", "v0.4.30", False),
     (23, "urzua", "v0.5.0", True),
     (24, "urzua", "v0.5.1", False),
+    (24, "urzua", "v0.5.2", False),
     (16, "garita", "v0.6.2", False),
     (16, "garita", "v0.6.3", False),
     (16, "decision-agent-kit", "v0.2.0", False),
@@ -81,9 +82,9 @@ PHONE_SPANS = {"urzua": [(1, 2), (14, 18), (23, 24)], "garita": [(16, 23)], "ui-
 JOIN_LABEL = {("urzua", 14), ("urzua", 15), ("urzua", 16), ("urzua", 18), ("urzua", 24), ("garita", 23), ("garita", 24), ("ui-kit", 24)}
 TOOLS = ["urzua", "garita", "decision-agent-kit", "agent-cli-kit", "ui-kit", "platform", "podio"]
 VERSIONS = sum(GROUPS.get(r[2], 1) for r in RELEASES)
-assert VERSIONS == 60, VERSIONS
+assert VERSIONS == 61, VERSIONS
 TIMELINE = {
-    "title": "60 versions",
+    "title": "61 versions",
     "accent": "in 24 days",
     "legend": [
         ("green", "No breaking change"),

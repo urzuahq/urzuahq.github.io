@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CI · urzua v0.5.1 docs · urzuahq</title>
+<title>CI · urzua v0.5.2 docs · urzuahq</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="urzuahq">
-<meta property="og:title" content="CI · urzua v0.5.1 docs">
+<meta property="og:title" content="CI · urzua v0.5.2 docs">
 <meta property="og:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Docs for the urzuahq tools">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="CI · urzua v0.5.1 docs">
+<meta name="twitter:title" content="CI · urzua v0.5.2 docs">
 <meta name="twitter:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <link rel="icon" href="../../../assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,8 +28,8 @@
 </div></header>
 <main class="wrap docs">
 <div class="docs-search"><label for="docs-search-input">Search the docs</label><input id="docs-search-input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"></div>
-<div class="kicker">docs / urzua v0.5.1</div>
-<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.5.1/docs/reference">urzua's docs at v0.5.1</a>. Edit them there, not here.</p>
+<div class="kicker">docs / urzua v0.5.2</div>
+<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.5.2/docs/reference">urzua's docs at v0.5.2</a>. Edit them there, not here.</p>
 <h1 id="ci">CI</h1>
 <p>Run urzua in CI so no change merges with a blocking finding. The repository ships a composite GitHub
 Action for this, and one extra step is worth adding if your records pin evidence.</p>
@@ -62,6 +62,27 @@ keeps the checkout's token out of the repository's git config, where any later s
 itself, so the same <code>base-ref</code> line works on both events. That needs the action at <code>v0.4.16</code> or later;
 pinned at an earlier commit, it runs no <code>--base</code> check in a queue. A queue run has no pull request number, so it posts no
 comment and writes no actors file.</p>
+<p><strong>Who may decide is read from the base branch.</strong> Under <code>authority.decider_table: base</code> the gate reads the
+configuration from the merge base's own tree: the path given is looked up there, not through the links of the
+checkout. When the base has nothing at that path, its default <code>.urzua/config.yaml</code> is judged beside the pull
+request's configuration if it declares <code>authority</code>; if it does not, and a link in the checkout decides what a <code>..</code>
+in the path means, the run is <code>not-run</code> (exit 2). So is a run whose base has the configuration and cannot give it,
+unless the repository only links to that file and the pull request leaves the way to it alone. The gate then fails
+with the cause and what to do.</p>
+<p>Run urzua at the checkout's root, and give <code>--config</code> an absolute path, written out from that root, or leave it out. A pull request can turn a
+subdirectory into a link, and a relative path means something else from there. urzua refuses a relative path when it
+sees that the directory it runs in may have been moved; it does not see every case (<code>SPEC-3</code>, "What the caller has to
+guarantee"). An absolute path is not enough by itself: from a subdirectory that now leads to another repository, urzua
+would judge that one.</p>
+<p><strong>Name the base in full.</strong> Pass <code>--base "refs/remotes/origin/$BASE"</code>, not <code>origin/$BASE</code>. urzua refuses (exit 2) a
+short name that more than one ref answers to, and lists them.</p>
+<p><strong>What is judged is what is committed.</strong> With <code>--actors</code> or <code>--actors-expected</code>, <code>check --base</code> refuses (exit 2) when a
+file it read differs from the commit, or a record is missing or not in it, and names the file: an earlier step that edits a
+record, or a <code>.gitattributes</code> entry (<code>working-tree-encoding</code>, <code>ident</code>, a <code>filter</code>) on one. Line endings do not count, nor
+does evidence under a filter driver alone, such as LFS (<code>SPEC-2</code>, "What is judged is what is committed").</p>
+<p>A job that hands <code>check</code> a copy of the base branch's configuration with <code>--config</code>, kept outside the checkout, is
+judged by that copy, and a warning notice says so. Such a job must take the copy from the base branch, and before
+any step runs the pull request's own code; urzua cannot check either.</p>
 <p><strong>Failing closed when the actors file is missing.</strong> With <code>actors: "true"</code>, a GitHub API failure while
 writing the actors file leaves a pull-request run without one. Under <code>diff.decider-required</code>'s
 <code>require_evidence</code>:</p>
