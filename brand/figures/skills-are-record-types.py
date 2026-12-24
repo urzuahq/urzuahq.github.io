@@ -133,7 +133,7 @@ FINDINGS = {
     "title": "Each finding comes from",
     "accent": "a declaration",
     "rows": [
-        ("name", ["max_length: 64", "equals: folder"], ["Over 64 characters, or not the folder name"]),
+        ("name", ["max_length: 64", "identity: name"], ["Over 64 characters, or not the folder name"]),
         ("description", ["forbid_pattern"], ["Holds an XML tag"]),
         ("layout: folder", ["entry: SKILL.md"], ["A folder with no SKILL.md", "A linked attachment that is missing"]),
     ],
@@ -189,7 +189,7 @@ STANDS = {
         ("0.4.28", ["Install with Homebrew"], "15 December", "green"),
         ("R3", ["Remaining install checks, docs"], "Planned, 8 January 2027", "orange"),
     ],
-    "source": "Source: urzua release notes. R3 is a plan.",
+    "source": "Source: urzua release notes; R3, the maintainer's plan.",
 }
 
 
