@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The config file · urzua v0.5.1 docs · urzuahq</title>
+<title>The config file · urzua v0.5.2 docs · urzuahq</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="urzuahq">
-<meta property="og:title" content="The config file · urzua v0.5.1 docs">
+<meta property="og:title" content="The config file · urzua v0.5.2 docs">
 <meta property="og:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Docs for the urzuahq tools">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="The config file · urzua v0.5.1 docs">
+<meta name="twitter:title" content="The config file · urzua v0.5.2 docs">
 <meta name="twitter:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <link rel="icon" href="../../../assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,8 +28,8 @@
 </div></header>
 <main class="wrap docs">
 <div class="docs-search"><label for="docs-search-input">Search the docs</label><input id="docs-search-input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"></div>
-<div class="kicker">docs / urzua v0.5.1</div>
-<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.5.1/docs/reference">urzua's docs at v0.5.1</a>. Edit them there, not here.</p>
+<div class="kicker">docs / urzua v0.5.2</div>
+<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.5.2/docs/reference">urzua's docs at v0.5.2</a>. Edit them there, not here.</p>
 <h1 id="the-config-file">The config file</h1>
 <p>Urzua reads one file, <code>.urzua/config.yaml</code>, found by walking up from the current directory. Pass
 <code>--config &lt;path&gt;</code> to any command to use another. The file is YAML.</p>
@@ -38,7 +38,7 @@ naming it. A repository's config is therefore either understood in full or refus
 ignored. A key written twice under <code>rules:</code> or <code>record_types:</code> is refused the same way, naming the key.
 A leading byte order mark is skipped. <code>urzua doctor</code> reports the same problems on demand.</p>
 <p>This page lists every top-level key and every key of a record type. For the full semantics of a key,
-the build-level specification is <a href="https://github.com/urzuahq/urzua/blob/v0.5.1/docs/specs/SPEC-3-configuration.md"><code>SPEC-3</code></a>.</p>
+the build-level specification is <a href="https://github.com/urzuahq/urzua/blob/v0.5.2/docs/specs/SPEC-3-configuration.md"><code>SPEC-3</code></a>.</p>
 <h2 id="a-minimal-config">A minimal config</h2>
 <pre><code class="language-yaml">schema_version: 2
 record_types:
@@ -494,7 +494,7 @@ parent type that declares no <code>statuses.progress</code>, <code>check</code> 
 <tbody>
 <tr>
 <td><code>values</code></td>
-<td>The allowed statuses.</td>
+<td>The allowed statuses. Each is one line: a line break or another control character is refused.</td>
 </tr>
 <tr>
 <td><code>success</code>, <code>failure</code></td>

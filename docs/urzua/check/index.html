@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>check and its JSON output · urzua v0.5.1 docs · urzuahq</title>
+<title>check and its JSON output · urzua v0.5.2 docs · urzuahq</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="urzuahq">
-<meta property="og:title" content="check and its JSON output · urzua v0.5.1 docs">
+<meta property="og:title" content="check and its JSON output · urzua v0.5.2 docs">
 <meta property="og:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Docs for the urzuahq tools">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="check and its JSON output · urzua v0.5.1 docs">
+<meta name="twitter:title" content="check and its JSON output · urzua v0.5.2 docs">
 <meta name="twitter:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <link rel="icon" href="../../../assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,15 +28,15 @@
 </div></header>
 <main class="wrap docs">
 <div class="docs-search"><label for="docs-search-input">Search the docs</label><input id="docs-search-input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"></div>
-<div class="kicker">docs / urzua v0.5.1</div>
-<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.5.1/docs/reference">urzua's docs at v0.5.1</a>. Edit them there, not here.</p>
+<div class="kicker">docs / urzua v0.5.2</div>
+<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.5.2/docs/reference">urzua's docs at v0.5.2</a>. Edit them there, not here.</p>
 <h1 id="check-and-its-json-output"><code>check</code> and its JSON output</h1>
 <p><code>urzua check</code> validates the records against the rules your config enables and reports what it found.
 It never writes.</p>
 <pre><code class="language-sh">urzua check                      # every tracked record
 urzua check docs/adr             # only the records below a directory
 urzua check docs/adr/ADR-3-x.md  # one file
-urzua check --base origin/main   # only what changed since the merge base with a ref
+urzua check --base refs/remotes/origin/main   # only what changed since the merge base with a ref
 </code></pre>
 <h2 id="what-is-examined">What is examined</h2>
 <p>By default <code>check</code> examines the records git tracks (and staged files) under the declared record
@@ -97,6 +97,24 @@ change that did not touch it.</p>
   hide the dangling reference it leaves behind.</li>
 <li><strong>References still resolve against the whole tracked corpus</strong>, not just the changed files.</li>
 <li><strong>A change to the config examines every record.</strong> <code>scope.whole_corpus_reason</code> says so.</li>
+<li><strong>The base's configuration is read from the base, or the run refuses.</strong> When the base has the configuration and it
+  cannot be read, the report is <code>not-run</code> (exit 2) and names the cause, whether or not anything is gated. A file the
+  repository only links to (outside it, or in a submodule) is judged as it is while the change leaves the way to it
+  alone. Text that can be read but does not load refuses only where the head or the base may gate something. A base
+  with nothing at the <code>--config</code> path is judged by its default configuration beside the head's, where that declares
+  <code>authority</code>. A base with no configuration, or no <code>authority</code>, is judged by the head's table, and a <code>--config</code> file
+  outside the repository is judged as given. The notices that say so appear only when the head's configuration
+  declares <code>authority</code> or enables <code>diff.decider-required</code>. <code>SPEC-3</code>, "Reading the base's configuration", has every step.</li>
+<li><strong>Run at the repository's root and give <code>--config</code> an absolute path.</strong> A relative one is refused when the change may
+  have moved the directory urzua runs in or a place on the way to the file, and not every such change can be seen.</li>
+<li><strong>A base name has to mean one thing.</strong> A short name such as <code>origin/main</code> that more than one ref answers to, or a ref
+  and a commit id, is refused (exit 2) with the matches listed. A full ref (<code>refs/remotes/origin/main</code>) and a whole
+  commit id always mean what they say; use one of them in scripts.</li>
+<li><strong>What is judged is what is committed.</strong> The run is <code>not-run</code> when a file it read is checked out with other content
+  than its commit, though nobody edited it, because of a git attribute. The error names the file and the reason.
+  Line endings do not count, and neither does evidence under a filter driver of which only the hash is taken (LFS).
+  With <code>--actors</code> or <code>--actors-expected</code> the run judges a pushed commit, so an uncommitted edit to a file it reads is
+  refused too; leave both out to judge edits.</li>
 <li><strong>An empty diff is <code>ok</code></strong>, with an info notice (subject <code>scope</code>) saying no record was examined, not <code>not-run</code>.
   When a diff rule judged a changed path that is not a record (a protected path under an <code>authority</code> gate, say),
   the notice says how many, and <code>files_examined</code> counts them: the run examined those files.
@@ -307,7 +325,10 @@ on a plain sweep, which has no committed copy to move from.</p>
 judged: under <code>--base</code> from the base revision, under <code>--stdin-path</code> from the commit <code>--at</code> names,
 and under <code>--stdin-path</code> with no <code>--at</code> from <code>HEAD</code>'s committed configuration, even when the work
 tree's configuration differs. A gate the head declares and that revision does not is not reported;
-where that revision declares no <code>authority</code> or could not be read, the rule is <code>not-applicable</code>.</p>
+where that revision declares no <code>authority</code>, or the configuration is a file outside the repository, the
+rule is <code>not-applicable</code>. A <code>--base</code> revision whose configuration exists and cannot be read refuses the
+run (exit 2), except for a file the repository only links to and the change leaves the way to alone, where the
+rule is <code>not-applicable</code> too.</p>
 <p>The same revision decides what a record is: its type (by the directories that revision's
 configuration gives each type) and its status field come from that configuration too, so a change
 that renames a type or its status field cannot move a record out of a gate. Where that

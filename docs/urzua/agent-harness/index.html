@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The agent harness · urzua v0.5.1 docs · urzuahq</title>
+<title>The agent harness · urzua v0.5.2 docs · urzuahq</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="urzuahq">
-<meta property="og:title" content="The agent harness · urzua v0.5.1 docs">
+<meta property="og:title" content="The agent harness · urzua v0.5.2 docs">
 <meta property="og:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Docs for the urzuahq tools">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="The agent harness · urzua v0.5.1 docs">
+<meta name="twitter:title" content="The agent harness · urzua v0.5.2 docs">
 <meta name="twitter:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <link rel="icon" href="../../../assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,8 +28,8 @@
 </div></header>
 <main class="wrap docs">
 <div class="docs-search"><label for="docs-search-input">Search the docs</label><input id="docs-search-input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"></div>
-<div class="kicker">docs / urzua v0.5.1</div>
-<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.5.1/docs/reference">urzua's docs at v0.5.1</a>. Edit them there, not here.</p>
+<div class="kicker">docs / urzua v0.5.2</div>
+<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.5.2/docs/reference">urzua's docs at v0.5.2</a>. Edit them there, not here.</p>
 <h1 id="the-agent-harness">The agent harness</h1>
 <p>If an AI agent writes records in your repository, urzua can judge its edits before they land. The
 harness is a bundle, embedded in the binary and versioned with it, that you install into the
@@ -384,7 +384,8 @@ host's own permission prompt (<code>ADR-102</code>, amendments of 2026-11-17):</
     acceptance: {enabled: true, in_session: ask}   # refuse (default) | ask
 </code></pre>
 <p>The person is asked only when all of these hold: an agent's Write, Edit or MultiEdit moves one existing record from one
-status into another that exactly one gate reserves; the path as written is the record's path; the Claude Code permission
+status into another that exactly one gate reserves; the path as written is the record's path; the write has no other gated name (the file a link or
+a hard link leads to); the Claude Code permission
 mode is <code>default</code>; the call comes from the main session; no override is named for the call; and the session's name (the
 <code>gh</code> login, else <code>git config user.name</code>) is a login in the gate's decider group. Anything else is answered exactly as
 without the mode, or refused with what to do (a move more than one gate reserves goes through a pull request).</p>
@@ -587,7 +588,7 @@ prints a verdict as JSON on stdout:</p>
 urzua harness run session-start   # check the harness can do its job
 urzua harness run post-command    # run check on what a shell command changed
 </code></pre>
-<p>The request, verdict and adapter layout are specified in <a href="https://github.com/urzuahq/urzua/blob/v0.5.1/docs/specs/SPEC-24-the-harness-request-verdict-and-adapter-layout.md"><code>SPEC-24</code></a>,
+<p>The request, verdict and adapter layout are specified in <a href="https://github.com/urzuahq/urzua/blob/v0.5.2/docs/specs/SPEC-24-the-harness-request-verdict-and-adapter-layout.md"><code>SPEC-24</code></a>,
 for anyone writing an adapter for another agent.</p>
 <h2 id="checking-it-works">Checking it works</h2>
 <p><code>urzua doctor</code> reports whether the harness is declared and installed (<code>harness-config</code>,

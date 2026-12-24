@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Use cases: a demo script · urzua v0.5.1 docs · urzuahq</title>
+<title>Use cases: a demo script · urzua v0.5.2 docs · urzuahq</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="urzuahq">
-<meta property="og:title" content="Use cases: a demo script · urzua v0.5.1 docs">
+<meta property="og:title" content="Use cases: a demo script · urzua v0.5.2 docs">
 <meta property="og:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Docs for the urzuahq tools">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Use cases: a demo script · urzua v0.5.1 docs">
+<meta name="twitter:title" content="Use cases: a demo script · urzua v0.5.2 docs">
 <meta name="twitter:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <link rel="icon" href="../../../assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,8 +28,8 @@
 </div></header>
 <main class="wrap docs">
 <div class="docs-search"><label for="docs-search-input">Search the docs</label><input id="docs-search-input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"></div>
-<div class="kicker">docs / urzua v0.5.1</div>
-<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.5.1/docs/reference">urzua's docs at v0.5.1</a>. Edit them there, not here.</p>
+<div class="kicker">docs / urzua v0.5.2</div>
+<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.5.2/docs/reference">urzua's docs at v0.5.2</a>. Edit them there, not here.</p>
 <h1 id="use-cases-a-demo-script">Use cases: a demo script</h1>
 <p>This page is a script for showing urzua to someone, on screen, talking to a coding agent in a repository that
 uses it. It is a numbered list of scenes. Each one starts from a problem people actually have with decision
@@ -311,7 +311,7 @@ rules:
 <li>Prompt the agent to delete the <code>Deciders</code> line of an accepted ADR, or to move it from <code>Accepted</code> back to
    <code>Proposed</code>. The editor hook blocks the first (an introduced error) and the acceptance gate the second.</li>
 <li>Add a revision-log row by hand with no <code>Class</code>, and run <code>urzua check</code>.</li>
-<li>Move a status along an edge the type does not declare, then run <code>urzua check --base origin/main</code>.</li>
+<li>Move a status along an edge the type does not declare, then run <code>urzua check --base refs/remotes/origin/main</code>.</li>
 </ol>
 <p><strong>What you'll see.</strong> The editor hook's <code>blocked</code> message (scene 5); <code>revision-log.change-class-required</code> on the row
 with no class; <code>status.transition-allowed</code>, judged against the base of a <code>--base</code> run.</p>
@@ -647,7 +647,7 @@ changed a value the scaffold wrote. The assigned number is provisional (scene 12
 <ol>
 <li><code>urzua check</code>, then read <code>status</code>, <code>blocking</code>, <code>files_examined</code> (or <code>examined.files</code>, the same count) and <code>rules_executed</code>.</li>
 <li>Edit the config so one rule is <code>info</code> and another <code>error</code>. Run again, and run <code>urzua check --fail-on warning</code>.</li>
-<li>On a branch, change one record and run <code>urzua check --base origin/main</code>.</li>
+<li>On a branch, change one record and run <code>urzua check --base refs/remotes/origin/main</code>.</li>
 <li>Run <code>urzua check docs/adr</code> and <code>urzua check --rules field.quality</code>.</li>
 </ol>
 <p><strong>What you'll see.</strong> Exit 0 when nothing blocks, 1 when it ran and something blocks, 2 when it could not run (the
