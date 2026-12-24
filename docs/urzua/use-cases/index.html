@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Use cases: a demo script · urzua v0.5.0 docs · urzuahq</title>
+<title>Use cases: a demo script · urzua v0.5.1 docs · urzuahq</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="urzuahq">
-<meta property="og:title" content="Use cases: a demo script · urzua v0.5.0 docs">
+<meta property="og:title" content="Use cases: a demo script · urzua v0.5.1 docs">
 <meta property="og:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Docs for the urzuahq tools">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Use cases: a demo script · urzua v0.5.0 docs">
+<meta name="twitter:title" content="Use cases: a demo script · urzua v0.5.1 docs">
 <meta name="twitter:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <link rel="icon" href="../../../assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,8 +28,8 @@
 </div></header>
 <main class="wrap docs">
 <div class="docs-search"><label for="docs-search-input">Search the docs</label><input id="docs-search-input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"></div>
-<div class="kicker">docs / urzua v0.5.0</div>
-<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.5.0/docs/reference">urzua's docs at v0.5.0</a>. Edit them there, not here.</p>
+<div class="kicker">docs / urzua v0.5.1</div>
+<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.5.1/docs/reference">urzua's docs at v0.5.1</a>. Edit them there, not here.</p>
 <h1 id="use-cases-a-demo-script">Use cases: a demo script</h1>
 <p>This page is a script for showing urzua to someone, on screen, talking to a coding agent in a repository that
 uses it. It is a numbered list of scenes. Each one starts from a problem people actually have with decision
@@ -403,6 +403,14 @@ and <code>unreadable</code>; <code>eligible</code> greater than <code>examined</
     known_fields: [Supersedes, Superseded-by]
     pointer_fields: [Supersedes, Superseded-by]
     narrative_fields: []
+    relation_fields: {supersession: Supersedes}
+    statuses:
+      values: [Proposed, Accepted, Rejected, Superseded]
+      success: [Accepted]
+      failure: [Rejected, Superseded]
+      superseded: Superseded
+      initial: [Proposed]
+      transitions: {Proposed: [Accepted, Rejected], Accepted: [Superseded]}
 relation_pairs:
   - {name: supersession, forward: Supersedes, inverse: Superseded-by, reciprocity: required, target_types: [adr]}
 rules:
@@ -415,13 +423,15 @@ rules:
 <li>Without urzua: prompt "Write ADR-3 replacing ADR-1." The agent adds <code>Supersedes: ADR-1</code> to ADR-3 and leaves
    ADR-1 alone.</li>
 <li><code>urzua check</code>, then <code>urzua graph</code>.</li>
-<li><code>urzua fix</code>, then <code>urzua fix --apply --ids docs/adr/ADR-1-use-a-30s-retry-ceiling.md --actor agent</code>.</li>
+<li><code>urzua supersede ADR-1 --with ADR-3</code>, then the <code>next_action</code> it prints, with your words as the reason.</li>
 </ol>
 <p><strong>What you'll see.</strong> <code>relation.pair-reciprocity</code>: "Supersedes claims a relation with ADR-1 (pair 'supersession'),
 but ADR-1's Superseded-by does not reciprocally name ADR-3". <code>graph</code> prints <code>{from, relation, to, kind,
-dangling}</code> edges, <code>kind</code> being <code>pointer</code> or <code>narrative</code>. <code>fix</code> lists the missing half as a Tier 2 repair; applying
-it writes <code>Superseded-by: ADR-3</code> on ADR-1 and appends a structural revision-log row, and says "Status is not
-changed here": moving ADR-1 to <code>Superseded</code> is a separate, gated step. <code>header.pointer-field-clean</code> rejects prose
+dangling}</code> edges, <code>kind</code> being <code>pointer</code> or <code>narrative</code>. With ADR-3 accepted, <code>relation.supersession-status</code> also
+reports that ADR-1 still reads <code>Accepted</code>. <code>supersede</code> lists both missing edits, <code>Superseded-by: ADR-3</code> and
+<code>Status: Superseded</code> on ADR-1, and applying it writes them with a revision-log row that carries the reason. While
+ADR-3 is a proposal it writes only ADR-3. <code>urzua fix</code> still writes a missing link alone, never a status.
+<code>header.pointer-field-clean</code> rejects prose
 in a pointer field, which is the claim-versus-mention trap. When the agent writes only one half through its edit
 tool, the editor hook allows it and names the command that writes the other (<code>editor-hook.pending_pair</code>).</p>
 <p><strong>Configure it.</strong> <code>relation_pairs</code>, <code>pointer_fields</code>, <code>editor-hook.pending_pair: allow|refuse</code>.</p>

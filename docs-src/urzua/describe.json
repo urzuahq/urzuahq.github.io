@@ -1,6 +1,6 @@
 {
   "name": "urzua",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "contract_version": "1.3",
   "system": 0,
   "args": [],
@@ -1773,6 +1773,89 @@
           "conflicts_with": [
             "--apply"
           ]
+        }
+      ],
+      "stdin": null
+    },
+    {
+      "name": "supersede",
+      "profile": "base",
+      "safe": false,
+      "scopes": [],
+      "metrics": [],
+      "args": [
+        {
+          "name": "old",
+          "kind": "positional",
+          "type": "string",
+          "required": true,
+          "repeatable": false,
+          "means": "The record that was replaced: its id, or its repo-relative path"
+        },
+        {
+          "name": "--with",
+          "kind": "option",
+          "type": "string",
+          "required": true,
+          "repeatable": false,
+          "means": "The record that replaced it: its id, or its repo-relative path"
+        },
+        {
+          "name": "--apply",
+          "kind": "flag",
+          "required": false,
+          "repeatable": false,
+          "means": "Write what is missing. Without it nothing is written",
+          "requires": [
+            "--reason"
+          ]
+        },
+        {
+          "name": "--reason",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": false,
+          "means": "Who asked for the replacement, in their words: one line without `|`, recorded in the revision row of every record written",
+          "requires": [
+            "--apply"
+          ]
+        },
+        {
+          "name": "--by",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": false,
+          "means": "The person the revision rows name; defaults to the gh or git identity",
+          "requires": [
+            "--apply",
+            "--reason"
+          ]
+        },
+        {
+          "name": "--actor",
+          "kind": "option",
+          "type": "string",
+          "required": false,
+          "repeatable": false,
+          "means": "Who ran the command: `agent` or `human`. The caller's claim, not proof",
+          "values": [
+            "agent",
+            "human"
+          ],
+          "requires": [
+            "--apply",
+            "--reason"
+          ]
+        },
+        {
+          "name": "--config",
+          "kind": "option",
+          "type": "path",
+          "required": false,
+          "repeatable": false,
+          "means": "Path to .urzua/config.yaml. Defaults to the nearest one at or above the cwd"
         }
       ],
       "stdin": null

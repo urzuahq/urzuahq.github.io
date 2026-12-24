@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The agent harness · urzua v0.5.0 docs · urzuahq</title>
+<title>The agent harness · urzua v0.5.1 docs · urzuahq</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="urzuahq">
-<meta property="og:title" content="The agent harness · urzua v0.5.0 docs">
+<meta property="og:title" content="The agent harness · urzua v0.5.1 docs">
 <meta property="og:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Docs for the urzuahq tools">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="The agent harness · urzua v0.5.0 docs">
+<meta name="twitter:title" content="The agent harness · urzua v0.5.1 docs">
 <meta name="twitter:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <link rel="icon" href="../../../assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,8 +28,8 @@
 </div></header>
 <main class="wrap docs">
 <div class="docs-search"><label for="docs-search-input">Search the docs</label><input id="docs-search-input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"></div>
-<div class="kicker">docs / urzua v0.5.0</div>
-<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.5.0/docs/reference">urzua's docs at v0.5.0</a>. Edit them there, not here.</p>
+<div class="kicker">docs / urzua v0.5.1</div>
+<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.5.1/docs/reference">urzua's docs at v0.5.1</a>. Edit them there, not here.</p>
 <h1 id="the-agent-harness">The agent harness</h1>
 <p>If an AI agent writes records in your repository, urzua can judge its edits before they land. The
 harness is a bundle, embedded in the binary and versioned with it, that you install into the
@@ -182,22 +182,27 @@ it is superseded by A. The editor hook judges one file at a time, so neither hal
   and the command that writes it, <code>urzua fix --apply --ids &lt;other record&gt; --actor agent</code>, which
   changes only that field and adds a revision-log row. When the other record is a protected path, the edit
   is refused instead: an agent can write that record neither by an edit nor by <code>urzua fix</code>, so a decider
-  makes the paired change. It never changes a <code>Status</code>: a move to <code>Superseded</code> is a
-  separate step, and gated where your <code>authority</code> table names it.</li>
+  makes the paired change. It never changes a <code>Status</code>: <a href="../commands/#supersede"><code>urzua supersede</code></a> moves a
+  replaced record, when a person asked for it, and is held by the gate where your <code>authority</code> table names the status.</li>
 <li><code>refuse</code>: the edit is refused as it was before this key existed, and the refusal names the same command.</li>
 </ul>
+<p>One finding is outside this key. On a type that declares <code>statuses.superseded</code>, an edit that accepts a record is not
+refused because a record it is linked to by a two-way field is accepted too, whichever value is set. The replacement
+is accepted first and the old record moves after, so refusing would leave no order for the two edits. <code>urzua check</code>
+reports the two until the old record moves, and the hook's message says so when the finding is on the edited record.
+No other edit gets this: linking two accepted records, or taking a superseded record back to accepted, is refused.</p>
 <p>The commands that write records on someone's behalf honour path gates as the hook does. <code>urzua fix --apply</code>,
-<code>fix --rebaseline --apply</code>, <code>fix --conflicts --apply</code> and <code>reverify --apply</code> write a path-gated record only for
+<code>fix --rebaseline --apply</code>, <code>fix --conflicts --apply</code>, <code>reverify --apply</code> and <code>supersede --apply</code> write a path-gated record only for
 <code>--actor human</code> under a <code>gh</code>-verified login in the gate's group, and refuse an agent; <code>waive --apply</code>, <code>index
 --apply</code>, <code>migrate ids --apply</code>, <code>migrate filenames --apply</code> and <code>new</code> take no actor and refuse under a path gate.
 Each refusal names the gate's group and its logins. A repository with no path gate is unaffected. <code>--actor human</code>
 is the caller's claim, so this rests on the <code>gh</code>-verified login being in the group: an agent running under a
 member's own token can pass <code>--actor human</code> and write. It stops an agent with its own identity or no verified
 login, and accidental writes; the edit hook, which refuses the agent whatever it claims, is the stronger guard.</p>
-<p>Any other new error in the same edit still refuses, and the gates are unchanged: an edit that writes the second
+<p>Any new error not named above still refuses, and the gates are unchanged: an edit that writes the second
 half and moves the record to a gated status is still refused for the status. A pair left unmatched is still a
 <code>urzua check</code> finding, so the post-command hook reports it and pre-commit and CI block it. The default <code>allow</code>
-is the maintainer's decision of 2026-11-16; set <code>pending_pair: refuse</code> for the earlier behaviour.</p>
+is the maintainer's decision of 2026-11-16; set <code>pending_pair: refuse</code> to refuse a missing half.</p>
 <h3 id="how-much-the-editor-hook-says">How much the editor hook says</h3>
 <p>By default the editor hook says one line about an edit nothing blocks, to the agent alone:</p>
 <pre><code class="language-text">urzua: docs/adr/ADR-7-cache.md ok (59 rules ran; 2 info)
@@ -582,7 +587,7 @@ prints a verdict as JSON on stdout:</p>
 urzua harness run session-start   # check the harness can do its job
 urzua harness run post-command    # run check on what a shell command changed
 </code></pre>
-<p>The request, verdict and adapter layout are specified in <a href="https://github.com/urzuahq/urzua/blob/v0.5.0/docs/specs/SPEC-24-the-harness-request-verdict-and-adapter-layout.md"><code>SPEC-24</code></a>,
+<p>The request, verdict and adapter layout are specified in <a href="https://github.com/urzuahq/urzua/blob/v0.5.1/docs/specs/SPEC-24-the-harness-request-verdict-and-adapter-layout.md"><code>SPEC-24</code></a>,
 for anyone writing an adapter for another agent.</p>
 <h2 id="checking-it-works">Checking it works</h2>
 <p><code>urzua doctor</code> reports whether the harness is declared and installed (<code>harness-config</code>,

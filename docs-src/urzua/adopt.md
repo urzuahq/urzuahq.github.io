@@ -148,6 +148,10 @@ The file name's number stays as the record's display number, so existing referen
 
 The starter config checks very little. Over the first week, add what your records already mean:
 
+- `statuses.superseded` and the fields that link a record to its replacement
+  ([config](config.md#replaced-records-superseded)), so a replaced decision cannot go on reading as accepted and
+  [`urzua supersede`](commands.md#supersede) records a replacement: once while the new record is a proposal, and
+  again in the commit that accepts it, since a commit holding only the acceptance does not pass `check`.
 - `required_fields` and `known_fields` per type, so a missing or misspelled field is a finding.
 - `statuses` per type: the allowed values, which are successful or failed, and the lawful
   transitions. See [the record model](record-model.md).
@@ -222,6 +226,10 @@ urzua's own repository of about 670 records; name a cheaper check under `hooks.p
 that is too slow. When urzua is not installed, the hooks warn and let the commit through (CI still checks).
 See [Local hooks](ci.md#local-hooks).
 
+**After upgrading from 0.4.30 or earlier,** run `urzua hooks install` again in each clone. A hook written while the
+configuration said `hooks.on_not_run: block` keeps refusing commits and pushes when urzua is missing or dies, even
+with the key deleted. `urzua hooks status` reports an out-of-date hook as `stale-block`.
+
 ## 10. Optional: agent hooks
 
 If agents write records in your repository, install the harness so their edits are judged before they
@@ -242,11 +250,11 @@ an agent that can edit the plugin's hooks file can change what the next install 
 Install the plugin once per machine, at the release tag of the `urzua` you installed:
 
 ```sh
-claude plugin marketplace add urzuahq/urzua@v0.5.0
+claude plugin marketplace add urzuahq/urzua@v0.5.1
 claude plugin install urzua@urzua            # user scope; --scope project writes enabledPlugins in .claude/settings.json
 ```
 
-In a session, `/plugin marketplace add urzuahq/urzua@v0.5.0` then `/plugin install urzua@urzua` does the same.
+In a session, `/plugin marketplace add urzuahq/urzua@v0.5.1` then `/plugin install urzua@urzua` does the same.
 
 The tag shown is the release this page documents. Replace it with the tag your binary reports
 (`urzua --version` prints `urzua X.Y.Z` for the tag `vX.Y.Z`). Without a tag the plugin comes from the default branch,

@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A checklist whose state is computed · urzua v0.5.0 docs · urzuahq</title>
+<title>A checklist whose state is computed · urzua v0.5.1 docs · urzuahq</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="urzuahq">
-<meta property="og:title" content="A checklist whose state is computed · urzua v0.5.0 docs">
+<meta property="og:title" content="A checklist whose state is computed · urzua v0.5.1 docs">
 <meta property="og:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Docs for the urzuahq tools">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="A checklist whose state is computed · urzua v0.5.0 docs">
+<meta name="twitter:title" content="A checklist whose state is computed · urzua v0.5.1 docs">
 <meta name="twitter:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <link rel="icon" href="../../../assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,8 +28,8 @@
 </div></header>
 <main class="wrap docs">
 <div class="docs-search"><label for="docs-search-input">Search the docs</label><input id="docs-search-input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"></div>
-<div class="kicker">docs / urzua v0.5.0</div>
-<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.5.0/docs/reference">urzua's docs at v0.5.0</a>. Edit them there, not here.</p>
+<div class="kicker">docs / urzua v0.5.1</div>
+<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.5.1/docs/reference">urzua's docs at v0.5.1</a>. Edit them there, not here.</p>
 <h1 id="a-checklist-whose-state-is-computed">A checklist whose state is computed</h1>
 <p>A record type can declare a checklist: a section of the record whose list items each end with the
 evidence that meets them, or with a waiver. <code>urzua</code> then computes whether the record is finished from
@@ -120,6 +120,10 @@ This is a complete type: copy it under <code>record_types:</code> in <code>.urzu
 <tr>
 <td><code>items.waiver_categories</code></td>
 <td>The reasons an item may be waived. A category may require a cited record (<code>cite: required</code>) or an expiry date (<code>expires: required</code>).</td>
+</tr>
+<tr>
+<td><code>items.superseded</code></td>
+<td>Optional: <code>{status, waiver_category}</code>, a <code>success</code> status for a finished record whose every item is waived with that category. <code>fix --apply</code> sets it; <code>check</code> reports it on a record whose items do not say so.</td>
 </tr>
 <tr>
 <td><code>items.resolving_tiers</code></td>
