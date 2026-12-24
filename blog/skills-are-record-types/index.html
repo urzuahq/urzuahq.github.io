@@ -135,7 +135,7 @@
 <figure class="shot">
 <picture>
 <source media="(max-width: 640px)" srcset="findings.mobile.jpg" width="1080" height="1350">
-<img src="findings.jpg" width="1600" height="1400" alt="Three declarations, each leading to findings. The name field, with max_length 64 and identity field: name, gives a finding when the name is over 64 characters or not the folder name. The description field, with forbid_pattern, gives a finding when it holds an XML tag. A folder layout with entry SKILL.md gives a finding for a folder with no SKILL.md and for a linked attachment that is missing." loading="lazy" decoding="async">
+<img src="findings.jpg" width="1600" height="1400" alt="Three declarations, each leading to findings. The name field, with max_length 64 and identity from: name, gives a finding when the name is over 64 characters or not the folder name. The description field, with forbid_pattern, gives a finding when it holds an XML tag. A folder layout with entry SKILL.md gives a finding for a folder with no SKILL.md and for a linked attachment that is missing." loading="lazy" decoding="async">
 </picture>
 </figure>
 <p>Two files with the same name id in one type, in two of its directories, are a duplicate finding naming both paths. That is how a copied command file surfaces: the repository has to say which copy is the source. A pointer to a skill or command resolves like any other, and <code>urzua graph</code> shows the edge.</p>
@@ -167,7 +167,7 @@
 <ul class="sources">
   <li>The proposals: RFC-52, first filed in <a href="https://github.com/urzuahq/urzua/pull/679">urzuahq/urzua pull request 679</a>, and RFC-54, filed in <a href="https://github.com/urzuahq/urzua/pull/722">pull request 722</a>, which also rewrote RFC-52.</li>
   <li>What shipped: the release notes of <a href="https://github.com/urzuahq/urzua/releases/tag/v0.4.20">0.4.20</a>, <a href="https://github.com/urzuahq/urzua/releases/tag/v0.4.21">0.4.21</a> and <a href="https://github.com/urzuahq/urzua/releases/tag/v0.4.28">0.4.28</a>.</li>
-  <li>What counts as R2, and the plan for R3: urzua&rsquo;s maintainer, 23 December 2026.</li>
+  <li>What counts as R2, and the plan for R3: urzua&rsquo;s maintainer.</li>
   <li>The configuration above and the planted faults: run with the 0.5.0 binary on 24 December 2026.</li>
   <li>The Agent Skills format, as summarised in RFC-52: agentskills.io.</li>
 </ul>
