@@ -132,7 +132,7 @@ Make every edit to `.urzua/config.yaml` and `.urzua/templates/` before you enabl
     pointer.resolution: error
   ```
 
-  Raise only rules that are already in the config; for records that already existed, raise one once its findings are fixed.
+  For records that already existed, `init` leaves most of these out, because each reads something the type does not declare yet: `required_fields` for the first two, `statuses` for the status rules, `pointer_fields` for the last. Declare that first, then add the rule, and raise it once its findings are fixed. A rule added without its declaration checks nothing. Records with no header can only have `section.required`.
 
 - **Exceptions.** A waiver is a record that lets one finding through until a date. `init` writes no waiver type, and `urzua waive` needs one. If the person wants to allow exceptions, declare it now, before the config is protected, and give it its directory (`mkdir docs/waiver`, with a `.gitkeep`). Use:
 
@@ -244,7 +244,7 @@ You are finished when `urzua doctor` reports no `error` and no `warn` you have n
 
 Commit everything `init`, `harness install` and you wrote, the `.gitkeep` files included, open a pull request, and tell the person, in a few lines:
 
-- what is now checked, and what blocks a merge;
+- what is now checked, what blocks a merge, and which of the step 5 rules you did not raise;
 - each answer they gave, and what they declined;
 - what `doctor` and `check` still report, word for word;
 - what only they can do: accept the first record, and make the `gate` check required on the default branch (a ruleset or branch protection in the repository's settings). Until it is required, a pull request that fails the gate can still be merged.
