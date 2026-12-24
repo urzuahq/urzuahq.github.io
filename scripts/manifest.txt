@@ -188,4 +188,4 @@ b57e8b8667ea34056c76fb4b3972234754cc687fcafe4440efc7cfa439b5f135  blog/why-prote
 0b62a9857a4249b4970c327197561f1eb9fecb660b22ba39c9958f03d392d4a9  blog/why-protected-paths-dont-scale/one-policy-every-repository.jpg
 884bbf8431f25be2707d8c6b28a57094517c1cb8a454d83547313b8e388ab06e  blog/why-protected-paths-dont-scale/one-policy-every-repository.mobile.jpg
 896ab0254b1c830d1794eb3efb7cda7ed3a26b21ea7c5d99aee95287402c6061  docs/search-index.js
-408b4cf97842663d24123cdf607a90d21325cc0846c3a82f3d9a19090f2e5ff6  start/start.md
+11ef30e28545e2d21dd0ab1d332690c555599fd3e9ceba31d0f704f7267cf07a  start/start.md

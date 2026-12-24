@@ -137,6 +137,15 @@ urzua migrate filenames     # dry run: renames to TYPE-NNNN-slug.md</code></pre>
     - paths: [".claude", ".git-hooks", ".github/workflows", ".urzua/config.yaml", ".urzua/templates"]
       by: maintainers</code></pre>
 <p>Keep any other key <code>init</code> put under <code>authority</code>. Gate the record types the person chose, not <code>adr</code> if they did not choose it, and use the statuses the config declares for each type. A type with no <code>statuses</code> cannot be gated, and <code>urzua doctor</code> refuses the config; <code>init</code> declares none for records that already existed, so declare that type's <code>statuses</code> first, or keep only the <code>paths</code> gate. To the <code>paths</code> gate, add <code>plugins</code> and <code>.claude-plugin</code> if you vendor the plugin.</p></li>
+<li><p><strong>What blocks a merge.</strong> <code>init</code> writes these rules at <code>warn</code>, so a record with no decision or an unknown status still passes. If the person wants errors to block, raise the ones that mean a record is broken, changing each line where it already is under <code>rules:</code>:</p>
+<pre><code class="language-yaml">rules:
+  header.required-fields: error
+  field.quality: error
+  section.required: error
+  status.undeclared-value: error
+  status.transition-allowed: error
+  pointer.resolution: error</code></pre>
+<p>Raise only rules that are already in the config; for records that already existed, raise one once its findings are fixed.</p></li>
 <li><p><strong>Exceptions.</strong> A waiver is a record that lets one finding through until a date. <code>init</code> writes no waiver type, and <code>urzua waive</code> needs one. If the person wants to allow exceptions, declare it now, before the config is protected, and give it its directory (<code>mkdir docs/waiver</code>, with a <code>.gitkeep</code>). Use:</p>
 <pre><code class="language-yaml">record_types:
   waiver:
@@ -214,7 +223,7 @@ urzua check</code></pre>
 <li>what is now checked, and what blocks a merge;</li>
 <li>each answer they gave, and what they declined;</li>
 <li>what <code>doctor</code> and <code>check</code> still report, word for word;</li>
-<li>the one thing only they can do: accept the first record.</li>
+<li>what only they can do: accept the first record, and make the <code>gate</code> check required on the default branch (a ruleset or branch protection in the repository's settings). Until it is required, a pull request that fails the gate can still be merged.</li>
 </ul>
 </article>
 </main>

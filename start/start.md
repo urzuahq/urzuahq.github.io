@@ -120,6 +120,20 @@ Make every edit to `.urzua/config.yaml` and `.urzua/templates/` before you enabl
 
   Keep any other key `init` put under `authority`. Gate the record types the person chose, not `adr` if they did not choose it, and use the statuses the config declares for each type. A type with no `statuses` cannot be gated, and `urzua doctor` refuses the config; `init` declares none for records that already existed, so declare that type's `statuses` first, or keep only the `paths` gate. To the `paths` gate, add `plugins` and `.claude-plugin` if you vendor the plugin.
 
+- **What blocks a merge.** `init` writes these rules at `warn`, so a record with no decision or an unknown status still passes. If the person wants errors to block, raise the ones that mean a record is broken, changing each line where it already is under `rules:`:
+
+  ```yaml
+  rules:
+    header.required-fields: error
+    field.quality: error
+    section.required: error
+    status.undeclared-value: error
+    status.transition-allowed: error
+    pointer.resolution: error
+  ```
+
+  Raise only rules that are already in the config; for records that already existed, raise one once its findings are fixed.
+
 - **Exceptions.** A waiver is a record that lets one finding through until a date. `init` writes no waiver type, and `urzua waive` needs one. If the person wants to allow exceptions, declare it now, before the config is protected, and give it its directory (`mkdir docs/waiver`, with a `.gitkeep`). Use:
 
   ```yaml
@@ -233,4 +247,4 @@ Commit everything `init`, `harness install` and you wrote, the `.gitkeep` files 
 - what is now checked, and what blocks a merge;
 - each answer they gave, and what they declined;
 - what `doctor` and `check` still report, word for word;
-- the one thing only they can do: accept the first record.
+- what only they can do: accept the first record, and make the `gate` check required on the default branch (a ruleset or branch protection in the repository's settings). Until it is required, a pull request that fails the gate can still be merged.
