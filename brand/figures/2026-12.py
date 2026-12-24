@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / ".claude" / "skills" / "blog-figures" / "scripts")
 from figure import C, fruit, rgb  # noqa: E402
 
 OUT = ROOT / "blog" / "2026-12"
-SOURCE = "Source: release notes and tags, read 23 Dec 2026"
+SOURCE = "Source: release notes and tags, read 24 Dec 2026"
 
 # (day, tool, version, breaking). Breaking is True where the release notes carry a Breaking Changes section;
 # None where there are no release notes to read (platform and agent-cli-kit tags).
@@ -53,6 +53,11 @@ RELEASES = [
     (22, "agent-cli-kit", "v1.3.0", None),
     (16, "ui-kit", "v1.0.0 to v1.13.0", False),
     (22, "ui-kit", "v1.14.0", False),
+    (23, "garita", "v0.6.5", False),
+    (24, "garita", "v0.7.0", True),
+    (24, "ui-kit", "v1.15.0", False),
+    (23, "platform", "v0.11.4", None),
+    (23, "platform", "v0.11.5", None),
     (10, "garita", "v0.5.0", True),
     (10, "garita", "v0.5.1", False),
     (10, "garita", "v0.6.0", True),
@@ -66,16 +71,16 @@ ONE_LABEL = {"platform", "agent-cli-kit"}
 # Rows whose labels all sit over the line, so sparse tools take less height.
 ABOVE_ONLY = {"decision-agent-kit", "agent-cli-kit", "ui-kit", "platform"}
 # Phone rows of one tool that share a row: same colour, consecutive days.
-PHONE_SPANS = {"urzua": [(1, 2), (14, 18)], "garita": [(16, 22)]}
+PHONE_SPANS = {"urzua": [(1, 2), (14, 18)], "garita": [(16, 23)], "ui-kit": [(22, 24)]}
 # Tags of a ONE_LABEL tool share one wide label unless more than a week separates them.
 # Releases that share the previous cluster's label on the wide timeline, where their own would run off the canvas.
-JOIN_LABEL = {("urzua", 14), ("urzua", 15), ("urzua", 16), ("urzua", 18)}
+JOIN_LABEL = {("urzua", 14), ("urzua", 15), ("urzua", 16), ("urzua", 18), ("garita", 23), ("garita", 24), ("ui-kit", 24)}
 TOOLS = ["urzua", "garita", "decision-agent-kit", "agent-cli-kit", "ui-kit", "platform", "podio"]
 VERSIONS = sum(GROUPS.get(r[2], 1) for r in RELEASES)
-assert VERSIONS == 51, VERSIONS
+assert VERSIONS == 56, VERSIONS
 TIMELINE = {
-    "title": "51 versions",
-    "accent": "in 23 days",
+    "title": "56 versions",
+    "accent": "in 24 days",
     "legend": [
         ("green", "No breaking change"),
         ("orange", "Breaking change"),
@@ -178,6 +183,7 @@ def timeline():
         edge = {}
         for k, (left, w) in enumerate(labels):
             below = tool not in ABOVE_ONLY and k % 2 == 1
+            left = min(left, 1500 - w)
             if tool not in ABOVE_ONLY:
                 left = max(left, edge.get(below, 0) + 24)
                 edge[below] = left + w
