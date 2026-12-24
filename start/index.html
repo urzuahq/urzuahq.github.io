@@ -46,7 +46,7 @@
 <div class="tbl"><table class="harness">
 <tr><th>Harness</th><th>urzua</th><th>decision-agent-kit</th></tr>
 <tr><td><span class="mark"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/harness/claude-code-ivory.svg" width="168" height="41"><img class="cc" src="../assets/harness/claude-code-slate.svg" alt="Claude Code" width="168" height="23"></picture></span></td>
-<td data-label="urzua">The line above. It ends in <code>urzua harness install</code>, which adds the record-edit hooks and the drafting commands. <span class="tag">released, v0.4.17</span></td>
+<td data-label="urzua">The line above. It ends in <code>urzua harness install</code>, which adds the record-edit hooks and the drafting commands. <span class="tag"><a href="https://github.com/urzuahq/urzua/releases/latest">latest release</a></span></td>
 <td data-label="decision-agent-kit">Plugin: <code>claude plugin marketplace add urzuahq/decision-agent-kit</code>, then <code>claude plugin install decision-agent-kit@decision-agent-kit</code>, and set <code>CLAUDE_CODE_ENABLE_FUNCTION_HOOKS=1</code> or its hooks do not load. It also needs a decision-model key. See its <a href="https://github.com/urzuahq/decision-agent-kit#setup-claude-code">setup</a>. <span class="tag">early access</span> <span class="tag">unreleased, from main</span></td></tr>
 <tr><td><span class="mark"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/harness/openai-blossom-white.svg"><img class="blossom" src="../assets/harness/openai-blossom-black.svg" alt="" width="44" height="44"></picture><b>Codex</b></span></td>
 <td data-label="urzua">No Codex adapter yet. <code>urzua check</code> and the CI gate work whatever agent wrote the change.</td>
@@ -66,15 +66,15 @@
 <li>Do not move a record to an accepting status yourself. A person accepts decisions.</li>
 <li>Work on a branch and finish with a pull request. Do not push to the default branch.</li>
 </ul>
-<p>Reference, if you need more than this page: <a href="https://github.com/urzuahq/urzua/tree/v0.4.17/docs/reference">https://github.com/urzuahq/urzua/tree/v0.4.17/docs/reference</a> (<code>install.md</code>, <code>adopt.md</code>, <code>config.md</code>, <code>agent-harness.md</code>, <code>ci.md</code>).</p>
+<p>Reference, if you need more than this page: <code>install.md</code>, <code>adopt.md</code>, <code>config.md</code>, <code>agent-harness.md</code>, <code>ci.md</code> and <code>waivers-and-drift.md</code>. Read them at the release you install, so they match your binary: <code>https://github.com/urzuahq/urzua/blob/&lt;tag&gt;/docs/reference/&lt;page&gt;</code>, where <code>&lt;tag&gt;</code> is the release tag from step 3. The latest release is <a href="https://github.com/urzuahq/urzua/releases/latest">https://github.com/urzuahq/urzua/releases/latest</a>.</p>
 
 <h3>1. Ask the person</h3>
 <ol>
-<li><strong>What records does this repository keep, or want to keep?</strong> Decisions, specs, plans, bugs. If there are none yet, recommend starting with <code>adr</code> and <code>spec</code> from the built-in profiles (<code>adr</code>, <code>rfc</code>, <code>spec</code>, <code>prd</code>).</li>
+<li><strong>What records does this repository keep, or want to keep?</strong> Decisions, specs, plans, bugs. If there are none yet, recommend starting with <code>adr</code> and <code>spec</code> from the built-in profiles (<code>adr</code>, <code>rfc</code>, <code>spec</code>, <code>prd</code>, <code>milestone</code>, <code>skill</code>, <code>command</code>).</li>
 <li><strong>Who may accept a decision?</strong> GitHub logins. Recommend the maintainers, and that agents may draft but not accept.</li>
 <li><strong>Do agents write in this repository, and which ones?</strong> If yes, recommend installing the agent harness so an agent's edit to a record is checked before it lands.</li>
 <li><strong>Must finished work cite evidence?</strong> A file, a test. Recommend yes for any record type with a "done" status.</li>
-<li><strong>What should block a merge?</strong> Recommend errors block and warnings report, then tighten later. <code>init</code> sets its rules to <code>warn</code>, so under the default <code>fail_on: error</code> nothing blocks until you raise a rule to <code>error</code> or set <code>fail_on: warning</code>.</li>
+<li><strong>What should block a merge?</strong> Recommend errors block and warnings report, then tighten later. <code>init</code> sets almost every rule to <code>warn</code>, so under the default <code>fail_on: error</code> little blocks until you raise a rule to <code>error</code> or set <code>fail_on: warning</code>. The <code>rules:</code> map it writes shows the level of each.</li>
 </ol>
 <p>Write the answers down in the pull request description at the end, including anything the person declined and why.</p>
 
@@ -94,23 +94,33 @@ sh "$tmp/install.sh" --version "$tag"
 rm -rf "$tmp"
 urzua --version</code></pre>
 <p><code>--version</code> takes a release tag. <code>--dir &lt;path&gt;</code> (or the environment variable <code>URZUA_INSTALL_DIR</code>) installs somewhere other than <code>$HOME/.local/bin</code>; make sure that directory is on <code>PATH</code>. Set <code>URZUA_BIN</code> to the binary's path only if <code>urzua</code> is not on <code>PATH</code>; the git hooks read it, but the agent hooks need <code>urzua</code> on <code>PATH</code>.</p>
-<p>Published builds are x86_64 Linux (glibc) and Apple Silicon macOS. Without <code>gh</code>, on another platform, or if the install is refused, read <a href="https://github.com/urzuahq/urzua/blob/v0.4.17/docs/reference/install.md">https://github.com/urzuahq/urzua/blob/v0.4.17/docs/reference/install.md</a> and follow it. Do not pass <code>--no-verify</code> unless the person tells you to.</p>
+<p>Published builds are x86_64 Linux (glibc) and Apple Silicon macOS. Without <code>gh</code>, on another platform, or if the install is refused, read <code>install.md</code> at the latest release's tag and follow it. Do not pass <code>--no-verify</code> unless the person tells you to.</p>
 <p>Add <code>.urzua/cache/</code> to <code>.gitignore</code>, and nothing else of urzua's: the rest of <code>.urzua/</code> is committed. If the person also adopts garita, add <code>.garita/receipts/</code> too.</p>
 
 <h3>4. Write the configuration</h3>
 <p><strong>No records yet.</strong> Use the types the person chose:</p>
 <pre><code class="language-sh">urzua init --types adr,spec --dir docs</code></pre>
 <p>This writes <code>.urzua/config.yaml</code>, one directory per type under <code>docs/</code> (each holding an empty <code>.gitkeep</code>, which you commit so the directory exists), and a starter template for each type in <code>.urzua/templates/</code>. <code>urzua check</code> on this repository reports <code>ok</code> with <code>files_examined: 0</code>: adopting with no records is fine, and that line says the check ran on nothing, not that it found nothing.</p>
-<p><code>init</code> declares no required sections for <code>adr</code>. Declare them yourself under <code>record_types.adr</code> (see <code>sections</code> in the configuration reference) for the headings the person's decisions should carry, such as <code>Context</code>, <code>Decision</code> and <code>Consequences</code>.</p>
-<p>A record type you declare by hand needs its directory: run <code>urzua new &lt;type&gt;</code>, or <code>mkdir</code> it and commit a <code>.gitkeep</code>. A <code>statuses.initial</code> without <code>transitions</code> is a load error, so declare both or neither.</p>
+<p><code>init --types</code> declares no required sections for <code>adr</code>. Declare them for the headings the person's decisions should carry, and turn on the rule that reads them: without <code>section.required</code>, a missing section is not reported. Merge this into the <code>record_types.adr</code> and <code>rules</code> keys <code>init</code> wrote:</p>
+<pre><code class="language-yaml">record_types:
+  adr:
+    sections:
+      from: headings
+      required:
+        - {name: Context}
+        - {name: Decision}
+        - {name: Consequences}
+rules:
+  section.required: warn</code></pre>
+<p>A record type you declare by hand needs its directory: run <code>urzua new &lt;type&gt;</code>, or <code>mkdir</code> it and commit a <code>.gitkeep</code>. A <code>statuses.initial</code> without <code>transitions</code> is a load error, so declare both or neither. Declare every type before you run <code>urzua harness install</code> in step 5, which writes a drafting command for each; if you add a type later, run <code>urzua harness update</code>.</p>
 <p><strong>Records already exist.</strong> Preview, read the notices, then write:</p>
 <pre><code class="language-sh">urzua init --dry-run
 urzua init</code></pre>
-<p><code>init</code> proposes one record type per directory of numbered records and changes none of them. Its <code>notices</code> say what it could not infer. Tell the person what they say. If a <code>header-shape</code> notice appears, tell the person how many records use an unreadable header form and that each needs converting to YAML frontmatter by hand; records with no header at all are checked for sections and file names only. Then:</p>
+<p><code>init</code> proposes one record type per directory of numbered records and changes none of them. Its <code>notices</code>, and the <code>notes</code> on each proposed type, say what it could not infer. Tell the person what they say. If it exits 2 because it found no record directory (for example, the files share too few headings for it to propose a type), show the person the message and ask how to go on. If a <code>header-shape</code> notice appears, tell the person how many records use an unreadable header form and that each needs converting to YAML frontmatter by hand; records with no header at all (<code>header_shape: none</code>) are checked for sections and file names only, and <code>urzua migrate ids</code> writes nothing to them. Then:</p>
 <pre><code class="language-sh">urzua check                 # expect findings, mostly about file names
 urzua migrate ids           # dry run: records that would get a stable ID
 urzua migrate filenames     # dry run: renames to TYPE-NNNN-slug.md</code></pre>
-<p>Show the person both dry runs. Add <code>--apply</code> to each only if they agree, <code>ids</code> first.</p>
+<p>Show the person both dry runs. Add <code>--apply</code> to each only if they agree, <code>ids</code> first, then <code>git add -A</code> before the next <code>urzua check</code>, which reads tracked files only.</p>
 <p><code>init</code> never overwrites an existing config: it exits 2 and says so.</p>
 
 <h3>5. Apply the person's answers</h3>
@@ -126,7 +136,19 @@ urzua migrate filenames     # dry run: renames to TYPE-NNNN-slug.md</code></pre>
     - {type: adr, to: [Accepted, Rejected, Superseded], by: maintainers}
     - paths: [".claude", ".git-hooks", ".github/workflows", ".urzua/config.yaml", ".urzua/templates"]
       by: maintainers</code></pre>
-<p>Keep any other key <code>init</code> put under <code>authority</code>. Gate the record types the person chose, not <code>adr</code> if they did not choose it, and use the statuses the config declares for each type. To the <code>paths</code> gate, add <code>plugins</code> and <code>.claude-plugin</code> if you vendor the plugin.</p></li>
+<p>Keep any other key <code>init</code> put under <code>authority</code>. Gate the record types the person chose, not <code>adr</code> if they did not choose it, and use the statuses the config declares for each type. A type with no <code>statuses</code> cannot be gated, and <code>urzua doctor</code> refuses the config; <code>init</code> declares none for records that already existed, so declare that type's <code>statuses</code> first, or keep only the <code>paths</code> gate. To the <code>paths</code> gate, add <code>plugins</code> and <code>.claude-plugin</code> if you vendor the plugin.</p></li>
+<li><p><strong>Exceptions.</strong> A waiver is a record that lets one finding through until a date. <code>init</code> writes no waiver type, and <code>urzua waive</code> needs one. If the person wants to allow exceptions, declare it now, before the config is protected, and give it its directory (<code>mkdir docs/waiver</code>, with a <code>.gitkeep</code>). Use:</p>
+<pre><code class="language-yaml">record_types:
+  waiver:
+    dir: docs/waiver
+    role: suppression
+    prefix: WAIVER
+    required_fields: [Rule, Scope, Reason]
+    known_fields: [Expires, Variant, Key-path, Stable-Id]
+    effective_requires: [Reason, Expires]
+    header_shape: yaml-frontmatter
+rules:
+  waiver.matches-nothing: warn</code></pre></li>
 <li><p><strong>Agents.</strong> <code>init</code> already wrote a <code>harness</code> key. Add to it, do not add a second one:</p>
 <pre><code class="language-yaml">harness:
   outside_writes: shared
@@ -139,14 +161,17 @@ urzua migrate filenames     # dry run: renames to TYPE-NNNN-slug.md</code></pre>
 <pre><code class="language-sh">urzua harness adapters            # the adapters this build ships
 urzua harness install --dry-run
 urzua harness install</code></pre>
-<p>Use an adapter <code>urzua harness adapters</code> lists. If the person's agent is not listed, say so and skip this step. The hooks need <code>urzua</code> on <code>PATH</code>. Refusing an agent's move to a gated status is a separate step, taken last (step 7). Claude Code can also load the hooks per machine as a plugin, with nothing written to the repository: see <a href="https://github.com/urzuahq/urzua/blob/v0.4.17/docs/reference/adopt.md#10-optional-agent-hooks">adopt.md §10</a>.</p></li>
+<p>Use an adapter <code>urzua harness adapters</code> lists. If the person's agent is not listed, say so and skip this step. The hooks need <code>urzua</code> on <code>PATH</code>. Refusing an agent's move to a gated status is a separate step, taken last (step 7). Claude Code can also load the hooks per machine as a plugin, with nothing written to the repository: see section 10 of <code>adopt.md</code>.</p></li>
 <li><p><strong>Evidence and anything else.</strong> <code>urzua rules</code> lists every rule the build ships and <code>urzua explain --rule &lt;id&gt;</code> says what one checks and what it needs declared. Turn a rule on only after declaring what it reads.</p></li>
 </ul>
 
 <h3>6. Wire the gates</h3>
-<p>If the repository already has git hooks it maintains itself, read <a href="https://github.com/urzuahq/urzua/blob/v0.4.17/docs/reference/adopt.md#9-wire-the-git-hooks">adopt.md §9</a> before running <code>urzua hooks install</code>.</p>
+<p>If the repository already has git hooks it maintains itself, read section 9 of <code>adopt.md</code> before running <code>urzua hooks install</code>.</p>
 <pre><code class="language-sh">urzua hooks install     # pre-commit and pre-push</code></pre>
-<p>For CI, add <code>.github/workflows/urzua.yml</code>, pinning both actions to a commit sha and <code>version</code> to the tag you installed. The action must be at or after <code>v0.4.17</code>, and then <code>base-ref: ${{ github.base_ref }}</code> is enough, merge queue included:</p>
+<p>For CI, add <code>.github/workflows/urzua.yml</code>. Set <code>version</code> to the tag you installed, and pin both actions to a commit sha: the urzua action to that same tag's commit, and <code>actions/checkout</code> to its latest release's. These print the two, in that order:</p>
+<pre><code class="language-sh">gh api "repos/urzuahq/urzua/commits/$(gh release view --repo urzuahq/urzua --json tagName --jq .tagName)" --jq .sha
+gh api "repos/actions/checkout/commits/$(gh release view --repo actions/checkout --json tagName --jq .tagName)" --jq .sha</code></pre>
+<p><code>base-ref: ${{ github.base_ref }}</code> is enough, merge queue included:</p>
 <pre><code class="language-yaml">name: urzua
 on: [pull_request, merge_group]
 jobs:
@@ -166,7 +191,7 @@ jobs:
           base-ref: ${{ github.base_ref }}
           actors: "true"</code></pre>
 <p>Permissions are set on the job, and <code>pull-requests: write</code> only on the gate job, which posts the comment. For a fuller workflow with more jobs around the gate, see the urzuahq platform repository's CI template: <a href="https://github.com/urzuahq/platform/blob/main/ci/templates/default/.github/workflows/ci.yml">https://github.com/urzuahq/platform/blob/main/ci/templates/default/.github/workflows/ci.yml</a>.</p>
-<p><code>authority</code> only declares who may decide; <code>diff.decider-required</code> enforces it in CI. Turn it on by adding <code>diff.decider-required: error</code> under the <code>rules:</code> map <code>init</code> wrote (do not add a second <code>rules</code> key), and pass <code>actors: "true"</code> to the gate action so it writes the file of who authored and approved the pull request. Without the rule, the actors file is written and nothing reads it, and <code>urzua doctor</code> warns. With both, the gate checks that the pull request's author is in the decider group for any gated change. To count a current approval as well, add <code>evidence: [pr-author, pr-approver]</code> under <code>authority</code>; the default is <code>pr-author</code> only. With <code>decider_table: base</code> it takes effect once merged. If GitHub's API cannot be read, the gate warns and lets the change through as unverified; to fail closed instead, use <code>{level: error, require_evidence: true}</code> for the rule, which also fails any run without an actors file, so leave that off if you use a merge queue or run <code>urzua check --base</code> locally on gated changes. Leave <code>actors</code> and the rule out only if the config declares no <code>authority</code>.</p>
+<p><code>authority</code> only declares who may decide; <code>diff.decider-required</code> enforces it in CI. Turn it on by adding <code>diff.decider-required: error</code> under the <code>rules:</code> map <code>init</code> wrote (do not add a second <code>rules</code> key), and pass <code>actors: "true"</code> to the gate action so it writes the file of who authored and approved the pull request. Without the rule, the actors file is written and nothing reads it, and <code>urzua doctor</code> warns. With both, the gate checks that the pull request's author is in the decider group for any gated change. To count a current approval as well, add <code>evidence: [pr-author, pr-approver]</code> under <code>authority</code>; the default is <code>pr-author</code> only. With <code>decider_table: base</code> the gate reads the table from the base branch once it is merged there. Until then it reads the pull request's own table, so the pull request that adopts urzua is judged too: someone in the decider group must open it, or, with <code>pr-approver</code> in <code>evidence</code>, approve it. Otherwise the gate blocks it. If GitHub's API cannot be read, the rule reports it as <code>info</code>, the action prints a warning, and the change goes through as unverified; to fail closed instead, use <code>{level: error, require_evidence: expected}</code> for the rule, which fails a pull request run that has no actors file and leaves merge queue and local runs alone. Leave <code>actors</code> and the rule out only if the config declares no <code>authority</code>.</p>
 
 <h3>7. Verify</h3>
 <p>Everything the guardrails will protect is now written. Add the two guardrails to the <code>harness</code> key, as the last edit to <code>.urzua/config.yaml</code> and with the person's agreement, because from here the agent's edit tools refuse a change to it (a shell command that changes it is reported, not stopped):</p>
@@ -180,8 +205,8 @@ jobs:
 git add -A
 urzua doctor
 urzua check</code></pre>
-<p>Use one of the types you declared in place of <code>adr</code> if the person did not choose it. <code>new</code> assigns the number and the stable ID. Fill the record in from the person's answers and leave its status at the initial one. <code>check</code> reads tracked files only, so stage before you check.</p>
-<p>You are finished when <code>urzua doctor</code> reports no <code>error</code> and no <code>warn</code> you have not explained to the person, and <code>urzua check</code> exits 0. For a finding that cannot be fixed today, do not turn the rule off: <code>urzua waive --from-report</code> drafts a waiver that a person completes with a reason and an expiry date.</p>
+<p>Use one of the types you declared in place of <code>adr</code> if the person did not choose it. <code>urzua new</code> refuses a type whose records have no header: write that record by hand instead, with the next number and the same headings as the others. <code>new</code> assigns the number and the stable ID. Fill the record in from the person's answers (<code>to_fill</code> in its output lists the fields) and leave its status at the initial one. <code>check</code> reads tracked files only, so stage before you check.</p>
+<p>You are finished when <code>urzua doctor</code> reports no <code>error</code> and no <code>warn</code> you have not explained to the person, and <code>urzua check</code> exits 0. Expect one <code>warn</code> that stays, <code>harness-registration</code>: the hooks run only in a session opened in this repository, unless the person enables the plugin in their own settings. For a blocking finding that cannot be fixed today, do not turn the rule off: with the waiver type from step 5, <code>urzua waive --from-report --apply</code> drafts a waiver that a person completes with a reason and an expiry date.</p>
 
 <h3>8. Close out</h3>
 <p>Commit everything <code>init</code>, <code>harness install</code> and you wrote, the <code>.gitkeep</code> files included, open a pull request, and tell the person, in a few lines:</p>

@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Command reference · urzua v0.5.0 docs · urzuahq</title>
+<title>Command reference · urzua v0.5.1 docs · urzuahq</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="urzuahq">
-<meta property="og:title" content="Command reference · urzua v0.5.0 docs">
+<meta property="og:title" content="Command reference · urzua v0.5.1 docs">
 <meta property="og:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Docs for the urzuahq tools">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Command reference · urzua v0.5.0 docs">
+<meta name="twitter:title" content="Command reference · urzua v0.5.1 docs">
 <meta name="twitter:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <link rel="icon" href="../../../assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,8 +28,8 @@
 </div></header>
 <main class="wrap docs">
 <div class="docs-search"><label for="docs-search-input">Search the docs</label><input id="docs-search-input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"></div>
-<div class="kicker">docs / urzua v0.5.0</div>
-<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.5.0/docs/reference">urzua's docs at v0.5.0</a>. Edit them there, not here.</p>
+<div class="kicker">docs / urzua v0.5.1</div>
+<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.5.1/docs/reference">urzua's docs at v0.5.1</a>. Edit them there, not here.</p>
 <h1 id="command-reference">Command reference</h1>
 <pre><code class="language-text">urzua [--config &lt;path&gt;] [--as-of &lt;YYYY-MM-DD&gt;] &lt;command&gt; ...
 </code></pre>
@@ -67,13 +67,13 @@ path outside the repository, a directory that is not a git repository).
 report's existing keys changes meaning, never for a key added, so a reader that knows version <code>1</code>
 reads every key it knows the same way. <code>describe</code> is not a report and has none.</p>
 <h3 id="what-uses-the-network">What uses the network</h3>
-<p>Almost nothing. <code>check</code>, <code>fix</code> and <code>reverify</code> without <code>--apply</code>, <code>explain</code>, <code>graph</code>, <code>roadmap</code>,
+<p>Almost nothing. <code>check</code>, <code>fix</code>, <code>reverify</code> and <code>supersede</code> without <code>--apply</code>, <code>explain</code>, <code>graph</code>, <code>roadmap</code>,
 <code>rules</code>, <code>describe</code>, <code>doctor</code>, <code>export</code>, <code>board</code>, <code>index</code>, <code>migrate</code>, <code>mcp</code>, <code>init</code> and <code>harness</code> make no network call.
 Four commands do:</p>
 <ul>
 <li><code>urzua refs refresh</code> fetches issue and pull request numbers from the GitHub REST API (with <code>curl</code>).
   It is the only command whose job is to reach the network.</li>
-<li><code>urzua new</code>, <code>urzua waive</code> (with or without <code>--apply</code>) and <code>fix --apply</code> and <code>reverify --apply</code>
+<li><code>urzua new</code>, <code>urzua waive</code> (with or without <code>--apply</code>) and <code>fix --apply</code>, <code>reverify --apply</code> and <code>supersede --apply</code>
   (including <code>fix --rebaseline --apply</code>) resolve who is acting by running <code>gh api user</code>, which asks
   GitHub for the logged-in login. A missing, logged-out or slow <code>gh</code> (it is given five seconds) is
   not an error: the command falls back to <code>--by</code>, then to <code>git config user.name</code>. A verified <code>gh</code>
@@ -113,6 +113,11 @@ Four commands do:</p>
 <tr>
 <td><a href="#reverify"><code>reverify</code></a></td>
 <td>Renew an expired evidence claim</td>
+<td>with <code>--apply</code></td>
+</tr>
+<tr>
+<td><a href="#supersede"><code>supersede</code></a></td>
+<td>Record that one record replaced another, on both</td>
 <td>with <code>--apply</code></td>
 </tr>
 <tr>
@@ -203,8 +208,8 @@ its statuses and required fields, plus a starter template at <code>.urzua/templa
 fills in. <code>--dir</code> is the layout root for <code>--types</code> (default <code>docs</code>): each type lives in
 <code>&lt;dir&gt;/&lt;type&gt;</code>. It must be a relative path inside the repository. In a repository with no record directory,
 plain <code>init</code> refuses and names <code>init --types</code> as its next action; it never reads a terminal. An unknown or repeated type name, or <code>--dir</code> without <code>--types</code> when adopt would run,
-exits 2 and writes nothing. Greenfield does not create the type directories: <code>urzua new</code> creates one
-when it writes the first record.</p>
+exits 2 and writes nothing. Greenfield creates each type directory with a <code>.gitkeep</code>. The <code>adr</code>, <code>rfc</code> and <code>prd</code> profiles
+declare the fields, the status and the rules <a href="#supersede"><code>supersede</code></a> needs.</p>
 <p>Both modes never overwrite an existing config (they report what exists and exit 2), except that a
 greenfield re-run whose <code>--types</code> and <code>--dir</code> would write exactly the config that exists is a no-op
 (exit 0, <code>written: false</code>; a missing template is still written; an existing template is kept). With
@@ -263,7 +268,8 @@ other half of a relation (a Tier 2 repair, run by the default command): when A c
 and B's inverse field does not name A, the repair adds A's id to B's field (appending to a list, adding
 the field when absent, and keeping a flow list, block list or quoted value in its form). It never writes a protected path (a path gate of <code>authority</code>; a notice says a decider makes the change), never changes a <code>Status</code> (the repair's <code>inverse.status</code> says the status move
 is a separate, gated step), never overwrites a value that names no record (reported as a notice), and
-writes nothing for a target that does not exist or a type the pair does not cover. The reciprocity
+writes nothing for a target that does not exist or a type the pair does not cover. On a type that declares
+<code>statuses.superseded</code> it also writes nothing for a supersession claimed by a record that was never accepted. The reciprocity
 findings print this command, <code>urzua fix --apply --ids &lt;B&gt;</code>.</p>
 <ul>
 <li><code>PATHS</code>: examine only these record files or directories. A path that matches no record is reported
@@ -347,6 +353,44 @@ the command reports <code>not-run</code> and says so.</p>
 <code>population</code>, <code>records</code> (each with <code>status</code>, <code>tier</code>, <code>age_days</code>, <code>period_days</code> and per-locator
 <code>resolved</code>, <code>pinned</code>, <code>current_hash</code> and <code>check</code>), <code>failed</code>, <code>identity</code> and, with <code>--apply</code>, the
 <code>reason</code>.</p>
+<h2 id="supersede">supersede</h2>
+<pre><code class="language-text">urzua supersede &lt;OLD&gt; --with &lt;NEW&gt; [--apply --reason &lt;text&gt;] [--by &lt;name&gt;] [--actor agent|human]
+</code></pre>
+<p>Records that NEW replaced OLD (<code>ADR-117</code>), for a type that declares <code>statuses.superseded</code>
+(<a href="../config/#replaced-records-superseded">config</a>). OLD and NEW are ids (<code>ADR-7</code>) or repo-relative paths, and only
+the arguments say which is old: a lower number does not. Without <code>--apply</code> it lists the edits and writes nothing.</p>
+<p>Run it twice for one replacement:</p>
+<ol>
+<li><strong>While NEW is a proposal</strong> only NEW is written: it names OLD. OLD stands until NEW is accepted, and a rejected
+   proposal leaves nothing on it.</li>
+<li><strong>Once NEW is accepted</strong>, or has since been superseded itself, OLD gets the link and moves to its superseded status.
+   Accept NEW and run this in the same commit: a commit that holds only the acceptance leaves OLD reading as
+   accepted, and <code>check</code> blocks it.</li>
+</ol>
+<p>It completes whatever is missing: a record already at the status but with no link gets the link, a second
+replacement goes beside the first, and a run with nothing missing writes nothing (<code>status</code> is <code>ok</code>). Each record's
+link goes in the field its own type declares, across types where the configuration allows it.
+Records that cite OLD are left as they are: <code>pointer.target-status</code>, where you enable it, names them.</p>
+<ul>
+<li><code>--apply</code> writes both records or neither, each with a revision row naming who, on what footing and why. It needs
+  <code>--reason</code> (one line, without <code>|</code>) and an identity, as <code>fix --apply</code> does. A type whose <code>revision_log</code> is
+  <code>required: false</code> takes the edits without a row; any other record without a log is refused.</li>
+<li>That one decision replaces another is a person's call, never a computation. An agent runs <code>--apply</code> only when
+  the person who decides asked for it, with their words as the reason.</li>
+<li>A move an <code>authority</code> gate names, or a file under a path gate, is written only with <code>--actor human</code> under a
+  <code>gh</code>-verified login in the gate's group. The preview names the gate and gives no <code>next_action</code>.</li>
+</ul>
+<p>It exits 2, with the reason in <code>error</code> and no byte written, when: NEW was rejected, or is itself superseded by
+nothing; NEW is retired and OLD would have to move; OLD was never accepted, or its <code>transitions</code> do not allow the
+move; the links already say OLD replaced NEW; OLD's type declares no <code>statuses.superseded</code>, or computes its status
+from items (<code>urzua fix</code> writes those); NEW is a proposal of a type without the key; the configuration does not let
+the two types link; a record is unknown, shares its id with another, or is named twice; or a header value would not
+read back as written.</p>
+<p>Output: <code>status</code> (<code>repairs-available</code>, <code>applied</code>, <code>ok</code>, <code>partial-failure</code> or <code>not-run</code>), <code>mode</code> (<code>detect</code> or
+<code>apply</code>), <code>old</code> and <code>new</code> (each <code>id</code>, <code>record</code> and the <code>status</code> it had), <code>proposal</code>, <code>writes</code> (each <code>record</code>, <code>id</code>
+and <code>edits</code> of <code>field</code>, <code>line</code>, <code>current_value</code> and <code>value</code>), <code>failed</code>, <code>notices</code> and, with <code>--apply</code>, <code>reason</code> and
+<code>identity</code>. <code>partial-failure</code> (exit 1) means the second file could not be written and the first could not be put
+back; <code>failed</code> names it.</p>
 <h2 id="waive">waive</h2>
 <pre><code class="language-text">urzua waive --from-report [--rule &lt;id&gt;,...] [--path &lt;path&gt;]... [--by &lt;name&gt;] [--apply]
 </code></pre>
@@ -660,7 +704,7 @@ It reads <code>GITHUB_TOKEN</code> or <code>GH_TOKEN</code> when set and needs <
 proposed content in base64), one judge report on stdout with <code>findings</code>, <code>examined</code> and a <code>verdict</code> of
 <code>allow</code>, <code>ask</code> or <code>refuse</code>, which is the editor hook's own verdict for the same edit (nested as
 <code>harness_verdict</code>). Exit 0 for <code>allow</code>, 1 for <code>ask</code> or <code>refuse</code>, 2 for <code>not-run</code>. It writes nothing,
-and a query that asks for an override is refused. <a href="https://github.com/urzuahq/urzua/blob/v0.5.0/docs/reference/judge.md"><code>judge</code></a> has every key.</p>
+and a query that asks for an override is refused. <a href="https://github.com/urzuahq/urzua/blob/v0.5.1/docs/reference/judge.md"><code>judge</code></a> has every key.</p>
 <h2 id="harness">harness</h2>
 <pre><code class="language-text">urzua harness install [--adapter &lt;name&gt;] [--dry-run]
 urzua harness status

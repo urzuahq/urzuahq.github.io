@@ -45,6 +45,7 @@ RELEASES = [
     (16, "urzua", "v0.4.29", False),
     (18, "urzua", "v0.4.30", False),
     (23, "urzua", "v0.5.0", True),
+    (24, "urzua", "v0.5.1", False),
     (16, "garita", "v0.6.2", False),
     (16, "garita", "v0.6.3", False),
     (16, "decision-agent-kit", "v0.2.0", False),
@@ -74,15 +75,15 @@ ONE_LABEL = {"platform", "agent-cli-kit"}
 # Rows whose labels all sit over the line, so sparse tools take less height.
 ABOVE_ONLY = {"decision-agent-kit", "agent-cli-kit", "ui-kit", "platform"}
 # Phone rows of one tool that share a row: same colour, consecutive days.
-PHONE_SPANS = {"urzua": [(1, 2), (14, 18)], "garita": [(16, 23)], "ui-kit": [(22, 24)]}
+PHONE_SPANS = {"urzua": [(1, 2), (14, 18), (23, 24)], "garita": [(16, 23)], "ui-kit": [(22, 24)]}
 # Tags of a ONE_LABEL tool share one wide label unless more than a week separates them.
 # Releases that share the previous cluster's label on the wide timeline, where their own would run off the canvas.
-JOIN_LABEL = {("urzua", 14), ("urzua", 15), ("urzua", 16), ("urzua", 18), ("garita", 23), ("garita", 24), ("ui-kit", 24)}
+JOIN_LABEL = {("urzua", 14), ("urzua", 15), ("urzua", 16), ("urzua", 18), ("urzua", 24), ("garita", 23), ("garita", 24), ("ui-kit", 24)}
 TOOLS = ["urzua", "garita", "decision-agent-kit", "agent-cli-kit", "ui-kit", "platform", "podio"]
 VERSIONS = sum(GROUPS.get(r[2], 1) for r in RELEASES)
-assert VERSIONS == 59, VERSIONS
+assert VERSIONS == 60, VERSIONS
 TIMELINE = {
-    "title": "59 versions",
+    "title": "60 versions",
     "accent": "in 24 days",
     "legend": [
         ("green", "No breaking change"),
