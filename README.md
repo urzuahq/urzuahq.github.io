@@ -34,8 +34,8 @@ Fails on a `scripts/published.txt` line that is not a plain lowercase top-level 
 - `make ci` runs `scripts/check.sh`. It also fails when a top-level path holding HTML is missing from `scripts/published.txt`, the one list of what is deployed.
 - `.github/workflows/ci.yml` installs the hash-pinned html5lib, runs `make ci` and lints the workflows.
 - `.github/workflows/pages.yml` runs the check, copies the paths in `scripts/published.txt` into `_site`, fails if `_site` differs from `scripts/check.sh --list-published`, and deploys it to GitHub Pages on push to `main`.
-- `.garita/config.yaml` sorts each change into a risk class: site content is routine, the site's own code is guarded, and the workflows, the gate CI runs (`Makefile`, `scripts/check.sh`) and the publish list are protected (decision 2607).
-- `.github/CODEOWNERS` names what the maintainer always reviews (decision 2607): the workflows, `Makefile`, `scripts/check.sh` and `scripts/published.txt`. The ruleset on `main` requires their review before such a change merges; everything else merges once CI is green and a second agent has reviewed the exact head.
+- `.garita/config.yaml` sorts each change into a risk class: site content is routine, the site's own code and the ordinary workflows are guarded, and the workflows named `pages`, `*release*`, `*publish*` or `*deploy*`, `.garita/**`, CODEOWNERS, the gate CI runs (`Makefile`, `scripts/check.sh`) and the publish list are protected (decisions 2607, 4104 and 4749).
+- `.github/CODEOWNERS` names what the maintainer always reviews: the same protected paths. The ruleset on `main` requires their review before such a change merges; everything else merges once CI is green and a second agent has reviewed the exact head.
 
 ## Records
 
