@@ -1,7 +1,22 @@
-# What the maintainer always reviews (decision 2607, narrowed by 4104): the gate
-# CI runs and the list of what the site publishes. Everything else, workflows
-# included, merges once CI is green and a second agent reviewed the head.
+# What the maintainer always reviews (decision 2607, narrowed by 4104 and 4749): the
+# gate CI runs, what the site publishes, the workflows that release, publish or deploy,
+# and the garita and urzua configs that list these paths. Everything else, other workflows included, merges
+# once CI is green and a second agent reviewed the head.
 /.github/CODEOWNERS @beauwilliams
+/.garita/ @beauwilliams
+/.urzua/config.yaml @beauwilliams
+/.github/workflows/pages.y*ml @beauwilliams
+/.github/workflows/Pages.y*ml @beauwilliams
+/.github/workflows/PAGES.y*ml @beauwilliams
+/.github/workflows/*release* @beauwilliams
+/.github/workflows/*Release* @beauwilliams
+/.github/workflows/*RELEASE* @beauwilliams
+/.github/workflows/*publish* @beauwilliams
+/.github/workflows/*Publish* @beauwilliams
+/.github/workflows/*PUBLISH* @beauwilliams
+/.github/workflows/*deploy* @beauwilliams
+/.github/workflows/*Deploy* @beauwilliams
+/.github/workflows/*DEPLOY* @beauwilliams
 /Makefile                 @beauwilliams
 /scripts/check.sh         @beauwilliams
 /scripts/published.txt    @beauwilliams

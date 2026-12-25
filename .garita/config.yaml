@@ -12,9 +12,26 @@ risk:
     - { name: guarded, approvals: 0 }
     - { name: protected, approvals: 1, author_counts: true }
   default: guarded
-  # Decisions 2607 and 4104: only the gate CI runs (Makefile, scripts/check.sh)
-  # and what deploys need a person; agents merge the rest, workflows included.
+  # Decisions 2607, 4104 and 4749: only the gate CI runs (Makefile, scripts/check.sh),
+  # what deploys and this list need a person; agents merge the rest, workflows included.
+  # garita protects every workflow unless release_builtin names it. The release,
+  # publish and deploy ones stay protected below.
+  release_builtin: [".github/workflows/**"]
   protected:
+    - ".garita/**"
+    - ".urzua/config.yaml"
+    - ".github/workflows/pages.y*ml"
+    - ".github/workflows/Pages.y*ml"
+    - ".github/workflows/PAGES.y*ml"
+    - ".github/workflows/*release*"
+    - ".github/workflows/*Release*"
+    - ".github/workflows/*RELEASE*"
+    - ".github/workflows/*publish*"
+    - ".github/workflows/*Publish*"
+    - ".github/workflows/*PUBLISH*"
+    - ".github/workflows/*deploy*"
+    - ".github/workflows/*Deploy*"
+    - ".github/workflows/*DEPLOY*"
     - ".github/CODEOWNERS"
     - "Makefile"
     - "scripts/check.sh"
