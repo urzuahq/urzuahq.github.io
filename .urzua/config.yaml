@@ -165,14 +165,14 @@ authority:
   gates:
   - {type: adr, to: [Accepted, Rejected, Superseded], by: maintainers}
   # Decisions 2607, 4104 and 4749: the maintainer decides the gate CI runs and what the
-  # site publishes; agents merge the rest, workflows included. Same list as .garita and CODEOWNERS,
-  # plus this file, so that no agent can loosen the gate on its own.
+  # site publishes; agents merge the rest, workflows included. Same list as .garita and CODEOWNERS;
+  # this file is on it, so that no agent can loosen the gate on its own.
   - paths:
     - ".github/CODEOWNERS"
     - ".garita/**"
-    - ".github/workflows/pages.yml"
-    - ".github/workflows/Pages.yml"
-    - ".github/workflows/PAGES.yml"
+    - ".github/workflows/pages.y*ml"
+    - ".github/workflows/Pages.y*ml"
+    - ".github/workflows/PAGES.y*ml"
     - ".github/workflows/*release*"
     - ".github/workflows/*Release*"
     - ".github/workflows/*RELEASE*"

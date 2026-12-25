@@ -1,12 +1,13 @@
 # What the maintainer always reviews (decision 2607, narrowed by 4104 and 4749): the
 # gate CI runs, what the site publishes, the workflows that release, publish or deploy,
-# and garita's list of these paths. Everything else, other workflows included, merges
+# and the garita and urzua configs that list these paths. Everything else, other workflows included, merges
 # once CI is green and a second agent reviewed the head.
 /.github/CODEOWNERS @beauwilliams
 /.garita/ @beauwilliams
-/.github/workflows/pages.yml @beauwilliams
-/.github/workflows/Pages.yml @beauwilliams
-/.github/workflows/PAGES.yml @beauwilliams
+/.urzua/config.yaml @beauwilliams
+/.github/workflows/pages.y*ml @beauwilliams
+/.github/workflows/Pages.y*ml @beauwilliams
+/.github/workflows/PAGES.y*ml @beauwilliams
 /.github/workflows/*release* @beauwilliams
 /.github/workflows/*Release* @beauwilliams
 /.github/workflows/*RELEASE* @beauwilliams

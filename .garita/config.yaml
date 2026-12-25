@@ -19,9 +19,10 @@ risk:
   release_builtin: [".github/workflows/**"]
   protected:
     - ".garita/**"
-    - ".github/workflows/pages.yml"
-    - ".github/workflows/Pages.yml"
-    - ".github/workflows/PAGES.yml"
+    - ".urzua/config.yaml"
+    - ".github/workflows/pages.y*ml"
+    - ".github/workflows/Pages.y*ml"
+    - ".github/workflows/PAGES.y*ml"
     - ".github/workflows/*release*"
     - ".github/workflows/*Release*"
     - ".github/workflows/*RELEASE*"
