@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / ".claude" / "skills" / "blog-figures" / "scripts")
 from figure import C, fruit, rgb  # noqa: E402
 
 OUT = ROOT / "blog" / "2026-12"
-SOURCE = "Source: release notes and tags, read 29 Dec 2026"
+SOURCE = "Source: release notes and tags, read 30 Dec 2026"
 
 # (day, tool, version, breaking). Breaking is True where the release notes carry a Breaking Changes section;
 # None where there are no release notes to read (platform and agent-cli-kit tags).
@@ -66,6 +66,7 @@ RELEASES = [
     (25, "decision-agent-kit", "v0.3.1", False),
     (25, "platform", "v0.11.6", None),
     (28, "platform", "v0.11.7", None),
+    (29, "platform", "v0.11.8", None),
     (23, "platform", "v0.11.4", None),
     (23, "platform", "v0.11.5", None),
     (10, "garita", "v0.5.0", True),
@@ -87,10 +88,10 @@ PHONE_SPANS = {"urzua": [(1, 2), (14, 18), (23, 28)], "garita": [(16, 23), (24, 
 JOIN_LABEL = {("urzua", 14), ("urzua", 15), ("urzua", 16), ("urzua", 18), ("urzua", 24), ("urzua", 28), ("garita", 23), ("garita", 24), ("garita", 25), ("ui-kit", 24)}
 TOOLS = ["urzua", "garita", "decision-agent-kit", "agent-cli-kit", "ui-kit", "platform", "podio"]
 VERSIONS = sum(GROUPS.get(r[2], 1) for r in RELEASES)
-assert VERSIONS == 66, VERSIONS
+assert VERSIONS == 67, VERSIONS
 TIMELINE = {
-    "title": "66 versions",
-    "accent": "in 28 days",
+    "title": "67 versions",
+    "accent": "in 29 days",
     "legend": [
         ("green", "No breaking change"),
         ("orange", "Breaking change"),
@@ -156,7 +157,7 @@ def timeline():
 
     c = C("tall")
     top = c.title(TIMELINE["title"], accent=TIMELINE["accent"])
-    x0, day_w = 720, 28.5
+    x0, day_w = 720, 25.65
     xd = lambda day: x0 + (day - 1) * day_w
     f33 = figure.font("mono", 33)
     # A label's text sits 68 above its line or 18 below it. Rows with labels on both sides need room for
@@ -167,7 +168,7 @@ def timeline():
     cys = [top + 95]
     for prev, tool in zip(TOOLS, TOOLS[1:]):
         cys.append(cys[-1] + max(104, down[prev] + up[tool] + 36))
-    right = xd(28)
+    right = xd(31)
     label_right = 1540
     for tool, cy in zip(TOOLS, cys):
         c.box(110, cy - 42, 520, 84, stripe=None)
