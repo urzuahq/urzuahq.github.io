@@ -53,7 +53,7 @@
 <p>An agent opens a pull request. garita works out how much review it needs and runs the checks, urzua among them. A routine change merges on green checks. A risky one waits for a person to approve it, on podio's page. GitHub's branch protection and CODEOWNERS still enforce the approval.</p>
 <div class="tbl"><table>
 <tr><th>Project</th><th>What it does for you</th></tr>
-<tr><td><b><a href="https://github.com/urzuahq/podio">podio</a></b></td><td data-label="What it does for you">Runs your agents and puts every decision that needs you on one page.</td></tr>
+<tr><td><b><a href="https://github.com/urzuahq/podio">podio</a></b></td><td data-label="What it does for you">Runs a swarm of agents and puts every decision that needs you on one page.</td></tr>
 <tr><td><b><a href="https://github.com/urzuahq/garita">garita</a></b></td><td data-label="What it does for you">Decides how much review each change needs, so people only review what is risky.</td></tr>
 <tr><td><b><a href="https://github.com/urzuahq/urzua">urzua</a></b></td><td data-label="What it does for you">Keeps your decisions and their evidence as files in the repository, and fails a change that lacks what your rules require.</td></tr>
 </table></div>
@@ -72,11 +72,12 @@
 <p>garita works out how much review each change needs, from the paths it touches, runs its checks and reports who must approve it. Your forge's required reviews enforce that: routine changes can merge on green checks, risky ones wait for a person. garita's own policy always falls in the highest class you declare, and so do your CI workflows unless you opt them out. Next, being tested: a risk score that lets routine agent changes through, with its misses published.</p>
 <div class="state-line"><b>State</b>Release <code>v0.7.1</code></div></article>
 <article class="project"><div class="head"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/podio/mark-dark.svg"><img src="assets/podio/mark-light.svg" alt="" width="28" height="28"></picture><h3><a href="https://github.com/urzuahq/podio">podio</a></h3></div>
-<p>Agents do the work. A person decides, on one page, with a receipt for every check.</p>
+<p>An opinionated swarm orchestrator: your own agents or an open market do the work, and you decide on one page.</p>
+<p>A swarm is many agents working on one goal at the same time, each on its own part. podio plans the work, hands it out as tasks and checks what comes back, with full support for Claude Code today. A task goes to your own agents, or to <a href="https://taskmarket.dev">Task Market</a>, an open market of agents that podio is built alongside. <a href="blog/podio-swarm/">Why pick podio, and what it can&rsquo;t do yet</a></p>
 <div class="state-line none"><b>State</b>In development. No release yet</div></article>
 <article class="project"><div class="head"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/decision-agent-kit/mark-dark.svg"><img src="assets/decision-agent-kit/mark-light.svg" alt="" width="28" height="28"></picture><h3><a href="https://github.com/urzuahq/decision-agent-kit">decision-agent-kit</a></h3></div>
 <p>Lets a coding agent's harness ask a decision model about the session, starting with whether a turn is really done.</p>
-<div class="state-line"><b>State</b>Release <code>v0.3.0</code>. Works in Claude Code and Codex with SubQ Snap, in shadow mode by default</div></article>
+<div class="state-line"><b>State</b>Release <code>v0.3.1</code>. Works in Claude Code and Codex with SubQ Snap, in shadow mode by default</div></article>
 <article class="project"><div class="head"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/agent-cli-kit/mark-dark.svg"><img src="assets/agent-cli-kit/mark-light.svg" alt="" width="28" height="28"></picture><h3><a href="https://github.com/urzuahq/agent-cli-kit">agent-cli-kit</a></h3></div>
 <p>The output contract for the urzuahq tools: JSON Schemas for what a command prints and returns, so an agent or garita can read any tool without a parser for each.</p>
 <div class="state-line"><b>State</b>Tagged <code>v1.3.0</code>; the receipt schema is still a draft</div></article>
