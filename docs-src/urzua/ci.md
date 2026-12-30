@@ -54,10 +54,18 @@ would judge that one.
 **Name the base in full.** Pass `--base "refs/remotes/origin/$BASE"`, not `origin/$BASE`. urzua refuses (exit 2) a
 short name that more than one ref answers to, and lists them.
 
-**What is judged is what is committed.** With `--actors` or `--actors-expected`, `check --base` refuses (exit 2) when a
-file it read differs from the commit, or a record is missing or not in it, and names the file: an earlier step that edits a
-record, or a `.gitattributes` entry (`working-tree-encoding`, `ident`, a `filter`) on one. Line endings do not count, nor
-does evidence under a filter driver alone, such as LFS (`SPEC-2`, "What is judged is what is committed").
+**What is judged is what is committed.** `check --base` refuses (exit 2) and names the file when what it reads is not
+what the commit holds. What counts depends on the run:
+
+- Every `--base` run refuses a file whose checkout differs from the commit though nobody edited it, because of a
+  `.gitattributes` entry (`working-tree-encoding`, `ident`, a `filter`), and a missing record that
+  git was told to leave out, as in a sparse checkout, or to take as unchanged.
+- With `--actors` or `--actors-expected` it also refuses an uncommitted edit to a file it read, a missing record, and a
+  record the commit does not hold: an earlier step that edits or adds a record stops the run. Without them such an edit is
+  judged as it is.
+
+Line endings do not count, nor does evidence under a filter driver alone, such as LFS (`SPEC-2`, "What is judged is
+what is committed").
 
 A job that hands `check` a copy of the base branch's configuration with `--config`, kept outside the checkout, is
 judged by that copy, and a warning notice says so. Such a job must take the copy from the base branch, and before
@@ -102,7 +110,7 @@ it, use the `binary` input: build urzua in an earlier step and pass its path.
 2. Checks the checkout has the history drift reads. A shallow checkout fails the job with that
    reason, because drift detection would otherwise read as clean. With `base-ref` it also fetches
    the base branch as `origin/<base-ref>`.
-3. Runs `urzua check`, and when `base-ref` is set, `urzua check --base origin/<base-ref>`. Both are
+3. Runs `urzua check`, and when `base-ref` is set, `urzua check --base refs/remotes/origin/<base-ref>`. Both are
    always run and both are reported before the verdict.
 4. Reports. Each open finding becomes an inline annotation (`error` as an error, `warning` as a
    warning, `info` as a notice), and one summary comment on the pull request is created and then
@@ -125,10 +133,11 @@ posted on every run.
 | `sha256` | none | Optional sha256 of the release archive for this platform, checked in addition to the attestation. |
 | `repository` | `urzuahq/urzua` | The repository the release and its attestation come from. |
 | `binary` | none | Path to an already-built `urzua`, used instead of installing a release. |
-| `base-ref` | none | The pull request's base branch name. When set, also runs `check --base origin/<base-ref>`. Empty in a merge queue, where the action reads the base from the `merge_group` event (`v0.4.16` and later). |
+| `base-ref` | none | The pull request's base branch name. When set, also runs `check --base refs/remotes/origin/<base-ref>`. Empty in a merge queue, where the action reads the base from the `merge_group` event (`v0.4.16` and later). |
 | `working-directory` | `.` | The directory holding the checkout to check. |
 | `actors` | `false` | `true` writes the pull request's author and current approvers from the GitHub API and passes them to `check --base --actors`, for the `diff.decider-required` rule. Only for a repository that declares `authority`. Needs `pr-number`: a gate triggered from `issue_comment` or `workflow_run` must pass `pr-number` explicitly or the run is unmarked. |
 | `skip-rules` | none | Comma-separated rule ids the `check --base` run leaves out, for a rule another required check judges. The run is narrowed with `--rules` to every rule the whole-tree run enabled except these, so the report's `rules_selected` names what ran; an id that is no rule of the run fails the gate as not run. urzua's own CI skips `diff.decider-required`, which its `decider gate` check judges with the base branch's build. |
+| `as-of` | today | Judges the records as of this date (`YYYY-MM-DD`) in both runs, and prints a notice naming it. Only for a corpus that is itself frozen, such as the checkout of an old release tag: on records that still change, a fixed date hides every claim and waiver that has expired since. A value that is not a calendar date, or is in the future, fails the gate as not run. urzua's own CI sets it on the job that runs a pinned old release over that release's records. |
 | `annotate` | `true` | Emit inline annotations. |
 | `comment` | `true` | Post the summary as a pull request comment. Acts only when `pr-number` is set. |
 | `pr-number` | the event's pull request | The pull request to comment on. |

@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>check and its JSON output · urzua v0.5.2 docs · urzuahq</title>
+<title>check and its JSON output · urzua v0.5.5 docs · urzuahq</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="urzuahq">
-<meta property="og:title" content="check and its JSON output · urzua v0.5.2 docs">
+<meta property="og:title" content="check and its JSON output · urzua v0.5.5 docs">
 <meta property="og:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Docs for the urzuahq tools">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="check and its JSON output · urzua v0.5.2 docs">
+<meta name="twitter:title" content="check and its JSON output · urzua v0.5.5 docs">
 <meta name="twitter:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <link rel="icon" href="../../../assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,8 +28,8 @@
 </div></header>
 <main class="wrap docs">
 <div class="docs-search"><label for="docs-search-input">Search the docs</label><input id="docs-search-input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"></div>
-<div class="kicker">docs / urzua v0.5.2</div>
-<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.5.2/docs/reference">urzua's docs at v0.5.2</a>. Edit them there, not here.</p>
+<div class="kicker">docs / urzua v0.5.5</div>
+<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.5.5/docs/reference">urzua's docs at v0.5.5</a>. Edit them there, not here.</p>
 <h1 id="check-and-its-json-output"><code>check</code> and its JSON output</h1>
 <p><code>urzua check</code> validates the records against the rules your config enables and reports what it found.
 It never writes.</p>
@@ -43,7 +43,9 @@ urzua check --base refs/remotes/origin/main   # only what changed since the merg
 directories. An untracked file is not examined; instead <code>check</code> adds an <code>info</code> notice named
 <code>discovery.untracked-skipped</code> that lists up to 20 of them. Run <code>git add</code> on a new record, or set
 <code>discovery.include_untracked: true</code> in the config, to have it examined before it is staged. A file
-you name directly on the command line is always examined.</p>
+you name directly on the command line is always examined. A temporary file a stopped urzua command left beside a record is
+never one; a <code>temporary-tracked</code> warning names it when git tracks or has staged it
+(see <a href="../commands/#when-a-command-was-stopped-part-way">When a command was stopped part way</a>).</p>
 <p><code>check</code> needs a git repository with the history the config's rules read. Drift detection reads
 history, so a shallow checkout cannot detect drift; the CI gate refuses a shallow checkout for that
 reason (see <a href="../ci/">CI</a>).</p>
@@ -113,8 +115,12 @@ change that did not touch it.</p>
 <li><strong>What is judged is what is committed.</strong> The run is <code>not-run</code> when a file it read is checked out with other content
   than its commit, though nobody edited it, because of a git attribute. The error names the file and the reason.
   Line endings do not count, and neither does evidence under a filter driver of which only the hash is taken (LFS).
+  A missing record that git was told to leave out of the checkout, as a sparse checkout does, or to take as unchanged is
+  refused the same way, with the git command that puts it right.
   With <code>--actors</code> or <code>--actors-expected</code> the run judges a pushed commit, so an uncommitted edit to a file it reads is
   refused too; leave both out to judge edits.</li>
+<li><strong>A record directory made a submodule or a symbolic link</strong> gives a <code>record-directory-replaced</code> warning notice with the
+  directory and how many records it held, since none of them is examined any more.</li>
 <li><strong>An empty diff is <code>ok</code></strong>, with an info notice (subject <code>scope</code>) saying no record was examined, not <code>not-run</code>.
   When a diff rule judged a changed path that is not a record (a protected path under an <code>authority</code> gate, say),
   the notice says how many, and <code>files_examined</code> counts them: the run examined those files.
@@ -310,6 +316,10 @@ change that did not touch it.</p>
 <td>Present on a finding whose rule computed values worth reading apart from <code>message</code>. <code>status.delivery-agreement</code> and <code>claim.status-agreement</code> carry <code>record</code>, <code>stated_status</code>, <code>computed_status</code> (or <code>claimed_status</code>) and, where the finding offers one, <code>repair_command</code>.</td>
 </tr>
 <tr>
+<td><code>needs</code></td>
+<td>On <code>diff.decider-required</code> findings of a <code>--base</code> run: <code>group</code>, <code>logins</code> and <code>resolved_at</code>, who must approve the change. See <a href="#who-must-approve-needs">below</a>.</td>
+</tr>
+<tr>
 <td><code>suggested_action</code></td>
 <td>Present when the fix is mechanical enough to name: a <code>kind</code> (<code>edit-field</code>, <code>edit-config</code>, <code>edit-section</code>, <code>run-command</code>, ...), an <code>op</code> (<code>set</code>, <code>add</code>, ...) and a <code>target</code> saying which file, field, section or config key. A program can act on it without reading <code>message</code>.</td>
 </tr>
@@ -400,6 +410,22 @@ deleting <code>authority</code> in the change hides this rule, as it does <code>
 </table>
 <p>One gated move a record makes under two gates is two findings. A consumer reads <code>detail</code> and
 never parses <code>message</code>.</p>
+<h3 id="who-must-approve-needs">Who must approve: <code>needs</code></h3>
+<p>Every <code>diff.decider-required</code> finding of a <code>--base</code> run says who must approve the change, with or without
+<code>--actors</code>:</p>
+<pre><code class="language-json">&quot;needs&quot;: {
+  &quot;group&quot;: &quot;maintainers&quot;,
+  &quot;logins&quot;: [&quot;alice&quot;, &quot;bob&quot;],
+  &quot;resolved_at&quot;: &quot;3f1c0d2e9b7a4c5d6e8f0a1b2c3d4e5f60718293&quot;
+}
+</code></pre>
+<p><code>resolved_at</code> is the full id of the commit the <code>authority</code> table was read from: the merge base for the base's
+table, <code>HEAD</code> for the head's, when it holds that table at the path you gave. Under <code>decider_table: both</code> one gate can give two findings, and each names its
+own table's commit. A path under two gates gives a finding for each group.</p>
+<p>There is no <code>needs</code> where no commit holds the table that was judged: one with an uncommitted edit, or one
+from a file outside the repository or that git does not track. An uncommitted edit elsewhere in the configuration
+file leaves the table as the commit has it, so <code>needs</code> stays.</p>
+<p><code>urzua judge</code> prints the same object on <code>status.decider-group-needed</code> (<a href="https://github.com/urzuahq/urzua/blob/v0.5.5/docs/reference/judge.md">judge.md</a>).</p>
 <h2 id="reading-a-report-in-a-script">Reading a report in a script</h2>
 <pre><code class="language-sh">urzua check &gt; report.json; code=$?
 case $code in

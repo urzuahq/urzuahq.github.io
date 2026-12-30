@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CI · urzua v0.5.2 docs · urzuahq</title>
+<title>CI · urzua v0.5.5 docs · urzuahq</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="urzuahq">
-<meta property="og:title" content="CI · urzua v0.5.2 docs">
+<meta property="og:title" content="CI · urzua v0.5.5 docs">
 <meta property="og:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Docs for the urzuahq tools">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="CI · urzua v0.5.2 docs">
+<meta name="twitter:title" content="CI · urzua v0.5.5 docs">
 <meta name="twitter:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <link rel="icon" href="../../../assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,8 +28,8 @@
 </div></header>
 <main class="wrap docs">
 <div class="docs-search"><label for="docs-search-input">Search the docs</label><input id="docs-search-input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"></div>
-<div class="kicker">docs / urzua v0.5.2</div>
-<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.5.2/docs/reference">urzua's docs at v0.5.2</a>. Edit them there, not here.</p>
+<div class="kicker">docs / urzua v0.5.5</div>
+<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.5.5/docs/reference">urzua's docs at v0.5.5</a>. Edit them there, not here.</p>
 <h1 id="ci">CI</h1>
 <p>Run urzua in CI so no change merges with a blocking finding. The repository ships a composite GitHub
 Action for this, and one extra step is worth adding if your records pin evidence.</p>
@@ -76,10 +76,18 @@ guarantee"). An absolute path is not enough by itself: from a subdirectory that 
 would judge that one.</p>
 <p><strong>Name the base in full.</strong> Pass <code>--base "refs/remotes/origin/$BASE"</code>, not <code>origin/$BASE</code>. urzua refuses (exit 2) a
 short name that more than one ref answers to, and lists them.</p>
-<p><strong>What is judged is what is committed.</strong> With <code>--actors</code> or <code>--actors-expected</code>, <code>check --base</code> refuses (exit 2) when a
-file it read differs from the commit, or a record is missing or not in it, and names the file: an earlier step that edits a
-record, or a <code>.gitattributes</code> entry (<code>working-tree-encoding</code>, <code>ident</code>, a <code>filter</code>) on one. Line endings do not count, nor
-does evidence under a filter driver alone, such as LFS (<code>SPEC-2</code>, "What is judged is what is committed").</p>
+<p><strong>What is judged is what is committed.</strong> <code>check --base</code> refuses (exit 2) and names the file when what it reads is not
+what the commit holds. What counts depends on the run:</p>
+<ul>
+<li>Every <code>--base</code> run refuses a file whose checkout differs from the commit though nobody edited it, because of a
+  <code>.gitattributes</code> entry (<code>working-tree-encoding</code>, <code>ident</code>, a <code>filter</code>), and a missing record that
+  git was told to leave out, as in a sparse checkout, or to take as unchanged.</li>
+<li>With <code>--actors</code> or <code>--actors-expected</code> it also refuses an uncommitted edit to a file it read, a missing record, and a
+  record the commit does not hold: an earlier step that edits or adds a record stops the run. Without them such an edit is
+  judged as it is.</li>
+</ul>
+<p>Line endings do not count, nor does evidence under a filter driver alone, such as LFS (<code>SPEC-2</code>, "What is judged is
+what is committed").</p>
 <p>A job that hands <code>check</code> a copy of the base branch's configuration with <code>--config</code>, kept outside the checkout, is
 judged by that copy, and a warning notice says so. Such a job must take the copy from the base branch, and before
 any step runs the pull request's own code; urzua cannot check either.</p>
@@ -141,7 +149,7 @@ it, use the <code>binary</code> input: build urzua in an earlier step and pass i
 <li>Checks the checkout has the history drift reads. A shallow checkout fails the job with that
    reason, because drift detection would otherwise read as clean. With <code>base-ref</code> it also fetches
    the base branch as <code>origin/&lt;base-ref&gt;</code>.</li>
-<li>Runs <code>urzua check</code>, and when <code>base-ref</code> is set, <code>urzua check --base origin/&lt;base-ref&gt;</code>. Both are
+<li>Runs <code>urzua check</code>, and when <code>base-ref</code> is set, <code>urzua check --base refs/remotes/origin/&lt;base-ref&gt;</code>. Both are
    always run and both are reported before the verdict.</li>
 <li>Reports. Each open finding becomes an inline annotation (<code>error</code> as an error, <code>warning</code> as a
    warning, <code>info</code> as a notice), and one summary comment on the pull request is created and then
@@ -188,7 +196,7 @@ posted on every run.</p>
 <tr>
 <td><code>base-ref</code></td>
 <td>none</td>
-<td>The pull request's base branch name. When set, also runs <code>check --base origin/&lt;base-ref&gt;</code>. Empty in a merge queue, where the action reads the base from the <code>merge_group</code> event (<code>v0.4.16</code> and later).</td>
+<td>The pull request's base branch name. When set, also runs <code>check --base refs/remotes/origin/&lt;base-ref&gt;</code>. Empty in a merge queue, where the action reads the base from the <code>merge_group</code> event (<code>v0.4.16</code> and later).</td>
 </tr>
 <tr>
 <td><code>working-directory</code></td>
@@ -204,6 +212,11 @@ posted on every run.</p>
 <td><code>skip-rules</code></td>
 <td>none</td>
 <td>Comma-separated rule ids the <code>check --base</code> run leaves out, for a rule another required check judges. The run is narrowed with <code>--rules</code> to every rule the whole-tree run enabled except these, so the report's <code>rules_selected</code> names what ran; an id that is no rule of the run fails the gate as not run. urzua's own CI skips <code>diff.decider-required</code>, which its <code>decider gate</code> check judges with the base branch's build.</td>
+</tr>
+<tr>
+<td><code>as-of</code></td>
+<td>today</td>
+<td>Judges the records as of this date (<code>YYYY-MM-DD</code>) in both runs, and prints a notice naming it. Only for a corpus that is itself frozen, such as the checkout of an old release tag: on records that still change, a fixed date hides every claim and waiver that has expired since. A value that is not a calendar date, or is in the future, fails the gate as not run. urzua's own CI sets it on the job that runs a pinned old release over that release's records.</td>
 </tr>
 <tr>
 <td><code>annotate</code></td>
