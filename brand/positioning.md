@@ -44,7 +44,7 @@ Words to drop from leads and taglines: "neurosymbolic", "governance plane", "con
 
 ## The ecosystem in one picture
 
-- **podio** runs your agents and puts every decision that needs you on one page.
+- **podio** runs a swarm, many agents working on one goal at the same time, each on its own part, and puts every decision that needs you on one page.
 - **garita** decides how much review each change needs, so people only review what is risky. It is the answer to the review bottleneck.
 - **urzua** keeps your decisions and their evidence as files in the repository, and fails a change that lacks what your rules require.
 
@@ -70,12 +70,39 @@ Tested on five reader agents (a CTO and four platform engineers): all five descr
 | **Org** (site, profile) | Agent changes, held to decisions your team wrote down. | Agents open more pull requests than people can read. urzuahq decides how much review each change needs, so routine changes merge on green checks and risky ones go to people, and holds every change to the decisions your team wrote down. |
 | **garita** | Risk-based policy control layer for agent-authored change. (chosen) | garita decides how much review each change needs, from the paths it touches. Every change runs its checks; routine changes merge on green checks, risky ones need a person's approval. garita's own policy always falls in the highest class you declare, and so do your CI workflows unless you opt them out. Next, being tested: a risk score that lets routine agent changes through, with its misses published. (After the test: what works today first, the score last.) |
 | **urzua** | Decision records plus a policy gate, for any record type. Agent PRs fail CI when the decision or evidence they need is missing. | urzua is an ADR tool and a policy gate in one, but general-purpose. You define your record types (decisions, specs, incidents, a backlog) as files in your repo. urzua validates them, and fails a pull request when a decision or evidence your rules require is missing. It runs as a CLI, a git hook and a CI check, and returns JSON an agent can act on. (After the test: "fails a pull request when it doesn't link to an accepted decision" narrowed to what the rules require, which is what urzua does.) |
-| **podio** | Run a team of agents and decide their work from one page, with a receipt for every check. | Keep the current lead: "Agents do the work. A person decides, on one page, with a receipt for every check." |
+| **podio** | An opinionated swarm orchestrator: your own agents or an open market do the work, and you decide on one page. | An opinionated swarm orchestrator: your own agents or an open market do the work, and you decide on one page. A swarm is many agents working on one goal at the same time, each on its own part. podio plans the work, hands it out as tasks and checks what comes back. (Changed 30 December 2026; see "podio is a swarm orchestrator" below.) |
 
 Site headline (chosen): "Routine agent changes pass; risky ones get people." The org line above stays the GitHub description and the profile's lead.
 
+## podio is a swarm orchestrator
+
+**Line:** An opinionated swarm orchestrator: your own agents or an open market do the work, and you decide on one page.
+
+**Why it changes.** The old line, "Run a team of agents and decide their work from one page", could describe any tool that runs several agents. "Swarm" is the word people now use for that kind of tool, and Letta's December 2026 study gives its designs names a reader can compare. The line keeps the two things a reader should remember: the work can go to an open market, and the person decides.
+
+**"Opinionated" means** the shape of the team is fixed: one central orchestrator, domain agents that each own an outcome, and task agents that do one task each. Who does the work, how it is trusted and how much risk to take are configuration.
+
+**Explain "swarm" at first use,** in one sentence: "A swarm is many agents working on one goal at the same time, each on its own part."
+
+**What the copy may say today:**
+
+- podio's standing shape is closest to what Letta calls a Metaharness, the design that did worst in its study. Say so wherever the study is mentioned.
+- An agent can start other Claude agents from a program, four at a time. We have not used this in our own work, and those agents carry no brief contract, receipt or settlement.
+- On Task Market, podio posts a task as a workflow run: work plus review and, by configuration, a panel of reviewers, a review loop of up to 10 rounds, or competing entries with a ranking that hires the winner. A run always has one deliverable.
+- podio has full support for Claude Code today.
+- podio and Task Market are built together. Say so wherever the market is recommended.
+
+**What it may not say:**
+
+- That podio works through dynamic workflows today, or writes market workflows with parallel work, one step per item or branches.
+- That podio is a message board, or that its agents talk to each other while they work.
+- That podio works on any harness.
+- That any of this makes work better, faster or cheaper. The flat $0.45 is the coordinator's cost alone, in one test on a test network with our own workers, and that test did not use podio's own market path.
+- That Letta's results are about podio or Task Market. They are about other designs.
+
 ## Plain definitions, near first use
 
+- **Swarm:** many agents working on one goal at the same time, each on its own part.
 - **Accepted:** a decision whose status was set by the person your configuration names as its decider.
 - **Evidence:** the test, file or link a record names to show the work is done. urzua checks it exists and is linked, not that it is right.
 - **Risk class:** a level of risk you declare for parts of the repository, with how much review a change there needs.
