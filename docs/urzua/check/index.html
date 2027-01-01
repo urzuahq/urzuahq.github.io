@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>check and its JSON output · urzua v0.5.5 docs · urzuahq</title>
+<title>check and its JSON output · urzua v0.5.6 docs · urzuahq</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="urzuahq">
-<meta property="og:title" content="check and its JSON output · urzua v0.5.5 docs">
+<meta property="og:title" content="check and its JSON output · urzua v0.5.6 docs">
 <meta property="og:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Docs for the urzuahq tools">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="check and its JSON output · urzua v0.5.5 docs">
+<meta name="twitter:title" content="check and its JSON output · urzua v0.5.6 docs">
 <meta name="twitter:image" content="https://urzuahq.github.io/assets/og/docs.jpg">
 <link rel="icon" href="../../../assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,8 +28,8 @@
 </div></header>
 <main class="wrap docs">
 <div class="docs-search"><label for="docs-search-input">Search the docs</label><input id="docs-search-input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"></div>
-<div class="kicker">docs / urzua v0.5.5</div>
-<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.5.5/docs/reference">urzua's docs at v0.5.5</a>. Edit them there, not here.</p>
+<div class="kicker">docs / urzua v0.5.6</div>
+<p class="fine">Generated from <a href="https://github.com/urzuahq/urzua/tree/v0.5.6/docs/reference">urzua's docs at v0.5.6</a>. Edit them there, not here.</p>
 <h1 id="check-and-its-json-output"><code>check</code> and its JSON output</h1>
 <p><code>urzua check</code> validates the records against the rules your config enables and reports what it found.
 It never writes.</p>
@@ -43,9 +43,9 @@ urzua check --base refs/remotes/origin/main   # only what changed since the merg
 directories. An untracked file is not examined; instead <code>check</code> adds an <code>info</code> notice named
 <code>discovery.untracked-skipped</code> that lists up to 20 of them. Run <code>git add</code> on a new record, or set
 <code>discovery.include_untracked: true</code> in the config, to have it examined before it is staged. A file
-you name directly on the command line is always examined. A temporary file a stopped urzua command left beside a record is
-never one; a <code>temporary-tracked</code> warning names it when git tracks or has staged it
-(see <a href="../commands/#when-a-command-was-stopped-part-way">When a command was stopped part way</a>).</p>
+you name directly on the command line is always examined. A temporary file of an urzua command beside a record is
+never one; a <code>temporary-tracked</code> warning names it when git tracks or has staged it. Make sure that no urzua command is
+running before you delete it (see <a href="../commands/#when-a-command-was-stopped-part-way">When a command was stopped part way</a>).</p>
 <p><code>check</code> needs a git repository with the history the config's rules read. Drift detection reads
 history, so a shallow checkout cannot detect drift; the CI gate refuses a shallow checkout for that
 reason (see <a href="../ci/">CI</a>).</p>
@@ -425,7 +425,7 @@ own table's commit. A path under two gates gives a finding for each group.</p>
 <p>There is no <code>needs</code> where no commit holds the table that was judged: one with an uncommitted edit, or one
 from a file outside the repository or that git does not track. An uncommitted edit elsewhere in the configuration
 file leaves the table as the commit has it, so <code>needs</code> stays.</p>
-<p><code>urzua judge</code> prints the same object on <code>status.decider-group-needed</code> (<a href="https://github.com/urzuahq/urzua/blob/v0.5.5/docs/reference/judge.md">judge.md</a>).</p>
+<p><code>urzua judge</code> prints the same object on <code>status.decider-group-needed</code> (<a href="https://github.com/urzuahq/urzua/blob/v0.5.6/docs/reference/judge.md">judge.md</a>).</p>
 <h2 id="reading-a-report-in-a-script">Reading a report in a script</h2>
 <pre><code class="language-sh">urzua check &gt; report.json; code=$?
 case $code in

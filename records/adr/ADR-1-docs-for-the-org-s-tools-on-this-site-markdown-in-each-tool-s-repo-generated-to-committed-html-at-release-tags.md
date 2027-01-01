@@ -39,6 +39,11 @@ Proposed, not decided: option B. Once accepted, the following becomes true.
 - A domain may open a site PR under docs/<tool>/ only for a page that has no home in a tool repo.
 - The records move out of docs/: the adr and milestone directories become records/adr and records/milestones. Serving /docs/ means adding `docs` to scripts/published.txt, which takes top-level names only, so everything under docs/ is deployed; records there would be published and would each need a manifest entry. After the move, docs/ holds only generated pages.
 
+## Amendment (2027-01-01): the decision is made, and who approves a docs bump
+
+- **The decision is made.** The Decision section opens with "Proposed, not decided", as it was written on 2026-11-29. The record moved to Accepted on 2026-12-02 (see the revision log), so option B is the decision and its list applies.
+- **A docs bump is no longer a protected change.** The Decision and Consequences sections say that scripts/ is protected, so each bump and each change to the generator needs a person's approval. Since 2026-12-10 (https://github.com/urzuahq/urzuahq.github.io/pull/48, merged by the maintainer) the generator, the pins, the manifest and the generated pages are in garita's `guarded` class, which asks for no person's approval, only green checks and an independent review. scripts/check.sh and scripts/published.txt are still protected. `.garita/config.yaml` holds the current rule; this record does not.
+
 ## Consequences
 
 Good:
@@ -60,3 +65,4 @@ Bad:
 > |---|---|---|
 > | 2026-11-29 | Initial record. | **structural** |
 > | 2026-12-02 | Recorded as approved in an agent session, not verified: ADR-1 Status moved from 'Proposed' to 'Accepted' (gate: type adr to Accepted, Rejected, Superseded, by 'maintainers'); by beauwilliams, answering urzua's question b72f6ab26308 in an agent session under the host 't3-code', as the host session reported them (name read from gh); the pull request check does not rely on it. | **structural** |
+> | 2027-01-01 | Added an amendment: the decision is made although its section still opens "Proposed, not decided", and a docs bump has not been a protected change since 2026-12-10 (PR 48). The Decision text is unchanged. | **structural** |
