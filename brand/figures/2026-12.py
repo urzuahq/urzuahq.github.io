@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / ".claude" / "skills" / "blog-figures" / "scripts")
 from figure import C, fruit, rgb  # noqa: E402
 
 OUT = ROOT / "blog" / "2026-12"
-SOURCE = "Source: release notes and tags, read 30 Dec 2026"
+SOURCE = "Source: release notes and tags, read 1 Jan 2027"
 
 # (day, tool, version, breaking). Breaking is True where the release notes carry a Breaking Changes section;
 # None where there are no release notes to read (platform and agent-cli-kit tags).
@@ -50,6 +50,7 @@ RELEASES = [
     (28, "urzua", "v0.5.3", False),
     (30, "urzua", "v0.5.4", False),
     (30, "urzua", "v0.5.5", False),
+    (31, "urzua", "v0.5.6", False),
     (16, "garita", "v0.6.2", False),
     (16, "garita", "v0.6.3", False),
     (16, "decision-agent-kit", "v0.2.0", False),
@@ -84,16 +85,16 @@ ONE_LABEL = {"platform", "agent-cli-kit"}
 # Rows whose labels all sit over the line, so sparse tools take less height.
 ABOVE_ONLY = {"decision-agent-kit", "agent-cli-kit", "ui-kit", "platform"}
 # Phone rows of one tool that share a row: same colour, consecutive days.
-PHONE_SPANS = {"urzua": [(1, 2), (14, 18), (23, 30)], "garita": [(16, 23), (24, 25)], "ui-kit": [(22, 24)]}
+PHONE_SPANS = {"urzua": [(1, 2), (14, 18), (23, 31)], "garita": [(16, 23), (24, 25)], "ui-kit": [(22, 24)]}
 # Tags of a ONE_LABEL tool share one wide label unless more than a week separates them.
 # Releases that share the previous cluster's label on the wide timeline, where their own would run off the canvas.
-JOIN_LABEL = {("urzua", 14), ("urzua", 15), ("urzua", 16), ("urzua", 18), ("urzua", 24), ("urzua", 28), ("urzua", 30), ("garita", 23), ("garita", 24), ("garita", 25), ("ui-kit", 24)}
+JOIN_LABEL = {("urzua", 14), ("urzua", 15), ("urzua", 16), ("urzua", 18), ("urzua", 24), ("urzua", 28), ("urzua", 30), ("urzua", 31), ("garita", 23), ("garita", 24), ("garita", 25), ("ui-kit", 24)}
 TOOLS = ["urzua", "garita", "decision-agent-kit", "agent-cli-kit", "ui-kit", "platform", "podio"]
 VERSIONS = sum(GROUPS.get(r[2], 1) for r in RELEASES)
-assert VERSIONS == 69, VERSIONS
+assert VERSIONS == 70, VERSIONS
 TIMELINE = {
-    "title": "69 versions",
-    "accent": "in 30 days",
+    "title": "70 versions",
+    "accent": "in 31 days",
     "legend": [
         ("green", "No breaking change"),
         ("orange", "Breaking change"),
